@@ -1,0 +1,8 @@
+[
+  {
+    "command": "C:\\Users\\finance01\\AppData\\Roaming\\svhost\\svhost.exe --startup",
+    "hostname": "WIN-FIN-023",
+    "location": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+    "name": "FinanceUpdater"
+  }
+]

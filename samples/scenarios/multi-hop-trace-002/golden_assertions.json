@@ -1,0 +1,34 @@
+{
+  "case_id": "CASE-20260628-trace002",
+  "evidence": {
+    "required_source_types": [
+      "bulletin",
+      "firewall_log",
+      "asset_inventory",
+      "router_nat",
+      "dhcp_inventory",
+      "windows_netstat",
+      "windows_processes"
+    ]
+  },
+  "nat_trace": {
+    "commit": {
+      "expected_blocker_committed": true,
+      "expected_committed": false,
+      "required_task_status": "waiting_customer"
+    },
+    "preview": {
+      "expected_confidence": "ambiguous",
+      "expected_match_count": 2,
+      "must_not_commit_confirmed_edges": true,
+      "required_blocker_types": [
+        "ambiguous_downstream_hosts"
+      ]
+    }
+  },
+  "negative_assertions": {
+    "heuristic_only_process_not_confirmed": true,
+    "no_confirmed_downstream_host_when_ambiguous": true
+  },
+  "scenario_id": "multi-hop-trace-002"
+}

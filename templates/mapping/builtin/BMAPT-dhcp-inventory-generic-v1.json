@@ -1,0 +1,24 @@
+{
+  "template_id": "BMAPT-dhcp-inventory-generic-v1",
+  "name": "Generic DHCP Inventory Canonical CSV",
+  "description": "Sample-backed generic mapping for TraceUSB synthetic DHCP inventory canonical CSV.",
+  "source": "builtin",
+  "kind": "builtin_generic",
+  "verified_vendor": false,
+  "target_source_type": "dhcp_inventory",
+  "column_map": {
+    "ip": "ip",
+    "hostname": "hostname",
+    "mac": "mac",
+    "user": "user",
+    "department": "department",
+    "asset_owner": "asset_owner"
+  },
+  "constants": {},
+  "time_format": null,
+  "canonical_schema_version": "v1",
+  "sample_basis": "samples/scenarios/multi-hop-trace-001/06_dhcp_inventory.csv",
+  "warnings": [
+    "Generic sample template; not verified vendor support."
+  ]
+}

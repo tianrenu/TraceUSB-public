@@ -1,0 +1,8 @@
+[
+  {
+    "Name": "FinanceUpdater",
+    "Command": "C:\\Users\\finance01\\AppData\\Roaming\\FinanceUpdater\\updater.exe --silent",
+    "Location": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+    "User": "WIN-FIN-023\\finance01"
+  }
+]

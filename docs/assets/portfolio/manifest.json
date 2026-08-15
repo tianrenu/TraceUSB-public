@@ -1,0 +1,119 @@
+{
+  "schema_version": "traceusb.portfolio_assets.v1",
+  "capture_protocol": {
+    "captured_from_commit": "6f5f0a006683479c0441ee324db640cbfc7fe917",
+    "requested_viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "frontend_mode": "local Vite development server",
+    "backend_mode": "local FastAPI development server",
+    "scenario_id": "multi-hop-trace-001",
+    "case_id": "CASE-20260727-portfolio",
+    "case_name": "TraceUSB Portfolio Investigation",
+    "customer_name": "Synthetic Lab",
+    "network_identifier_policy": "RFC 5737 documentation ranges and RFC 1918 private ranges only",
+    "cloud_llm_called": false,
+    "command_executed": false,
+    "high_risk_action_executed": false,
+    "durable_writes": [
+      "loaded the repository-owned synthetic scenario into a local ignored Case",
+      "selected the local synthetic Case as Active Case"
+    ]
+  },
+  "provenance": {
+    "creator": "TraceUSB project maintainers",
+    "source": "Screenshots generated from the TraceUSB UI and repository-owned synthetic fixture",
+    "external_media": [],
+    "bundled_fonts": [],
+    "ui_dependencies": [
+      "Ant Design",
+      "@ant-design/icons"
+    ],
+    "redistribution_scope": "source-only repository documentation",
+    "license_review_status": "wave_d4_engineering_review_complete_human_attestation_pending",
+    "engineering_review": {
+      "reviewed_at_utc": "2026-07-27T10:03:15Z",
+      "tracked_media_count": 5,
+      "external_media_count": 0,
+      "bundled_font_count": 0,
+      "icon_source": "@ant-design/icons RadarChartOutlined under the package MIT license",
+      "jpeg_exif_entries": 0,
+      "human_manual_review_ledger_complete": false,
+      "limitations": [
+        "Engineering inventory and asset-origin review are not legal advice.",
+        "Repository visibility still requires an authorized human Manual Review Ledger and user approval.",
+        "Future binary redistribution remains a separate license and provenance Gate."
+      ]
+    }
+  },
+  "manual_visual_review": {
+    "reviewed_at_utc": "2026-07-27T09:31:00Z",
+    "real_customer_data_absent": true,
+    "api_key_or_secret_absent": true,
+    "personal_or_developer_absolute_path_absent": true,
+    "third_party_brand_or_logo_absent": true,
+    "routable_non_documentation_public_ip_absent": true,
+    "limitations": [
+      "Visual review is manual and does not replace OCR, legal review, or dependency license review.",
+      "Raw synthetic Chinese Evidence remains untranslated in English UI by design."
+    ]
+  },
+  "assets": [
+    {
+      "path": "docs/assets/portfolio/console-zh-1425x891.jpg",
+      "captured_at_utc": "2026-07-27T09:25:31Z",
+      "locale": "zh-CN",
+      "surface": "ai-investigation-console",
+      "state": "empty durable Run with Evidence Gate and human-decision rail",
+      "width": 1425,
+      "height": 891,
+      "bytes": 114809,
+      "sha256": "09713d83e6e271796800b52bb6a27c9bae6ec7b4a55f84a9b60b5e5266b590f1"
+    },
+    {
+      "path": "docs/assets/portfolio/notebook-zh-1425x891.jpg",
+      "captured_at_utc": "2026-07-27T09:26:48Z",
+      "locale": "zh-CN",
+      "surface": "investigation-notebook",
+      "state": "deterministic workflow guidance with one blocker and one parallel task",
+      "width": 1425,
+      "height": 891,
+      "bytes": 117590,
+      "sha256": "db662d6b8cb831648e93d4ff1fc666ae77a691b9d319d5eba8e51ea257e5922f"
+    },
+    {
+      "path": "docs/assets/portfolio/evidence-search-en-1425x891.jpg",
+      "captured_at_utc": "2026-07-27T09:28:10Z",
+      "locale": "en-US",
+      "surface": "evidence-search",
+      "state": "read-only search for RFC 5737 IOC 203.0.113.23",
+      "width": 1425,
+      "height": 891,
+      "bytes": 117425,
+      "sha256": "8b5c83994cd6b670e93e574f8997a6c78225ade76e8015f4f6d5806dfb884c98"
+    },
+    {
+      "path": "docs/assets/portfolio/traceability-en-1440x900.jpg",
+      "captured_at_utc": "2026-07-27T09:28:42Z",
+      "locale": "en-US",
+      "surface": "traceability-inspector",
+      "state": "Evidence-to-Graph-and-Audit linkage for synthetic bulletin Evidence",
+      "width": 1440,
+      "height": 900,
+      "bytes": 113211,
+      "sha256": "0d0adc52436a22143cb4eeb9b1ce3b2b54069a8b34ccc15cc696c62eb72165c2"
+    },
+    {
+      "path": "docs/assets/portfolio/nat-trace-en-1425x891.jpg",
+      "captured_at_utc": "2026-07-27T09:30:25Z",
+      "locale": "en-US",
+      "surface": "nat-trace",
+      "state": "read-only high-confidence preview with commit status not written",
+      "width": 1425,
+      "height": 891,
+      "bytes": 101709,
+      "sha256": "f88f88d85c34ee361a790e2c31a8d6b544f0def7927211b5421b96ff45484b50"
+    }
+  ]
+}

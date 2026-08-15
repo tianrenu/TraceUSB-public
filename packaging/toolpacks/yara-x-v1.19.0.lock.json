@@ -1,0 +1,54 @@
+{
+  "schema_version": "traceusb.yara_x_toolpack_lock.v1",
+  "component": "yara-x",
+  "engine_version": "1.19.0",
+  "engine_tag": "v1.19.0",
+  "source_commit": "fe40349ea12c5ccb89aae9f304b979c4fb410f66",
+  "platform": "windows-x64",
+  "pack_directory": "yara-x-v1.19.0",
+  "source_kind": "official_release_archive",
+  "upstream": {
+    "project_url": "https://github.com/VirusTotal/yara-x",
+    "repository_url": "https://github.com/VirusTotal/yara-x.git",
+    "release_url": "https://github.com/VirusTotal/yara-x/releases/tag/v1.19.0",
+    "asset_name": "yara-x-v1.19.0-x86_64-pc-windows-msvc.zip",
+    "asset_url": "https://github.com/VirusTotal/yara-x/releases/download/v1.19.0/yara-x-v1.19.0-x86_64-pc-windows-msvc.zip",
+    "asset_size": 8562663,
+    "asset_sha256": "a68d3fcc9cb846a92a1233a6581ee21e777cd5c404d00eebf0628b25900c4f0d"
+  },
+  "license": {
+    "spdx_expression": "BSD-3-Clause",
+    "pack_license_file": "LICENSE.YARA-X.txt",
+    "source_license_url": "https://raw.githubusercontent.com/VirusTotal/yara-x/fe40349ea12c5ccb89aae9f304b979c4fb410f66/LICENSE"
+  },
+  "binary": {
+    "name": "yr.exe",
+    "size": 24884736,
+    "sha256": "d6a7b3e120b422c057bc958edcd09f0454ab1d607c613e7c164f9d478eabbf9f",
+    "version_output": "yara-x-cli 1.19.0",
+    "authenticode_status": "NotSigned",
+    "pe_import_scope": "windows_system_dlls_only"
+  },
+  "release_policy": {
+    "code_signing_verified": false,
+    "public_binary_ready": false,
+    "transitive_dependency_license_review_complete": false,
+    "network_required": false
+  },
+  "file_count": 2,
+  "total_bytes": 24886245,
+  "files_manifest_algorithm": "sha256-lf-path-size-sha256-v1",
+  "files_manifest_sha256": "10baa412a5e8ef5fee441fe1cb216ef7815401f74e4a5be76a91c280b94793ff",
+  "files": [
+    {
+      "path": "LICENSE.YARA-X.txt",
+      "size": 1509,
+      "sha256": "fdf05444c9178e662fa28810d94a1fa6ec32d7be798241c98094213317265880"
+    },
+    {
+      "path": "yr.exe",
+      "size": 24884736,
+      "sha256": "d6a7b3e120b422c057bc958edcd09f0454ab1d607c613e7c164f9d478eabbf9f"
+    }
+  ]
+}

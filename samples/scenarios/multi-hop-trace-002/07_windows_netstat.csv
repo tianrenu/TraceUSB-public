@@ -1,0 +1,3 @@
+hostname,protocol,local_address,foreign_address,foreign_port,state,pid,process_name
+WIN-FIN-023,TCP,192.168.50.23:53544,203.0.113.23,443,ESTABLISHED,4428,svhost.exe
+WIN-ENG-044,TCP,192.168.60.44:54102,203.0.113.23,443,ESTABLISHED,9180,updater.exe

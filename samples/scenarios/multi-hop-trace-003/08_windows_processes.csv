@@ -1,0 +1,4 @@
+hostname,pid,process_name,process_path,username,signature_status,sha256,command_line
+WIN-FIN-023,4428,svhost.exe,C:\Users\finance01\AppData\Roaming\svhost\svhost.exe,finance01,unsigned,b6a1e7f1f56f6274c14f7b7d6d6148af4c8a20c09df9868ab7f9b3d3f8f1f002,C:\Users\finance01\AppData\Roaming\svhost\svhost.exe --sync
+WIN-ENG-044,9180,updater.exe,C:\Program Files\Vendor\Updater\updater.exe,eng44,signed,1e884c8f1b2d7e4c92fdd96ce9f69c1c75ac6b19c6e627433bd5a5972c47f001,C:\Program Files\Vendor\Updater\updater.exe
+LIN-WEB-010,9180,updater.exe,C:\Program Files\Vendor\Updater\updater.exe,www-data,signed,1e884c8f1b2d7e4c92fdd96ce9f69c1c75ac6b19c6e627433bd5a5972c47f001,C:\Program Files\Vendor\Updater\updater.exe

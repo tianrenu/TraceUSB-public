@@ -1,0 +1,26 @@
+{
+  "model": "MiniMax-M3",
+  "max_tokens": 4096,
+  "system": "You are the TraceUSB runtime.\n\n[developer]\nUse only the supplied bounded tools.\n[/developer]",
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {"type": "text", "text": "Summarize CASE-DEMO-001."}
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "name": "case_status_read",
+      "description": "Read the bounded case status.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ],
+  "tool_choice": {"type": "auto"},
+  "stream": true
+}

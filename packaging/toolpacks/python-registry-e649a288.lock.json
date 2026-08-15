@@ -1,0 +1,53 @@
+{
+  "schema_version": "traceusb.registry_toolpack_lock.v1",
+  "component": "python-registry",
+  "pack_version": "e649a288",
+  "pack_directory": "python-registry-e649a288",
+  "source_kind": "git_repository",
+  "upstream": {
+    "project_url": "https://github.com/williballenthin/python-registry",
+    "repository_url": "https://github.com/williballenthin/python-registry.git",
+    "commit": "e649a288b8c62e341eee4a6b95a1337a41c1c163",
+    "license": "Apache-2.0",
+    "license_file": "LICENSE.TXT"
+  },
+  "closure_policy": {
+    "profile": "primary-hive-readonly-v1",
+    "pure_python": true,
+    "site_packages_allowed": false,
+    "network_allowed": false,
+    "transaction_log_recovery_included": false,
+    "registry_log_file_included": false
+  },
+  "file_count": 5,
+  "total_bytes": 106122,
+  "files_manifest_algorithm": "sha256-lf-path-size-sha256-v1",
+  "files_manifest_sha256": "e97869b43ef1201728e0424da27dcaa82e067e8406d48385908a358c0f94f110",
+  "files": [
+    {
+      "path": "LICENSE.TXT",
+      "size": 11560,
+      "sha256": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5"
+    },
+    {
+      "path": "Registry/Registry.py",
+      "size": 14443,
+      "sha256": "2b7068f6337bcb304f4beb0b0d6d50a38880dbf175fbd510f1fcd1afd0a528e3"
+    },
+    {
+      "path": "Registry/RegistryParse.py",
+      "size": 70736,
+      "sha256": "2c0906b90c901ab32f965d9f21ff3faadd3bc33b387e16c67405b18fd339ee38"
+    },
+    {
+      "path": "Registry/SettingsParse.py",
+      "size": 8503,
+      "sha256": "ea16f84a1e62b9f5da29be1791b5e4821ab1c5ec3e62768ff59cc0fe1b4d4432"
+    },
+    {
+      "path": "Registry/__init__.py",
+      "size": 880,
+      "sha256": "a049d701bac60ae961d7c1bcc8102b10df1cfe256f8a0518408f2f723adba2ef"
+    }
+  ]
+}

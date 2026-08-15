@@ -1,0 +1,2 @@
+event_time,timezone,router_name,inside_local_ip,inside_local_port,inside_global_ip,inside_global_port,outside_global_ip,outside_global_port,protocol,action,raw_message
+2026-07-08 11:00:00,+08:00,EDGE-GATEWAY-SYNTH-01,10.77.10.33,54001,10.77.0.1,50001,203.0.113.77,443,TCP,create,"SYNTHETIC CONTROL NAT 10.77.10.33:54001 -> 203.0.113.77:443 via 10.77.0.1:50001"

@@ -1,0 +1,28 @@
+{
+  "schema_version": "traceusb.synthetic_topology.v1",
+  "public_egress_ip": "198.51.100.24",
+  "nat_gateway": {
+    "asset_id": "EDGE-GATEWAY-SYNTH-01",
+    "inside_ip": "10.77.0.1",
+    "mode": "shared_nat"
+  },
+  "candidate_hosts": [
+    {
+      "hostname": "HOST-ALPHA",
+      "ip": "10.77.10.11",
+      "role": "candidate"
+    },
+    {
+      "hostname": "HOST-BRAVO",
+      "ip": "10.77.10.22",
+      "role": "candidate"
+    },
+    {
+      "hostname": "HOST-CHARLIE",
+      "ip": "10.77.10.33",
+      "role": "candidate"
+    }
+  ],
+  "attribution_question": "Which historical inside source was mapped to 198.51.100.24:49152?",
+  "synthetic": true
+}

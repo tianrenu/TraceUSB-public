@@ -1,0 +1,5 @@
+collected_at,timezone,hostname,pid,ppid,process_name,process_path,user,command_line,signature_status,sha256
+2026-06-24 02:21:20,+08:00,WIN-FIN-023,4104,1988,svhost.exe,C:\Users\finance01\AppData\Roaming\svhost\svhost.exe,WIN-FIN-023\finance01,"C:\Users\finance01\AppData\Roaming\svhost\svhost.exe --silent",unsigned,7f4d5f4d0b8a5bb4a7d11d6ad8e70f9a0a4bd3c924e8269f4dbd573aa0ef0101
+2026-06-24 02:21:20,+08:00,WIN-FIN-023,1320,884,chrome.exe,C:\Program Files\Google\Chrome\Application\chrome.exe,WIN-FIN-023\finance01,"chrome.exe",signed,2dfcc5fa7b2cc553a5b1796c0b40c03c6cf5e2dc0ef78f83ac1a41e2044f0002
+2026-06-24 02:21:20,+08:00,WIN-FIN-023,1988,672,explorer.exe,C:\Windows\explorer.exe,WIN-FIN-023\finance01,"C:\Windows\Explorer.EXE",signed,8ad6d8d9db56a4f0e15a7a1e90233a5d32e9b8a08c6f351df91a000000000003
+

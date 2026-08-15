@@ -1,0 +1,10 @@
+[
+  {
+    "display_name": "Finance Updater",
+    "hostname": "WIN-FIN-023",
+    "name": "FinanceUpdater",
+    "path_name": "C:\\Users\\finance01\\AppData\\Roaming\\svhost\\svhost.exe --service",
+    "start_type": "Auto",
+    "state": "Running"
+  }
+]

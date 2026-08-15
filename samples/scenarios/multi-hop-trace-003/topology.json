@@ -1,0 +1,102 @@
+{
+  "case_date": "2026-07-01",
+  "customer_name": "Synthetic Lab",
+  "faults": {
+    "missing_dhcp_for": [
+      "192.168.70.10"
+    ],
+    "time_skew_seconds": {
+      "firewall": 0,
+      "router_nat": 60
+    }
+  },
+  "flows": [
+    {
+      "dst_port": 443,
+      "firewall_src_port": 50812,
+      "host_ip": "192.168.50.23",
+      "inside_local_port": 53544,
+      "kind": "ioc_hit",
+      "offset_seconds": 0,
+      "protocol": "TCP"
+    },
+    {
+      "dst_port": 443,
+      "firewall_src_port": 50844,
+      "host_ip": "192.168.70.10",
+      "inside_local_port": 54410,
+      "kind": "ambiguous_ioc_hit",
+      "offset_seconds": 60,
+      "protocol": "TCP"
+    },
+    {
+      "dst_ip": "198.51.100.8",
+      "dst_port": 53,
+      "firewall_src_port": 51110,
+      "host_ip": "192.168.60.44",
+      "inside_local_port": 51110,
+      "kind": "benign_noise",
+      "offset_seconds": 180,
+      "protocol": "UDP"
+    }
+  ],
+  "hosts": [
+    {
+      "asset_owner": "Finance Endpoint Team",
+      "department": "Finance",
+      "hostname": "WIN-FIN-023",
+      "ip": "192.168.50.23",
+      "mac": "00-15-5D-50-23-01",
+      "role": "true_candidate",
+      "user": "finance01"
+    },
+    {
+      "asset_owner": "Engineering Endpoint Team",
+      "department": "Engineering",
+      "hostname": "WIN-ENG-044",
+      "ip": "192.168.60.44",
+      "mac": "00-15-5D-60-44-01",
+      "role": "noise",
+      "user": "eng44"
+    },
+    {
+      "asset_owner": "Web Platform Team",
+      "department": "DMZ",
+      "hostname": "LIN-WEB-010",
+      "ip": "192.168.70.10",
+      "mac": "00-15-5D-70-10-01",
+      "role": "linux_web_candidate",
+      "user": "www-data"
+    }
+  ],
+  "iocs": {
+    "foreign_ip": "203.0.113.23",
+    "public_egress_ip": "203.0.113.10"
+  },
+  "network": {
+    "firewall": {
+      "name": "FW-EDGE-01"
+    },
+    "router": {
+      "interface_ip": "10.10.0.1",
+      "name": "RTR-HQ-EDGE"
+    },
+    "subnets": [
+      {
+        "cidr": "192.168.50.0/24",
+        "name": "Finance"
+      },
+      {
+        "cidr": "192.168.60.0/24",
+        "name": "Engineering"
+      },
+      {
+        "cidr": "192.168.70.0/24",
+        "name": "DMZ-Web"
+      }
+    ]
+  },
+  "scenario_id": "multi-hop-trace-003",
+  "time_base": "2026-07-01 10:15:00",
+  "timezone": "+08:00"
+}

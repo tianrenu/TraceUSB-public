@@ -1,0 +1,51 @@
+{
+  "model": "traceusb-runtime-probe",
+  "instructions": "Continue the bounded investigation.",
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        {"type": "input_text", "text": "Read the current case status."}
+      ]
+    },
+    {
+      "type": "function_call",
+      "namespace": "mcp__traceusb",
+      "name": "case_status_read",
+      "arguments": "{ \"scope\": \"summary\" }",
+      "call_id": "call_demo_001"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "call_demo_001",
+      "output": "{\"status\":\"active\",\"evidence_count\":2}"
+    }
+  ],
+  "tools": [
+    {
+      "type": "namespace",
+      "name": "mcp__traceusb",
+      "description": "TraceUSB domain tools.",
+      "tools": [
+        {
+          "type": "function",
+          "name": "case_status_read",
+          "description": "Read case status.",
+          "parameters": {
+            "type": "object",
+            "properties": {"scope": {"type": "string"}},
+            "additionalProperties": false
+          },
+          "strict": true
+        }
+      ]
+    }
+  ],
+  "tool_choice": "auto",
+  "parallel_tool_calls": false,
+  "reasoning": {"summary": "auto"},
+  "store": false,
+  "stream": true,
+  "include": ["reasoning.encrypted_content"]
+}

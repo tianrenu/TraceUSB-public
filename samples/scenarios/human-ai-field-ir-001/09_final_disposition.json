@@ -1,0 +1,10 @@
+{
+  "schema_version": "traceusb.synthetic_disposition.v1",
+  "disposition": "unresolved_due_evidence_gap",
+  "incident_attribution": "unresolved_due_evidence_gap",
+  "confirmed_source_host": null,
+  "reason": "Historical NAT, session and DHCP Evidence required for unique attribution is unavailable.",
+  "independent_findings_do_not_establish_attribution": true,
+  "control_validation_does_not_establish_historical_attribution": true,
+  "synthetic": true
+}

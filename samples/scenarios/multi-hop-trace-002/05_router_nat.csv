@@ -1,0 +1,3 @@
+event_time,timezone,router_name,inside_local_ip,inside_local_port,inside_global_ip,inside_global_port,outside_global_ip,outside_global_port,protocol,action,raw_message
+2026-06-28 09:21:30,+08:00,RTR-HQ-EDGE,192.168.50.23,53544,10.10.0.1,49812,203.0.113.23,443,TCP,create,NAT CREATE 192.168.50.23:53544 -> 203.0.113.23:443 via 10.10.0.1:49812
+2026-06-28 09:23:00,+08:00,RTR-HQ-EDGE,192.168.60.44,54102,10.10.0.1,49844,203.0.113.23,443,TCP,create,NAT CREATE 192.168.60.44:54102 -> 203.0.113.23:443 via 10.10.0.1:49844

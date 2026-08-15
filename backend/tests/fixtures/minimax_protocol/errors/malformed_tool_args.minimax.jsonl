@@ -1,0 +1,4 @@
+{"type":"message_start","message":{"id":"msg_bad_tool","type":"message","role":"assistant","content":[],"usage":{"input_tokens":3}}}
+{"type":"content_block_start","index":0,"content_block":{"type":"tool_use","id":"call_bad_001","name":"mcp__traceusb__case_status_read","input":{}}}
+{"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":"{\"scope\":"}}
+{"type":"content_block_stop","index":0}

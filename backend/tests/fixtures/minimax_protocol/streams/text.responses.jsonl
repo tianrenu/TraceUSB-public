@@ -1,0 +1,6 @@
+{"type":"response.created","response":{"id":"resp_demo_text"}}
+{"type":"response.output_item.added","item":{"type":"message","id":"msg_0","role":"assistant","content":[]}}
+{"type":"response.output_text.delta","delta":"当前案件","item_id":"msg_0"}
+{"type":"response.output_text.delta","delta":"处于 active 状态。","item_id":"msg_0"}
+{"type":"response.output_item.done","item":{"type":"message","id":"msg_0","role":"assistant","content":[{"type":"output_text","text":"当前案件处于 active 状态。"}]}}
+{"type":"response.completed","response":{"id":"resp_demo_text","end_turn":true,"usage":{"input_tokens":12,"input_tokens_details":{"cached_tokens":3},"output_tokens":8,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":20}}}

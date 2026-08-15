@@ -1,0 +1,5 @@
+collected_at,timezone,hostname,local_address,local_port,foreign_address,foreign_port,state,pid,process_name
+2026-06-24 02:21:20,+08:00,WIN-FIN-023,192.168.50.23,53544,203.0.113.23,443,ESTABLISHED,4104,svhost.exe
+2026-06-24 02:21:20,+08:00,WIN-FIN-023,192.168.50.23,53571,203.0.113.23,443,TIME_WAIT,4104,svhost.exe
+2026-06-24 02:21:20,+08:00,WIN-FIN-023,192.168.50.23,49721,10.10.0.22,53,ESTABLISHED,1320,chrome.exe
+

@@ -1,0 +1,4 @@
+Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:Port Process
+tcp   ESTAB  0      0      192.168.70.10:44444 203.0.113.210:443 users:(("updater",pid=4242,fd=3))
+tcp   LISTEN 0      128    0.0.0.0:31337       0.0.0.0:* users:(("updater",pid=4242,fd=4))
+tcp   LISTEN 0      128    0.0.0.0:80          0.0.0.0:* users:(("nginx",pid=4300,fd=8))

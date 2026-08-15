@@ -1,0 +1,44 @@
+{
+  "model": "traceusb-runtime-probe",
+  "instructions": "You are the TraceUSB runtime.",
+  "input": [
+    {
+      "type": "message",
+      "role": "developer",
+      "content": [
+        {"type": "input_text", "text": "Use only the supplied bounded tools."}
+      ]
+    },
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        {"type": "input_text", "text": "Summarize CASE-DEMO-001."}
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "name": "case_status_read",
+      "description": "Read the bounded case status.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "strict": true
+    }
+  ],
+  "tool_choice": "auto",
+  "parallel_tool_calls": false,
+  "reasoning": {"summary": "auto"},
+  "store": false,
+  "stream": true,
+  "stream_options": null,
+  "include": ["reasoning.encrypted_content"],
+  "service_tier": null,
+  "prompt_cache_key": "cache-demo-001",
+  "text": null,
+  "client_metadata": {"thread_id": "thread-demo-001"}
+}

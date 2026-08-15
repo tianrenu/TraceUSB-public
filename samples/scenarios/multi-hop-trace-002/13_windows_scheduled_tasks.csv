@@ -1,0 +1,2 @@
+hostname,task_name,task_path,state,action
+WIN-FIN-023,\FinanceUpdater,\,Ready,C:\Users\finance01\AppData\Roaming\svhost\svhost.exe --task

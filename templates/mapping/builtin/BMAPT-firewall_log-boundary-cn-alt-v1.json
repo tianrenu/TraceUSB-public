@@ -1,0 +1,27 @@
+{
+  "template_id": "BMAPT-firewall_log-boundary-cn-alt-v1",
+  "name": "Boundary Firewall CN Alternate Headers",
+  "description": "Sample-backed generic mapping for TraceUSB synthetic boundary firewall alternate CSV.",
+  "source": "builtin",
+  "kind": "builtin_generic",
+  "verified_vendor": false,
+  "target_source_type": "firewall_log",
+  "column_map": {
+    "event_time": "事件时间",
+    "protocol": "协议",
+    "src_ip": "源地址",
+    "src_port": "源端口",
+    "dst_ip": "目的地址",
+    "dst_port": "目的端口",
+    "nat_src_ip": "NAT后地址"
+  },
+  "constants": {
+    "timezone": "+08:00"
+  },
+  "time_format": "%Y/%m/%d %H:%M:%S",
+  "canonical_schema_version": "v1",
+  "sample_basis": "samples/scenarios/multi-hop-trace-001/15_boundary_firewall_vendor_alt.csv",
+  "warnings": [
+    "Generic sample template; not verified vendor support."
+  ]
+}

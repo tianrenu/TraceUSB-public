@@ -1,0 +1,73 @@
+{
+  "case_id": "CASE-20260701-trace003",
+  "evidence": {
+    "required_source_types": [
+      "bulletin",
+      "firewall_log",
+      "asset_inventory",
+      "customer_answer",
+      "router_nat",
+      "dhcp_inventory",
+      "windows_netstat",
+      "windows_processes",
+      "web_log",
+      "auth_log",
+      "linux_processes",
+      "linux_network",
+      "linux_cron",
+      "linux_systemd"
+    ]
+  },
+  "expected_result": "complex_cross_type_blocker",
+  "linux_triage_analysis": {
+    "expected_finding_types": [
+      "linux_suspicious_process_path",
+      "linux_suspicious_outbound_connection",
+      "linux_cron_persistence",
+      "linux_systemd_persistence",
+      "linux_auth_failure_burst"
+    ],
+    "expected_hypothesis_types": [
+      "linux_suspicious_process_path",
+      "linux_suspicious_outbound_connection",
+      "linux_cron_persistence",
+      "linux_systemd_persistence",
+      "linux_auth_failure_burst"
+    ],
+    "expected_timeline_source_type": "linux_event"
+  },
+  "nat_trace": {
+    "commit": {
+      "expected_blocker_committed": true,
+      "expected_committed": false,
+      "required_task_status": "waiting_customer"
+    },
+    "preview": {
+      "expected_confidence": "ambiguous",
+      "expected_match_count": 2,
+      "must_not_commit_confirmed_edges": true,
+      "required_blocker_types": [
+        "ambiguous_downstream_hosts"
+      ]
+    }
+  },
+  "negative_assertions": {
+    "analysis_no_graph_task_command_evidence_side_effect": true,
+    "heuristic_only_process_not_confirmed": true,
+    "linux_heuristics_not_confirmed": true,
+    "no_confirmed_compromise": true,
+    "no_confirmed_downstream_host_when_ambiguous": true,
+    "web_auth_candidate_path_not_confirmed": true
+  },
+  "scenario_id": "multi-hop-trace-003",
+  "web_log_analysis": {
+    "expected_finding_types": [
+      "suspicious_uri",
+      "auth_failure_burst"
+    ],
+    "expected_hypothesis_types": [
+      "web_auth_candidate_path"
+    ],
+    "expected_timeline_source_type": "web_event"
+  }
+}

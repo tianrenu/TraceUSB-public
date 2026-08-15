@@ -1,0 +1,26 @@
+# Local secrets
+config/local.env
+.env
+
+# Local agent/workspace state
+.codex/
+.traceusb-verify-tmp/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+
+# Runtime outputs
+config/runtime_settings.json
+build/
+logs/
+exports/
+audit/
+cases/

@@ -1,0 +1,16 @@
+{
+  "schema_version": "traceusb.codex_source_lock.v1",
+  "repository": "https://github.com/openai/codex",
+  "commit": "b24aa20107f365a1d0f06de9e0b28df5c516c7dd",
+  "license": "Apache-2.0",
+  "build_component": "traceusb-agent-runtime",
+  "release_artifacts": {
+    "runtime_binary_sha256": "a0b3088a2b6572aab208d5556daf9668a7e11d6578fd87ad58f81d6587af16b2",
+    "runtime_config_sha256": "4d2756d09404b5ae29fb7a1b0331acef34721de1d3d41f3290e27f7613541e69",
+    "source_patch_sha256": "6b7e6e1de419af1a7542a8382d6f14a238c4caff9b129f95632a877bb536016b",
+    "driver_patch_sha256": "9817713e5208295544d35ad2c74663f0d6d9dafdf50b03da045cba292cc06496",
+    "driver_binary_sha256": "229299eae53e0201f5bb92fed584c17b9d9ff8c827a073d3be19d62721b97730",
+    "license_sha256": "aa5e89edcbbd01fc3fb188a527d8bdc0da5812305cab220c84348c14ea427288",
+    "notice_sha256": "3c505dc54be731583470ef3584e5cb96d60df7add3e7e36294cf4dea8316a5cb"
+  }
+}

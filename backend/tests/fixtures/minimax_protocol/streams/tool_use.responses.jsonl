@@ -1,0 +1,6 @@
+{"type":"response.created","response":{"id":"resp_demo_tool"}}
+{"type":"response.output_item.added","item":{"type":"function_call","id":"fc_0","namespace":"mcp__traceusb","name":"case_status_read","arguments":"","call_id":"call_demo_002"}}
+{"type":"response.function_call_arguments.delta","delta":"{\"scope\":","item_id":"fc_0","call_id":"call_demo_002"}
+{"type":"response.function_call_arguments.delta","delta":"\"summary\"}","item_id":"fc_0","call_id":"call_demo_002"}
+{"type":"response.output_item.done","item":{"type":"function_call","id":"fc_0","namespace":"mcp__traceusb","name":"case_status_read","arguments":"{\"scope\":\"summary\"}","call_id":"call_demo_002"}}
+{"type":"response.completed","response":{"id":"resp_demo_tool","end_turn":false,"usage":{"input_tokens":10,"input_tokens_details":{"cached_tokens":0},"output_tokens":4,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":14}}}

@@ -1,0 +1,7 @@
+{
+  "schema_version": "traceusb.minimax_protocol_fixtures.v1",
+  "provenance": "sanitized_synthetic",
+  "pinned_codex_commit": "b24aa20107f365a1d0f06de9e0b28df5c516c7dd",
+  "customer_data": false,
+  "credentials": false
+}

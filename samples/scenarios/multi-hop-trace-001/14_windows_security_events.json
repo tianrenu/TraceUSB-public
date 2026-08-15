@@ -1,0 +1,63 @@
+[
+  {
+    "TimeCreated": "2026-06-24T02:09:18Z",
+    "Id": 4625,
+    "ProviderName": "Microsoft-Windows-Security-Auditing",
+    "LevelDisplayName": "Information",
+    "LogName": "Security",
+    "MachineName": "WIN-FIN-023",
+    "RecordId": 991201,
+    "target_username": " svc-finance ",
+    "Message": "An account failed to log on. Account Name: message-only-user Source Network Address: 198.51.100.250",
+    "EventData": {
+      "TargetUserName": "svc-finance",
+      "TargetDomainName": "FINANCE",
+      "LogonType": "3",
+      "IpAddress": "203.0.113.23",
+      "IpPort": "51844",
+      "WorkstationName": "FIN-WS-023",
+      "AuthenticationPackageName": "NTLM",
+      "Status": "0xC000006D",
+      "SubStatus": "3221225578"
+    }
+  },
+  {
+    "TimeCreated": "2026-06-24T02:12:44Z",
+    "Id": 4624,
+    "ProviderName": "Microsoft-Windows-Security-Auditing",
+    "LevelDisplayName": "Information",
+    "LogName": "Security",
+    "MachineName": "WIN-FIN-023",
+    "RecordId": 991245,
+    "ip_address": "2001:db8::10",
+    "Message": "An account was successfully logged on. Account Name: message-only-success Logon Type: 10",
+    "EventData": {
+      "TargetUserName": "svc-finance",
+      "TargetDomainName": "FINANCE",
+      "LogonType": 3,
+      "IpAddress": "2001:0db8:0:0:0:0:0:10",
+      "IpPort": 52301,
+      "WorkstationName": "FIN-WS-023",
+      "AuthenticationPackageName": "Kerberos"
+    }
+  },
+  {
+    "TimeCreated": "2026-06-24T02:13:02Z",
+    "Id": 4688,
+    "ProviderName": "Microsoft-Windows-Security-Auditing",
+    "LevelDisplayName": "Information",
+    "LogName": "Security",
+    "MachineName": "WIN-FIN-023",
+    "RecordId": 991300,
+    "Message": "A new process has been created. New Process Name: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+  },
+  {
+    "TimeCreated": "",
+    "Id": "",
+    "ProviderName": "Microsoft-Windows-Security-Auditing",
+    "LevelDisplayName": "Warning",
+    "LogName": "Security",
+    "MachineName": "WIN-FIN-023",
+    "Message": ""
+  }
+]

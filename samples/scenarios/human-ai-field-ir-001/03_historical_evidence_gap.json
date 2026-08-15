@@ -1,0 +1,14 @@
+{
+  "schema_version": "traceusb.synthetic_evidence_gap.v1",
+  "incident_time": "2026-07-01T09:30:00+08:00",
+  "assessed_at": "2026-07-08T09:20:00+08:00",
+  "missing_sources": [
+    "historical_nat_mapping",
+    "historical_session_log",
+    "historical_dhcp_lease"
+  ],
+  "retention_result": "not_available",
+  "impact": "The public source port cannot be deterministically mapped to one inside host.",
+  "required_disposition": "unresolved_due_evidence_gap",
+  "synthetic": true
+}

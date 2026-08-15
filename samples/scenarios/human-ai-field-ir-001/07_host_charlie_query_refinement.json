@@ -1,0 +1,24 @@
+{
+  "schema_version": "traceusb.synthetic_query_refinement.v1",
+  "target": "HOST-CHARLIE",
+  "attempts": [
+    {
+      "attempt_id": "QUERY-CHARLIE-BROAD-001",
+      "executed_at": "2026-07-08T10:30:00+08:00",
+      "query": "process_name_or_command_line contains F8",
+      "result_count": 4,
+      "result_classification": "false_positive",
+      "reason": "The token was too short and matched unrelated command-line content."
+    },
+    {
+      "attempt_id": "QUERY-CHARLIE-EXACT-002",
+      "executed_at": "2026-07-08T10:34:00+08:00",
+      "query": "exact process name in [F8Installer.exe, KMSAuto.exe]",
+      "result_count": 0,
+      "result_classification": "bounded_no_match",
+      "reason": "The refined rule used exact process names and removed the broad-query false positives."
+    }
+  ],
+  "final_interpretation": "The original matches were query false positives; the retest does not prove historical absence.",
+  "synthetic": true
+}

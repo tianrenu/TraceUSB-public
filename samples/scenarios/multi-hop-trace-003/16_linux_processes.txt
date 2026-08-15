@@ -1,0 +1,4 @@
+USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root         1  0.0  0.1 169320 11200 ?        Ss   10:00   0:01 /sbin/init
+www-data  4242  1.4  0.3  91244 18400 ?        Ssl  10:18   0:03 /tmp/.cache/updater --beacon
+www-data  4300  0.0  0.1  18220  9200 ?        S    10:19   0:00 nginx: worker process

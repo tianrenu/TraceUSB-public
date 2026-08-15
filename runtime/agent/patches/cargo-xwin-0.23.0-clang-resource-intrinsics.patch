@@ -1,0 +1,16 @@
+diff --git a/src/compiler/clang.rs b/src/compiler/clang.rs
+index 4aebc55..797c789 100644
+--- a/src/compiler/clang.rs
++++ b/src/compiler/clang.rs
+@@ -70 +70 @@ impl Clang {
+-                    "--target={target_no_vendor} -fuse-ld=lld-link -I{dir}/include -I{dir}/include/c++/stl -I{dir}/include/__msvc_vcruntime_intrinsics -L{dir}/lib/{target_unknown_vendor}",
++                    "--target={target_no_vendor} -fuse-ld=lld-link -I{dir}/include -I{dir}/include/c++/stl -L{dir}/lib/{target_unknown_vendor}",
+@@ -83 +83 @@ impl Clang {
+-                    format!("-I{dir}/include -I{dir}/include/c++/stl -I{dir}/include/__msvc_vcruntime_intrinsics", dir = sysroot_dir),
++                    format!("-I{dir}/include -I{dir}/include/c++/stl", dir = sysroot_dir),
+@@ -87 +87 @@ impl Clang {
+-                    format!("-I{dir}/include -I{dir}/include/c++/stl -I{dir}/include/__msvc_vcruntime_intrinsics", dir = sysroot_dir),
++                    format!("-I{dir}/include -I{dir}/include/c++/stl", dir = sysroot_dir),
+@@ -351 +351 @@ set(COMPILE_FLAGS
+-    -I{dir}/include/__msvc_vcruntime_intrinsics)
++    )

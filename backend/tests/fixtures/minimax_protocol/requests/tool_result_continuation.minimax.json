@@ -1,0 +1,47 @@
+{
+  "model": "MiniMax-M3",
+  "max_tokens": 4096,
+  "system": "Continue the bounded investigation.",
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {"type": "text", "text": "Read the current case status."}
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "call_demo_001",
+          "name": "mcp__traceusb__case_status_read",
+          "input": {"scope": "summary"}
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "call_demo_001",
+          "content": "{\"status\":\"active\",\"evidence_count\":2}"
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "name": "mcp__traceusb__case_status_read",
+      "description": "Read case status.",
+      "input_schema": {
+        "type": "object",
+        "properties": {"scope": {"type": "string"}},
+        "additionalProperties": false
+      }
+    }
+  ],
+  "tool_choice": {"type": "auto"},
+  "stream": true
+}

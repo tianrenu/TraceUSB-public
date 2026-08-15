@@ -1,0 +1,2 @@
+event_time,timezone,device_name,src_ip,src_port,dst_ip,dst_port,protocol,action,nat_src_ip,rule_name,bytes_sent,bytes_received,control_id,collection_position,source_host,session_id,recorded,synthetic,raw_message
+2026-07-08 11:00:00,+08:00,CONTROL-FW-SYNTH-01,10.77.0.1,50001,203.0.113.77,443,TCP,allow,198.51.100.24,synthetic_control_validation,128,256,CONTROL-SYNTH-SESSION-01,NAT inside interface,HOST-CHARLIE,SESSION-SYNTH-001,true,true,"SYNTHETIC CONTROL ALLOW 10.77.0.1:50001 -> 203.0.113.77:443 NAT 198.51.100.24"

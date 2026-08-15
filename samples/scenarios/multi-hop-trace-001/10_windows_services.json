@@ -1,0 +1,18 @@
+[
+  {
+    "Name": "WinUpdateSvc",
+    "DisplayName": "Windows Update Helper",
+    "State": "Running",
+    "StartMode": "Auto",
+    "PathName": "C:\\Users\\finance01\\AppData\\Roaming\\svhost\\svhost.exe --service",
+    "StartName": "LocalSystem"
+  },
+  {
+    "Name": "Spooler",
+    "DisplayName": "Print Spooler",
+    "State": "Running",
+    "StartMode": "Auto",
+    "PathName": "C:\\Windows\\System32\\spoolsv.exe",
+    "StartName": "LocalSystem"
+  }
+]

@@ -1,0 +1,399 @@
+{
+  "schema_version": "traceusb.tshark_toolpack_lock.v1",
+  "component": "wireshark-tshark",
+  "engine_version": "4.6.7",
+  "engine_version_first_line": "TShark (Wireshark) 4.6.7 (v4.6.7-0-gb439fb7b47a9).",
+  "platform": "windows-x64",
+  "pack_directory": "wireshark-tshark-4.6.7",
+  "source_kind": "official_normal_installer_directory",
+  "upstream": {
+    "project_url": "https://www.wireshark.org/",
+    "download_url": "https://www.wireshark.org/download/win64/Wireshark-4.6.7-x64.exe",
+    "installer_filename": "Wireshark-4.6.7-x64.exe",
+    "installer_size": 97612640,
+    "installer_sha256": "e67cfc2b4462cce93aecb67972d5079e85b8fe575fb18858f9260b6ec7b37258",
+    "authenticode_status": "Valid",
+    "authenticode_subject": "Wireshark Foundation",
+    "authenticode_thumbprint": "28D232A9F192D40BA16E5BF94EDFDF2FF21B64EA",
+    "source_tag_url": "https://gitlab.com/wireshark/wireshark/-/tree/v4.6.7",
+    "source_archive_url": "https://www.wireshark.org/download/src/wireshark-4.6.7.tar.xz"
+  },
+  "license": {
+    "spdx_expression": "GPL-2.0-or-later",
+    "pack_license_file": "COPYING.txt",
+    "upstream_license_url": "https://gitlab.com/wireshark/wireshark/-/raw/v4.6.7/COPYING",
+    "redistribution_gate": "future_binary_distribution_requires_independent_gpl_and_binary_readiness_review"
+  },
+  "closure": {
+    "profile": "minimal-core-v1",
+    "name_resolution_disabled": true,
+    "plugins_allowed": false,
+    "lua_scripts_allowed": false,
+    "extcap_allowed": false,
+    "pe_imports": {
+      "root": "tshark.exe",
+      "pe_file_count": 37,
+      "reachable_pe_file_count": 37,
+      "pe_files": [
+        "brotlicommon.dll",
+        "brotlidec.dll",
+        "cares.dll",
+        "comerr64.dll",
+        "glib-2.0-0.dll",
+        "gmodule-2.0-0.dll",
+        "iconv-2.dll",
+        "intl-8.dll",
+        "k5sprt64.dll",
+        "krb5_64.dll",
+        "libffi-8.dll",
+        "libgcrypt-20.dll",
+        "libgmp-10.dll",
+        "libgnutls-30.dll",
+        "libgpg-error-0.dll",
+        "libhogweed-6.dll",
+        "libiconv-2.dll",
+        "libintl-8.dll",
+        "libnettle-8.dll",
+        "libp11-kit-0.dll",
+        "libsmi-2.dll",
+        "libtasn1-6.dll",
+        "libwireshark.dll",
+        "libwiretap.dll",
+        "libwsutil.dll",
+        "libxml2.dll",
+        "lua54.dll",
+        "lz4.dll",
+        "nghttp2.dll",
+        "nghttp3.dll",
+        "pcre2-8.dll",
+        "snappy.dll",
+        "tshark.exe",
+        "xxhash.dll",
+        "zlib-ng2.dll",
+        "zlib1.dll",
+        "zstd.dll"
+      ],
+      "system_dependencies": [
+        "advapi32.dll",
+        "api-ms-win-crt-conio-l1-1-0.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-private-l1-1-0.dll",
+        "api-ms-win-crt-process-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "bcrypt.dll",
+        "crypt32.dll",
+        "dnsapi.dll",
+        "gdi32.dll",
+        "iphlpapi.dll",
+        "kernel32.dll",
+        "msvcp140.dll",
+        "ncrypt.dll",
+        "ole32.dll",
+        "psapi.dll",
+        "secur32.dll",
+        "shell32.dll",
+        "user32.dll",
+        "vcruntime140.dll",
+        "vcruntime140_1.dll",
+        "ws2_32.dll"
+      ],
+      "missing_local_dependencies": []
+    }
+  },
+  "file_count": 44,
+  "total_bytes": 115217362,
+  "files_manifest_sha256": "d19636c1a5c8c1f395e87c87947faeb03bd072cac6b704711ddb433d072ce8f5",
+  "files": [
+    {
+      "path": "brotlicommon.dll",
+      "size": 151720,
+      "sha256": "f6569b5665ba22f3dc2bb8c2ee88f7313a2bd2c2b138dbf1f25a6a7401b89d4e"
+    },
+    {
+      "path": "brotlidec.dll",
+      "size": 66216,
+      "sha256": "dc67799ac2d2911d22e4b695b78c2756bbb93867a69b1f5c0af1eaa84b5417dc"
+    },
+    {
+      "path": "cares.dll",
+      "size": 214696,
+      "sha256": "25ea29afb0ae68ebe17406d2a6e3c8790970aedb6bbcf7efb1c81c52e08335bf"
+    },
+    {
+      "path": "cfilters",
+      "size": 761,
+      "sha256": "5765ad730e7bc8310b1b5afa238666fb5d9f313139a3be4fc966f5d8d4d4a3a4"
+    },
+    {
+      "path": "colorfilters",
+      "size": 2273,
+      "sha256": "970f3589213d2d21ec30e54d73e5282e267c00b9e2d718cd2425677154655c25"
+    },
+    {
+      "path": "comerr64.dll",
+      "size": 35496,
+      "sha256": "518979b1b664d5e4949d9bd8182c694dc42fb508e847ea6f65905dbe3a252f72"
+    },
+    {
+      "path": "COPYING.txt",
+      "size": 18322,
+      "sha256": "498d32907f132c2cd7d3ae269f304aed87156293f63e724b83d9f62ed787d55a"
+    },
+    {
+      "path": "dfilters",
+      "size": 834,
+      "sha256": "9bbb603adb8182ab96528ee069e4806f5061256e541a152c0605c72b5a283395"
+    },
+    {
+      "path": "glib-2.0-0.dll",
+      "size": 1371304,
+      "sha256": "b82d1101b03c779f659929970faf9ac939436bb7c48b3e3abf71310117d00f2a"
+    },
+    {
+      "path": "gmodule-2.0-0.dll",
+      "size": 33448,
+      "sha256": "231f0333fda615578dd0a0e4cf43ad3320f0a6cd86f3e7aa82c16e0f86fa59cc"
+    },
+    {
+      "path": "iconv-2.dll",
+      "size": 1102504,
+      "sha256": "df5f07ef0011ebe329e3871b63fe9e5bf82f5beaf3a4ab7e5a4f8281a7881b76"
+    },
+    {
+      "path": "intl-8.dll",
+      "size": 111784,
+      "sha256": "f70c46283a8f1a3ef3acc37a5af702e8a5d76b5c22336a3e3c59476f333c0e5b"
+    },
+    {
+      "path": "k5sprt64.dll",
+      "size": 171176,
+      "sha256": "10b9ca55a47f3ef4ca5a8de419bbf172c8f4c5e9c584c91769d5edd91f727ddb"
+    },
+    {
+      "path": "krb5_64.dll",
+      "size": 1242792,
+      "sha256": "e78f5af471fa35dabe1e055f9d2f9cd456f785ff68375c15acd25df89c1dcc65"
+    },
+    {
+      "path": "libffi-8.dll",
+      "size": 51880,
+      "sha256": "04918a57451d959175ac28c29e102202ff43cf836110266719801f068f549644"
+    },
+    {
+      "path": "libgcrypt-20.dll",
+      "size": 1908392,
+      "sha256": "5a9e3d00488c01f6742884cfa24e58c9f412260278f09ece891a8ef2c6e96b87"
+    },
+    {
+      "path": "libgmp-10.dll",
+      "size": 737960,
+      "sha256": "5bf8bc2c36032ab591531dfba9f6e022eca0115eea8087caadad893523e9bc08"
+    },
+    {
+      "path": "libgnutls-30.dll",
+      "size": 3563176,
+      "sha256": "bd620d5e129b260481cb74d9d77ba27b42599eecd62a120c9bf95e2b25db4dad"
+    },
+    {
+      "path": "libgpg-error-0.dll",
+      "size": 246952,
+      "sha256": "4bbfe83609e4a2c35c5e016493d3128737fbdc040e815e3b817dd81e014ac2f6"
+    },
+    {
+      "path": "libhogweed-6.dll",
+      "size": 305832,
+      "sha256": "071038695dadcfa27b9852b19baf8f44af2324fe9358ac5919947caa86702717"
+    },
+    {
+      "path": "libiconv-2.dll",
+      "size": 1129640,
+      "sha256": "e2644775448a979b8a08908ad1361c0d221d43fe30013426f5508a31d39627d1"
+    },
+    {
+      "path": "libintl-8.dll",
+      "size": 316584,
+      "sha256": "e3078e173a461ef53c9febae1359f7d8fab1b699ba4ae09be7a88beda6e828e4"
+    },
+    {
+      "path": "libnettle-8.dll",
+      "size": 366248,
+      "sha256": "0d8cd4026f8684241fd6e8c7b5981c6f6fbd57a2e9f478cbc4bc071ceadd51e0"
+    },
+    {
+      "path": "libp11-kit-0.dll",
+      "size": 1608872,
+      "sha256": "a5e4837d1ded4fe26fbac2d6c6b7b4d60afaa9a186ee1396af848693051bebba"
+    },
+    {
+      "path": "libsmi-2.dll",
+      "size": 884392,
+      "sha256": "d531cd654e1178aa64d262ea77c5336b713020a4f385a160b065e81b11774eef"
+    },
+    {
+      "path": "libtasn1-6.dll",
+      "size": 125608,
+      "sha256": "11c4462975a7ba29888f7dde23dc888442250ded90c9c9a43c6d0bda371cd68b"
+    },
+    {
+      "path": "libwireshark.dll",
+      "size": 94028456,
+      "sha256": "d65cbcbc904cb24b0fb0cb77da05cfd95e430bf560dca76458528aeed5a45eb6"
+    },
+    {
+      "path": "libwiretap.dll",
+      "size": 673960,
+      "sha256": "8a3fb82694d5f93b01353502bb9f44d668328e3e43966cc046b7c7be270a960e"
+    },
+    {
+      "path": "libwsutil.dll",
+      "size": 300200,
+      "sha256": "8063316dcd41b4e4a4e0a2ed40e09e578e1968b500e24417c70eaea5e026f384"
+    },
+    {
+      "path": "libxml2.dll",
+      "size": 1224872,
+      "sha256": "bafb2a7bc1c7b7bf7eb2d7d7ce0dd9001c9cd34d42e3075bcda8a6db56194844"
+    },
+    {
+      "path": "lua54.dll",
+      "size": 323752,
+      "sha256": "e2535409139d0b18dcbef64721323da9f95150c43d32a7342ab3bcf2d1d3d6d7"
+    },
+    {
+      "path": "lz4.dll",
+      "size": 140968,
+      "sha256": "51cf15d9fc8570e60d4d6db167c6c31bbcd751184fd0460c47244d6fa1aca519"
+    },
+    {
+      "path": "nghttp2.dll",
+      "size": 166568,
+      "sha256": "5817ef1266f9ae93f744a8794a2a589b3e211b22f9871b452abafaf421d6aa80"
+    },
+    {
+      "path": "nghttp3.dll",
+      "size": 150696,
+      "sha256": "83eacd4a0bb6bbda3438566b3f3d1c73d944c65d68c2c2fffd2bcdeabfcc66a4"
+    },
+    {
+      "path": "pcre2-8.dll",
+      "size": 622248,
+      "sha256": "1d3cde100d7e59ffc16f8563ccc6dda304988e12f04435d9f92d0ad5e8684a41"
+    },
+    {
+      "path": "README.txt",
+      "size": 10687,
+      "sha256": "78bb90cb31181de0c985ebece43b4ebfae1b32b6839aa05db484e998d4cd0f89"
+    },
+    {
+      "path": "smi_modules",
+      "size": 333,
+      "sha256": "6de12b27aa6c11c09e71b790899a84bf63c557337e5599dd8d4cadefe8122303"
+    },
+    {
+      "path": "snappy.dll",
+      "size": 89768,
+      "sha256": "f54ce56c5d8b48a27db919b969be9a3a4a60d61adb7ca9438a90eb4e11a9915a"
+    },
+    {
+      "path": "tshark.exe",
+      "size": 623272,
+      "sha256": "78108cd2cab8981f4b1bbb9005da26524d5ec184a84670a122756fd5a2e3380a"
+    },
+    {
+      "path": "wka",
+      "size": 12752,
+      "sha256": "2dc6b9130efac47e3581d8fdd4bc16f95af0631451f0c1169108953516433871"
+    },
+    {
+      "path": "xxhash.dll",
+      "size": 61096,
+      "sha256": "b465d1d6ec24847fe77d2921d01b719efec1262949fea4dd19eb1b68d17efcdd"
+    },
+    {
+      "path": "zlib-ng2.dll",
+      "size": 240296,
+      "sha256": "9d822ae0e129afbfc67ef7df4439aa7a17f58fa928fa629df90b083921384909"
+    },
+    {
+      "path": "zlib1.dll",
+      "size": 104616,
+      "sha256": "5f3e389d6086ca60e59032677ed76e50a66441aaf106d33c437494ff1a81f4f4"
+    },
+    {
+      "path": "zstd.dll",
+      "size": 673960,
+      "sha256": "3d2c81289885b1ebc4e96867f66f508cadabdc7f3d67e8a6b4c0bb317362d58c"
+    }
+  ],
+  "protocol_analysis": {
+    "output_format": "ek",
+    "ek_key_transform": "dot_to_underscore",
+    "field_count": 54,
+    "fields_sha256": "f07fc20773a2af2ce6627ea88899d4b54fe386ffb7e26c342099665dcb73ffbb",
+    "fields": [
+      "frame.number",
+      "frame.time_epoch",
+      "frame.len",
+      "frame.cap_len",
+      "frame.protocols",
+      "eth.src",
+      "eth.dst",
+      "ip.src",
+      "ip.dst",
+      "ipv6.src",
+      "ipv6.dst",
+      "arp.src.proto_ipv4",
+      "arp.src.hw_mac",
+      "arp.dst.proto_ipv4",
+      "arp.dst.hw_mac",
+      "tcp.srcport",
+      "tcp.dstport",
+      "tcp.stream",
+      "tcp.len",
+      "tcp.flags.syn",
+      "tcp.flags.ack",
+      "tcp.analysis.retransmission",
+      "tcp.analysis.fast_retransmission",
+      "tcp.analysis.spurious_retransmission",
+      "tcp.analysis.lost_segment",
+      "tcp.analysis.out_of_order",
+      "udp.srcport",
+      "udp.dstport",
+      "udp.stream",
+      "udp.length",
+      "icmp.type",
+      "icmp.code",
+      "icmpv6.type",
+      "icmpv6.code",
+      "dns.id",
+      "dns.flags.response",
+      "dns.qry.name",
+      "dns.qry.type",
+      "dns.flags.rcode",
+      "dns.a",
+      "dns.aaaa",
+      "dns.cname",
+      "tls.record.version",
+      "tls.handshake.type",
+      "tls.handshake.extensions_server_name",
+      "tls.handshake.version",
+      "tls.handshake.ciphersuite",
+      "http.request.method",
+      "http.host",
+      "http.request.uri",
+      "http.request.version",
+      "http.response.code",
+      "http.response.phrase",
+      "http.content_type"
+    ]
+  }
+}

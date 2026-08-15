@@ -1,0 +1,3 @@
+"TaskName","Task To Run","Run As User","Author","Status","Schedule Type"
+"\Finance\CacheUpdate","C:\Users\finance01\AppData\Roaming\svhost\svhost.exe --task","SYSTEM","WIN-FIN-023\finance01","Ready","Daily"
+"\Microsoft\Windows\Defrag\ScheduledDefrag","%windir%\system32\defrag.exe -c","SYSTEM","Microsoft Corporation","Ready","Weekly"

@@ -1,0 +1,19 @@
+{
+  "schema_version": "traceusb.synthetic_field_observation.v1",
+  "observation_id": "FIELD-OBS-ALPHA-001",
+  "target": "HOST-ALPHA",
+  "target_ip": "10.77.10.11",
+  "operator": "OPERATOR-SYNTH-01",
+  "preservation_warning_issued_at": "2026-07-08T09:00:00+08:00",
+  "preservation_warning": "Collect memory, active connections, process tree and volatile logs before remediation or restart.",
+  "operator_action_at": "2026-07-08T09:03:00+08:00",
+  "operator_action": "Endpoint remediation and restart were performed before volatile collection.",
+  "volatile_collection_completed": false,
+  "evidence_loss": [
+    "memory_state",
+    "active_connections",
+    "pre_remediation_process_tree"
+  ],
+  "impact": "Historical activity on HOST-ALPHA cannot be fully confirmed or excluded.",
+  "synthetic": true
+}

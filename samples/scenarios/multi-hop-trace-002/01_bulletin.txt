@@ -1,0 +1,5 @@
+Upstream notification: suspicious outbound communication observed.
+Foreign IOC: 203.0.113.23
+Customer public egress IP: 203.0.113.10
+Observation window starts at 2026-06-28 09:20:00 +08:00.
+Customer requests offline emergency tracing with exported network and host evidence.

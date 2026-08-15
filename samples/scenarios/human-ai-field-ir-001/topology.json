@@ -1,0 +1,30 @@
+{
+  "scenario_id": "human-ai-field-ir-001",
+  "case_date": "2026-07-08",
+  "customer_name": "Synthetic Lab",
+  "time_zone": "+08:00",
+  "iocs": {
+    "destination": "203.0.113.77:443",
+    "public_egress_ip": "198.51.100.24"
+  },
+  "network": {
+    "inside_cidr": "10.77.0.0/16",
+    "nat_gateway": "10.77.0.1",
+    "nat_mode": "shared"
+  },
+  "hosts": [
+    {
+      "hostname": "HOST-ALPHA",
+      "ip": "10.77.10.11"
+    },
+    {
+      "hostname": "HOST-BRAVO",
+      "ip": "10.77.10.22"
+    },
+    {
+      "hostname": "HOST-CHARLIE",
+      "ip": "10.77.10.33"
+    }
+  ],
+  "synthetic": true
+}

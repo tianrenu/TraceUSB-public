@@ -1,0 +1,410 @@
+diff --git a/codex-rs/core/src/mcp_tool_call.rs b/codex-rs/core/src/mcp_tool_call.rs
+index d268ea4b34..4911432ba2 100644
+--- a/codex-rs/core/src/mcp_tool_call.rs
++++ b/codex-rs/core/src/mcp_tool_call.rs
+@@ -107,6 +107,8 @@ const MCP_RESULT_TELEMETRY_SERVER_USER_FLOW_SPAN_ATTR: &str =
+     "codex.mcp.server_user_flow.triggered";
+ const MCP_RESULT_TELEMETRY_TARGET_ID_MAX_CHARS: usize = 256;
+ const MCP_TOOL_CALL_EVENT_RESULT_MAX_BYTES: usize = DEFAULT_OUTPUT_BYTES_CAP;
++const TRACEUSB_MCP_SERVER_NAME: &str = "traceusb";
++const TRACEUSB_RUNTIME_CALL_ID_META_KEY: &str = "traceusb/runtimeCallId";
+ 
+ /// Handles the specified tool call and dispatches the appropriate MCP tool-call
+ /// item lifecycle events to the `Session`.
+@@ -1100,6 +1102,13 @@ fn build_mcp_tool_call_request_meta(
+         );
+     }
+ 
++    if server == TRACEUSB_MCP_SERVER_NAME {
++        request_meta.insert(
++            TRACEUSB_RUNTIME_CALL_ID_META_KEY.to_string(),
++            serde_json::Value::String(call_id.to_string()),
++        );
++    }
++
+     if server == CODEX_APPS_MCP_SERVER_NAME {
+         let mut codex_apps_meta = metadata
+             .and_then(|metadata| metadata.codex_apps_meta.clone())
+diff --git a/codex-rs/core/src/mcp_tool_call_tests.rs b/codex-rs/core/src/mcp_tool_call_tests.rs
+index a1d06d1546..8bba2cb29d 100644
+--- a/codex-rs/core/src/mcp_tool_call_tests.rs
++++ b/codex-rs/core/src/mcp_tool_call_tests.rs
+@@ -1129,6 +1129,42 @@ async fn mcp_tool_call_request_meta_includes_turn_metadata_for_custom_server() {
+     );
+ }
+ 
++#[tokio::test]
++async fn traceusb_mcp_tool_call_request_meta_includes_runtime_call_id() {
++    let (_, turn_context) = make_session_and_context().await;
++    let expected_turn_metadata = turn_context
++        .turn_metadata_state
++        .current_meta_value_for_mcp_request(mcp_turn_metadata_context(&turn_context))
++        .expect("turn metadata");
++
++    assert_eq!(
++        build_mcp_tool_call_request_meta(
++            &turn_context,
++            TRACEUSB_MCP_SERVER_NAME,
++            "call-traceusb-runtime",
++            /*metadata*/ None,
++        ),
++        Some(serde_json::json!({
++            crate::X_CODEX_TURN_METADATA_HEADER: expected_turn_metadata,
++            TRACEUSB_RUNTIME_CALL_ID_META_KEY: "call-traceusb-runtime",
++        }))
++    );
++
++    let ordinary_meta = build_mcp_tool_call_request_meta(
++        &turn_context,
++        "ordinary_server",
++        "call-ordinary-runtime",
++        /*metadata*/ None,
++    )
++    .expect("ordinary server request metadata");
++    assert!(
++        ordinary_meta
++            .get(TRACEUSB_RUNTIME_CALL_ID_META_KEY)
++            .is_none(),
++        "ordinary MCP server must not receive TraceUSB runtime metadata"
++    );
++}
++
+ #[tokio::test]
+ async fn mcp_tool_call_request_meta_includes_turn_started_at_unix_ms() {
+     let (_, turn_context) = make_session_and_context().await;
+diff --git a/codex-rs/core/src/tools/parallel.rs b/codex-rs/core/src/tools/parallel.rs
+index e201f0ffce..f6bf8fe577 100644
+--- a/codex-rs/core/src/tools/parallel.rs
++++ b/codex-rs/core/src/tools/parallel.rs
+@@ -1,9 +1,13 @@
++use std::collections::BTreeSet;
+ use std::sync::Arc;
++use std::sync::Mutex as StdMutex;
+ use std::sync::OnceLock;
+ use std::sync::atomic::AtomicBool;
++use std::sync::atomic::AtomicU64;
+ use std::sync::atomic::Ordering;
+ use std::time::Instant;
+ 
++use tokio::sync::Notify;
+ use tokio::sync::RwLock;
+ use tokio::task::JoinError;
+ use tokio_util::either::Either;
+@@ -29,6 +33,138 @@ use crate::tools::router::ToolRouter;
+ use codex_protocol::error::CodexErr;
+ use codex_protocol::models::ResponseInputItem;
+ 
++const TRACEUSB_MCP_NAMESPACE: &str = "mcp__traceusb";
++
++#[derive(Default)]
++struct TraceUsbSerialDispatcherState {
++    next_to_run: u64,
++    cancelled: BTreeSet<u64>,
++}
++
++/// Reserves and releases TraceUSB MCP calls in provider block order.
++///
++/// `ToolCallRuntime` starts each handler in its own Tokio task. A shared
++/// `RwLock` limits overlap but does not guarantee which task acquires the lock
++/// first. This dispatcher assigns the ordinal synchronously while the stream
++/// loop is still processing output items, then admits only the lowest pending
++/// ordinal. Reservations are cancel-safe: a dropped reservation advances the
++/// barrier so a later call cannot remain stuck behind a task that never ran.
++struct TraceUsbSerialDispatcher {
++    next_ordinal: AtomicU64,
++    state: StdMutex<TraceUsbSerialDispatcherState>,
++    notify: Notify,
++}
++
++impl Default for TraceUsbSerialDispatcher {
++    fn default() -> Self {
++        Self {
++            next_ordinal: AtomicU64::new(0),
++            state: StdMutex::new(TraceUsbSerialDispatcherState::default()),
++            notify: Notify::new(),
++        }
++    }
++}
++
++impl TraceUsbSerialDispatcher {
++    fn reserve(self: &Arc<Self>) -> TraceUsbSerialReservation {
++        TraceUsbSerialReservation {
++            dispatcher: Arc::clone(self),
++            ordinal: Some(self.next_ordinal.fetch_add(1, Ordering::Relaxed)),
++        }
++    }
++
++    fn advance_cancelled(state: &mut TraceUsbSerialDispatcherState) {
++        while state.cancelled.remove(&state.next_to_run) {
++            state.next_to_run += 1;
++        }
++    }
++
++    fn release(&self, ordinal: u64) {
++        let mut state = self
++            .state
++            .lock()
++            .unwrap_or_else(std::sync::PoisonError::into_inner);
++        if ordinal < state.next_to_run {
++            return;
++        }
++        if ordinal == state.next_to_run {
++            state.next_to_run += 1;
++            Self::advance_cancelled(&mut state);
++        } else {
++            state.cancelled.insert(ordinal);
++        }
++        drop(state);
++        self.notify.notify_waiters();
++    }
++}
++
++struct TraceUsbSerialReservation {
++    dispatcher: Arc<TraceUsbSerialDispatcher>,
++    ordinal: Option<u64>,
++}
++
++impl TraceUsbSerialReservation {
++    async fn acquire(mut self) -> TraceUsbSerialPermit {
++        let ordinal = self
++            .ordinal
++            .expect("serial reservation must have an ordinal");
++        loop {
++            // Register before checking the state so a release between the
++            // check and the await cannot be lost.
++            let notified = self.dispatcher.notify.notified();
++            tokio::pin!(notified);
++            notified.as_mut().enable();
++            {
++                let mut state = self
++                    .dispatcher
++                    .state
++                    .lock()
++                    .unwrap_or_else(std::sync::PoisonError::into_inner);
++                TraceUsbSerialDispatcher::advance_cancelled(&mut state);
++                if state.next_to_run == ordinal {
++                    self.ordinal = None;
++                    return TraceUsbSerialPermit {
++                        dispatcher: Arc::clone(&self.dispatcher),
++                        ordinal,
++                    };
++                }
++            }
++            notified.await;
++        }
++    }
++}
++
++impl Drop for TraceUsbSerialReservation {
++    fn drop(&mut self) {
++        if let Some(ordinal) = self.ordinal.take() {
++            self.dispatcher.release(ordinal);
++        }
++    }
++}
++
++struct TraceUsbSerialPermit {
++    dispatcher: Arc<TraceUsbSerialDispatcher>,
++    ordinal: u64,
++}
++
++impl Drop for TraceUsbSerialPermit {
++    fn drop(&mut self) {
++        self.dispatcher.release(self.ordinal);
++    }
++}
++
++fn is_traceusb_mcp_call(call: &ToolCall) -> bool {
++    call.tool_name.namespace.as_deref() == Some(TRACEUSB_MCP_NAMESPACE)
++}
++
++fn should_use_traceusb_serial_dispatcher(
++    call: &ToolCall,
++    source: &ToolCallSource,
++    supports_parallel: bool,
++) -> bool {
++    !supports_parallel && matches!(source, ToolCallSource::Direct) && is_traceusb_mcp_call(call)
++}
++
+ struct ToolCallTimingGuard {
+     started_at: Instant,
+     execution_started_at: Arc<OnceLock<Instant>>,
+@@ -46,6 +182,7 @@ pub(crate) struct ToolCallRuntime {
+     step_context: Arc<StepContext>,
+     tracker: SharedTurnDiffTracker,
+     parallel_execution: Arc<RwLock<()>>,
++    traceusb_serial: Arc<TraceUsbSerialDispatcher>,
+ }
+ 
+ impl ToolCallRuntime {
+@@ -61,6 +198,7 @@ impl ToolCallRuntime {
+             step_context,
+             tracker,
+             parallel_execution: Arc::new(RwLock::new(())),
++            traceusb_serial: Arc::new(TraceUsbSerialDispatcher::default()),
+         }
+     }
+ 
+@@ -104,6 +242,12 @@ impl ToolCallRuntime {
+         let turn = Arc::clone(&step_context.turn);
+         let tracker = Arc::clone(&self.tracker);
+         let lock = Arc::clone(&self.parallel_execution);
++        let serial_reservation = should_use_traceusb_serial_dispatcher(
++            &call,
++            &source,
++            turn.model_info.supports_parallel_tool_calls,
++        )
++        .then(|| self.traceusb_serial.reserve());
+         let invocation_cancellation_token = cancellation_token.clone();
+         let wait_for_runtime_cancellation = self.router.tool_waits_for_runtime_cancellation(&call);
+         let started = Instant::now();
+@@ -130,6 +274,10 @@ impl ToolCallRuntime {
+ 
+         let mut dispatch_handle: AbortOnDropHandle<Result<AnyToolResult, FunctionCallError>> =
+             AbortOnDropHandle::new(tokio::spawn(async move {
++                let _serial_permit = match serial_reservation {
++                    Some(reservation) => Some(reservation.acquire().await),
++                    None => None,
++                };
+                 let _guard = if supports_parallel {
+                     Either::Left(lock.read().await)
+                 } else {
+@@ -404,6 +552,138 @@ mod tests {
+         });
+     }
+ 
++    #[tokio::test]
++    async fn traceusb_serial_dispatcher_preserves_reservation_order() {
++        let dispatcher = Arc::new(TraceUsbSerialDispatcher::default());
++        let first = dispatcher.reserve();
++        let second = dispatcher.reserve();
++        let admitted = Arc::new(tokio::sync::Mutex::new(Vec::new()));
++
++        let second_admitted = Arc::clone(&admitted);
++        let second_task = tokio::spawn(async move {
++            let _permit = second.acquire().await;
++            second_admitted.lock().await.push(2_u8);
++        });
++        tokio::task::yield_now().await;
++
++        let first_admitted = Arc::clone(&admitted);
++        let first_task = tokio::spawn(async move {
++            let _permit = first.acquire().await;
++            first_admitted.lock().await.push(1_u8);
++        });
++
++        first_task.await.expect("first dispatcher task should join");
++        second_task
++            .await
++            .expect("second dispatcher task should join");
++        assert_eq!(vec![1, 2], *admitted.lock().await);
++    }
++
++    #[tokio::test]
++    async fn traceusb_serial_dispatcher_first_permit_blocks_second() {
++        let dispatcher = Arc::new(TraceUsbSerialDispatcher::default());
++        let first = dispatcher.reserve();
++        let second = dispatcher.reserve();
++        let first_permit = first.acquire().await;
++        let (second_admitted_tx, second_admitted_rx) = oneshot::channel();
++
++        let second_task = tokio::spawn(async move {
++            let _permit = second.acquire().await;
++            let _ = second_admitted_tx.send(());
++        });
++        assert!(
++            tokio::time::timeout(Duration::from_millis(25), second_admitted_rx)
++                .await
++                .is_err(),
++            "the second call must remain blocked while the first permit is active"
++        );
++
++        drop(first_permit);
++        tokio::time::timeout(Duration::from_secs(1), second_task)
++            .await
++            .expect("second dispatcher task should be released")
++            .expect("second dispatcher task should join");
++    }
++
++    #[tokio::test]
++    async fn traceusb_serial_dispatcher_middle_drop_preserves_active_barrier() {
++        let dispatcher = Arc::new(TraceUsbSerialDispatcher::default());
++        let first = dispatcher.reserve();
++        let second = dispatcher.reserve();
++        let third = dispatcher.reserve();
++        let first_permit = first.acquire().await;
++        drop(second);
++        let (third_admitted_tx, third_admitted_rx) = oneshot::channel();
++
++        let third_task = tokio::spawn(async move {
++            let _permit = third.acquire().await;
++            let _ = third_admitted_tx.send(());
++        });
++        assert!(
++            tokio::time::timeout(Duration::from_millis(25), third_admitted_rx)
++                .await
++                .is_err(),
++            "a skipped middle ordinal must not bypass an active predecessor"
++        );
++
++        drop(first_permit);
++        tokio::time::timeout(Duration::from_secs(1), third_task)
++            .await
++            .expect("third dispatcher task should be released")
++            .expect("third dispatcher task should join");
++    }
++
++    #[test]
++    fn traceusb_serial_dispatcher_gate_is_narrow() {
++        let trace_call = ToolCall {
++            tool_name: codex_tools::ToolName::namespaced(
++                TRACEUSB_MCP_NAMESPACE,
++                "case_status_read",
++            ),
++            call_id: "call-1".to_string(),
++            payload: ToolPayload::Function {
++                arguments: "{}".to_string(),
++            },
++        };
++        let ordinary_call = ToolCall {
++            tool_name: codex_tools::ToolName::plain("ordinary_tool"),
++            ..trace_call.clone()
++        };
++        assert!(should_use_traceusb_serial_dispatcher(
++            &trace_call,
++            &ToolCallSource::Direct,
++            false
++        ));
++        assert!(!should_use_traceusb_serial_dispatcher(
++            &trace_call,
++            &ToolCallSource::Direct,
++            true
++        ));
++        assert!(!should_use_traceusb_serial_dispatcher(
++            &trace_call,
++            &ToolCallSource::CodeMode {
++                cell_id: "cell-1".to_string(),
++                runtime_tool_call_id: "runtime-call-1".to_string(),
++            },
++            false
++        ));
++        assert!(!should_use_traceusb_serial_dispatcher(
++            &ordinary_call,
++            &ToolCallSource::Direct,
++            false
++        ));
++    }
++
++    #[tokio::test]
++    async fn traceusb_serial_dispatcher_dropped_reservation_unblocks_next_call() {
++        let dispatcher = Arc::new(TraceUsbSerialDispatcher::default());
++        let first = dispatcher.reserve();
++        let second = dispatcher.reserve();
++        drop(first);
++
++        let _permit = second.acquire().await;
++    }
++
+     #[tokio::test]
+     async fn cancellation_before_dispatch_admission_logs_dispatch_only_timing() -> anyhow::Result<()>
+     {

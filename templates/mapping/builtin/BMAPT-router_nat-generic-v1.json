@@ -1,0 +1,28 @@
+{
+  "template_id": "BMAPT-router_nat-generic-v1",
+  "name": "Generic Router NAT Canonical CSV",
+  "description": "Sample-backed generic mapping for TraceUSB synthetic router NAT canonical CSV.",
+  "source": "builtin",
+  "kind": "builtin_generic",
+  "verified_vendor": false,
+  "target_source_type": "router_nat",
+  "column_map": {
+    "event_time": "event_time",
+    "inside_local_ip": "inside_local_ip",
+    "inside_local_port": "inside_local_port",
+    "inside_global_ip": "inside_global_ip",
+    "inside_global_port": "inside_global_port",
+    "outside_global_ip": "outside_global_ip",
+    "outside_global_port": "outside_global_port",
+    "protocol": "protocol"
+  },
+  "constants": {
+    "timezone": "+08:00"
+  },
+  "time_format": "%Y-%m-%d %H:%M:%S",
+  "canonical_schema_version": "v1",
+  "sample_basis": "samples/scenarios/multi-hop-trace-001/05_router_nat.csv",
+  "warnings": [
+    "Generic sample template; not verified vendor support."
+  ]
+}

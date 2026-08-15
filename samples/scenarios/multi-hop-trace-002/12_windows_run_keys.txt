@@ -1,0 +1,2 @@
+hostname,key_path,value_name,command
+WIN-FIN-023,HKCU\Software\Microsoft\Windows\CurrentVersion\Run,FinanceUpdater,C:\Users\finance01\AppData\Roaming\svhost\svhost.exe --startup

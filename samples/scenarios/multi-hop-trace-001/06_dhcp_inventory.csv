@@ -1,0 +1,4 @@
+lease_time,timezone,ip,hostname,mac,user,department,asset_owner
+2026-06-24 02:00:00,+08:00,192.168.50.23,WIN-FIN-023,00-15-5D-50-23-01,finance01,Finance,Finance Endpoint Team
+2026-06-24 02:00:00,+08:00,192.168.50.81,WIN-HR-081,00-15-5D-50-81-01,hr02,HR,Endpoint Team
+

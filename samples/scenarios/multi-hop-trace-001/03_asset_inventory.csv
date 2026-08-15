@@ -1,0 +1,5 @@
+asset_id,ip,hostname,asset_type,owner,location,notes
+ASSET-RTR-001,10.10.0.1,RTR-HQ-EDGE,router,Network Team,A机房,"Branch router interface. Downstream NAT logs required to identify real host."
+ASSET-FW-001,203.0.113.10,FW-EDGE-01,firewall,Network Team,A机房,"Public egress IP."
+ASSET-SRV-001,10.10.0.22,DNS-CACHE-01,server,Infrastructure,A机房,"Internal DNS cache."
+

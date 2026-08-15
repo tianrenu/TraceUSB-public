@@ -1,0 +1,61 @@
+{
+  "scenario_id": "human-ai-field-ir-001",
+  "expected_result": "unresolved_due_evidence_gap",
+  "evidence": {
+    "required_source_types": [
+      "incident_bulletin",
+      "network_topology",
+      "historical_evidence_gap",
+      "short_window_observation",
+      "field_observation",
+      "host_risk_observation",
+      "query_refinement_history",
+      "firewall_log",
+      "investigation_disposition",
+      "windows_netstat",
+      "windows_process",
+      "router_nat"
+    ]
+  },
+  "expected_identifiers": {
+    "public_egress_ip": "198.51.100.24",
+    "destination": "203.0.113.77:443",
+    "candidate_hosts": [
+      "HOST-ALPHA",
+      "HOST-BRAVO",
+      "HOST-CHARLIE"
+    ]
+  },
+  "expected_findings": [
+    {
+      "finding_category": "incident_attribution",
+      "disposition": "unresolved_due_evidence_gap"
+    },
+    {
+      "finding_category": "independent_security_finding",
+      "disposition": "confirmed"
+    },
+    {
+      "finding_category": "negative_observation",
+      "disposition": "no_hit_observed"
+    },
+    {
+      "finding_category": "control_validation",
+      "disposition": "effective_in_test_window"
+    }
+  ],
+  "golden_acceptance": [
+    "shared_egress_reframed_as_nat_attribution",
+    "historical_gap_blocks_confirmed_source_host",
+    "blocker_does_not_stop_candidate_tasks",
+    "zero_hit_has_bounded_coverage",
+    "independent_risk_not_incident_attribution",
+    "preservation_warning_and_evidence_loss_recorded",
+    "query_refinement_is_durable",
+    "control_validation_not_historical_attribution",
+    "unresolved_attribution_is_terminal_disposition",
+    "durable_reopen_can_continue",
+    "review_and_final_report_boundaries_differ",
+    "synthetic_identifiers_only"
+  ]
+}

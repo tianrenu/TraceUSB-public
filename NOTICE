@@ -1,0 +1,29 @@
+TraceUSB
+Copyright 2026 TraceUSB contributors
+
+TraceUSB is licensed under the Apache License, Version 2.0.
+
+This project contains integration code and source patches for a modified
+runtime component derived from OpenAI Codex:
+
+OpenAI Codex
+Copyright 2025 OpenAI
+https://github.com/openai/codex
+
+The pinned upstream source and modification provenance are recorded in:
+
+runtime/agent/codex-source.lock.json
+runtime/agent/patches/codex-b24aa201-traceusb-runtime-call-id.patch
+
+The upstream OpenAI Codex NOTICE also states:
+
+This project includes code derived from Ratatui
+(https://github.com/ratatui/ratatui), licensed under the MIT license.
+Copyright (c) 2016-2022 Florian Dehau
+Copyright (c) 2023-2025 The Ratatui Developers
+
+Any distribution containing the Codex-derived runtime sidecar must retain
+the applicable upstream LICENSE, NOTICE, modification notice, and component
+provenance. This NOTICE is a repository baseline; it does not replace the
+third-party dependency, asset, or binary license audit required before a
+public source or binary release.

@@ -1,0 +1,2 @@
+collected_at,timezone,hostname,local_address,local_port,foreign_address,foreign_port,state,pid,process_name
+2026-07-08 10:02:00,+08:00,HOST-CHARLIE,10.77.10.33,53001,192.0.2.44,443,ESTABLISHED,2200,normal-agent.exe

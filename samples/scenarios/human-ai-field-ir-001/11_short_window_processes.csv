@@ -1,0 +1,2 @@
+collected_at,timezone,hostname,pid,ppid,process_name,process_path,user,command_line,signature_status,sha256
+2026-07-08 10:02:00,+08:00,HOST-CHARLIE,2200,1000,normal-agent.exe,C:\Synthetic\normal-agent.exe,HOST-CHARLIE\synthetic-user,"C:\Synthetic\normal-agent.exe --observe",signed,bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb

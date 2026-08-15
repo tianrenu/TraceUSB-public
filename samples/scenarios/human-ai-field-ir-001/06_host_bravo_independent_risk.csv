@@ -1,0 +1,2 @@
+observed_at,hostname,ip,finding,risk_class,sample_sha256,incident_ioc_hit,incident_time_linkage,synthetic
+2026-07-08T10:20:00+08:00,HOST-BRAVO,10.77.10.22,SYNTH-RISKWARE-ALERT,independent_security_risk,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,false,false,true

@@ -1,0 +1,66 @@
+model = "traceusb-runtime-probe"
+model_provider = "traceusb_gateway"
+approval_policy = "never"
+sandbox_mode = "read-only"
+web_search = "disabled"
+
+[model_providers.traceusb_gateway]
+name = "TraceUSB loopback Responses gateway"
+base_url = "http://127.0.0.1:{TRACEUSB_GATEWAY_PORT}/v1"
+wire_api = "responses"
+requires_openai_auth = false
+
+[tools.experimental_request_user_input]
+enabled = false
+
+[orchestrator.skills]
+enabled = false
+
+[orchestrator.mcp]
+enabled = false
+
+[skills]
+include_instructions = false
+
+[skills.bundled]
+enabled = false
+
+[features]
+shell_tool = false
+unified_exec = false
+shell_zsh_fork = false
+unified_exec_zsh_fork = false
+shell_snapshot = false
+deferred_executor = false
+code_mode = false
+code_mode_host = false
+code_mode_only = false
+web_search_request = false
+web_search_cached = false
+standalone_web_search = false
+request_permissions_tool = false
+network_proxy = false
+respect_system_proxy = false
+multi_agent = false
+multi_agent_v2 = false
+enable_fanout = false
+apps = false
+enable_mcp_apps = false
+tool_suggest = false
+plugins = false
+in_app_browser = false
+browser_use = false
+browser_use_full_cdp_access = false
+browser_use_external = false
+computer_use = false
+remote_plugin = false
+plugin_sharing = false
+memories = false
+image_generation = false
+skill_mcp_dependency_install = false
+skill_search = false
+hooks = false
+guardian_approval = false
+goals = false
+token_budget = false
+current_time_reminder = false
