@@ -23,6 +23,7 @@ from app.services.agent_runtime_host import (
     RuntimeProcessFactory,
 )
 from app.services.agent_runtime_process import AgentRuntimeProcess
+from app.services.case_read import read_case
 from app.services.cases import validate_case_id
 from app.services.codex_minimax_gateway import (
     CodexMiniMaxGateway,
@@ -279,6 +280,10 @@ class AgentRuntimeExecution:
             raise AgentRuntimeCompositionError(
                 "Agent runtime execution cannot be reserved more than once."
             )
+        # Establish current-Case authority before provider/runtime preflight.
+        # Otherwise an absent MiniMax key or component can mask a missing Case
+        # as a deployment 503 instead of the deterministic Case 404.
+        read_case(self._runtime, self._case_id)
         self._admission_lease = self._admission.acquire(self._case_id)
         try:
             configured_secrets = get_minimax_api_key_values(

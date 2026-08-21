@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -45,6 +46,19 @@ def _pdf_bytes(path: Path) -> bytes:
 
 def _pdf_latin_text(path: Path) -> str:
     return _pdf_bytes(path).decode("latin-1", errors="ignore")
+
+
+def _pdf_drawn_ascii_text(path: Path) -> str:
+    """Join uncompressed ReportLab literal strings in drawing order.
+
+    Long table cells can be emitted as adjacent ``Tj`` operations when they
+    wrap.  Searching raw PDF bytes for the original cell therefore produces a
+    false negative even though every character is visibly present.
+    """
+
+    source = _pdf_latin_text(path)
+    literals = re.findall(r"\(((?:\\.|[^\\()])*)\)\s*Tj", source)
+    return "".join(literals)
 
 
 def _section(markdown: str, heading: str, next_heading: str) -> str:
@@ -134,7 +148,9 @@ def test_save_final_report_pdf_writes_artifact_and_audit(tmp_path: Path):
     assert "Investigation Timeline Summary" in pdf_text
     assert "Evidence Appendix" in pdf_text
     assert "EV-" in pdf_text
-    assert scenario["evidence"][0]["sha256"] in pdf_text
+    assert scenario["evidence"][0]["sha256"] in _pdf_drawn_ascii_text(
+        output_path
+    )
     assert len(saved_events) == 1
     assert saved_events[0]["details"]["rel_path"] == result["rel_path"]
     assert saved_events[0]["details"]["sha256"] == result["sha256"]

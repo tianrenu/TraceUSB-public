@@ -1,1 +1,5 @@
-runtime/agent/patches/*.patch -whitespace
+# These files participate in byte-for-byte provenance checks.  Windows Git
+# commonly enables core.autocrlf, so pin their worktree representation to LF.
+runtime/agent/config/*.toml text eol=lf
+runtime/agent/licenses/* text eol=lf
+runtime/agent/patches/*.patch text eol=lf -whitespace

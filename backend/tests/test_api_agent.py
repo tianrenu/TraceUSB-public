@@ -221,6 +221,7 @@ def test_agent_chat_api_codex_runtime_missing_case_does_not_fallback(
 ):
     monkeypatch.setenv("TRACEUSB_HOME", str(tmp_path))
     monkeypatch.setenv("TRACEUSB_AGENT_BACKEND", "codex_runtime")
+    monkeypatch.delenv("MiniMax_API_KEY", raising=False)
     legacy_called = False
 
     async def fail_if_called(self, *args, **kwargs):
