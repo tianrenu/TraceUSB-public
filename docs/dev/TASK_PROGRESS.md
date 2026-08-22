@@ -1,35 +1,24 @@
 # TASK_PROGRESS
 
-状态：active（Public GitHub Actions backend CI remediation v1；local focused/regression PASS，待 remote PR CI）
+状态：idle（Public Backend CI Remediation v1 已完成）
 周期：public-backend-ci-remediation-v1
-更新时间：2026-08-21（Asia/Shanghai）
-private source branch：codex/github-open-source-productization
-public baseline：tianrenu/TraceUSB-public@cfbdc2be9aaca64fdf8544f0fad203f7926e4b1a
-public work branch：codex/backend-ci-remediation-v1
+更新时间：2026-08-22（Asia/Shanghai）
+public repository：tianrenu/TraceUSB-public
+public main：2f17f21000d1a0da3abffaeb35a303f963a69eaf
+private archive branch：codex/github-open-source-productization
 
-## 已完成
+## 最终结果
 
-- 已确认 GitHub Actions run `31892593244` 为 terminal `failure`；`source-audit=success`、`frontend=success`、`backend=failure`。
-- backend job `95030994750` 完成 `2721 passed / 10 skipped / 5 failed / 1 warning`，耗时 `3872.48s`。
-- 五个失败已按根因收敛：
-  1. Windows `core.autocrlf=true` 改写三个byte-provenance source文件和cargo-xwin LICENSE；新增精确 `.gitattributes` LF契约，未修改冻结blob内容或期望digest。
-  2. missing Case在MiniMax未配置时被provider preflight先映射为503；生产 `AgentRuntimeExecution.reserve()` 现先建立current-Case authority，再进入admission/provider/runtime preflight。
-  3. PDF视觉上完整SHA256被ReportLab拆成相邻两个`Tj` draw操作；测试改为按drawing order连接uncompressed literal strings，不再把raw-byte连续性误当PDF文本完整性。
-  4. 两个third-party review pack失败与第1项同源，LF checkout后source-lock mappings与`manual_review_required`恢复。
-- 精确五失败 focused gate：`5 passed / 1 warning`。
-- 直接相关 regression（runtime build contract、Agent API、Agent Run application、PDF、third-party pack）：`81 passed / 1 warning`。
-- 唯一warning为既有 FastAPI/Starlette `httpx` deprecation；未放宽 Evidence、license、secret、single-writer、exact 42或production `REJECT`边界。
+- 首次public main Actions run `31892593244`为terminal failure：source-audit/frontend success，backend=`2721 passed / 10 skipped / 5 failed / 1 warning`。
+- 五个failure已按Windows LF byte-provenance、missing-Case authority ordering与ReportLab drawing semantics三个根因完成最小修复；未放宽Evidence、license、secret、single-writer、Registry exact 42或production `REJECT`。
+- local focused=`5 passed / 1 warning`；直接相关regression=`81 passed / 1 warning`；fresh Windows `core.autocrlf=true` checkout=`5 passed / 1 warning`；compileall、docs governance、diff与source-lock mappings通过。
+- PR `#1` commit=`77d8e272746f53b4ef36037f1eece3362506e970`，run `32440827300`三job success，backend=`2726 passed / 10 skipped / 1 warning`。
+- PR已squash merge至public main=`2f17f21000d1a0da3abffaeb35a303f963a69eaf`；main push run `32561445778`三job success，backend=`2726 passed / 10 skipped / 1 warning`、docs governance=`pass`。
+- source-only public identity、Human Ledger、visibility与remote CI Gate完成；private history仍未公开。
 
-## 当前边界
+## 当前恢复点
 
-- 修复以 public clean `main` 为基线走正常 follow-up branch/commit；不向 public repo 推送 private history。
-- 不发布 binary、Release 或 tag；physical cross-host、真实客户 Evidence 与 code signing继续是独立 Gate。
-- 本周期未调用 MiniMax、Luna 或 Claude Code；这是有精确失败证据的CI可靠性修复，不构成重大架构/UX决策。
-
-## 恢复点 / 下一步
-
-1. 运行compileall、docs governance、`git diff --check`与clean-checkout LF/hash验证。
-2. 检查并提交 public feature branch，push并创建draft PR。
-3. 等待新GitHub Actions达到terminal状态；若失败，记录exact endpoint/error后继续最小修复。
-4. remote CI全绿后，合并public PR并同步public/private `CURRENT_STATE`、`ROADMAP`、`22_P0_STATUS_MATRIX`，将本文件置为`idle`。
-5. binary、code signing、真实physical cross-host和真实客户Evidence仍走独立Gate。
+1. 当前无active autonomous feature slice；internal v1保持functional complete / pre-freeze，开放式功能扩张保持冻结。
+2. 后续默认只接受缺陷修复、可靠性收敛、治理一致性或由新现场闭环证据触发的必要变更；不得无证据新增第43个Tool。
+3. binary、GitHub Release、tag、code signing、真实客户Evidence与different-physical-host verification继续走独立external/post-v1 Gate。
+4. 本周期未调用MiniMax、Luna或Claude Code；未读取或输出`MiniMax_API_KEY`。

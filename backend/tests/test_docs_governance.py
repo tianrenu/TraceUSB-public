@@ -350,6 +350,37 @@ def test_internal_v1_completion_contract_accepts_exact_marker_and_frozen_rows():
     assert issues == []
 
 
+def test_internal_v1_completion_contract_rejects_stale_publication_gate():
+    completion = "\n".join(
+        [
+            "<!-- traceusb:internal_v1_completion status=functional_complete phase=pre_freeze exact_tools=42 -->",
+            *(
+                marker
+                for marker in check_docs_governance.INTERNAL_V1_REQUIRED_MARKERS
+                if marker != "github_visibility=source_public_complete"
+            ),
+            "github_visibility=external_pending",
+        ]
+    )
+    roadmap = "\n".join(
+        [
+            "| P1 | Agent Tool Expansion / Phase 2 后续 | frozen for internal v1 / post-v1 evidence-triggered | details |",
+            "| P1 | Analysis 增量 | frozen for internal v1 / post-v1 evidence-triggered | details |",
+        ]
+    )
+
+    issues = check_docs_governance.check_internal_v1_completion_contract(
+        42,
+        {
+            check_docs_governance.INTERNAL_V1_COMPLETION_DOC: completion,
+            "docs/dev/ROADMAP.md": roadmap,
+        },
+    )
+
+    assert len(issues) == 1
+    assert "github_visibility=source_public_complete" in issues[0]["message"]
+
+
 def test_internal_v1_completion_contract_fails_stale_count_and_open_rows():
     completion = "\n".join(
         [

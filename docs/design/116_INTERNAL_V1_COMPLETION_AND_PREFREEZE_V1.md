@@ -85,7 +85,7 @@ pre_freeze_reliability_follow_up=evidence_triggered
 | Windows Authentication v5 | 只形成 bounded advisory failure burst / failure-then-success candidates；不形成 session、credential compromise、account takeover、maliciousness 或 attribution。 |
 | 真实客户 Evidence / Security EVTX | 未验证；内部 synthetic/fixture completion不替代客户现场证据。 |
 | physical cross-host | checklist已就绪，等待用户提供不同物理Windows主机与真实介质。 |
-| public release trust | public identity、Human Ledger、remote CI/visibility、code signing/public binary仍未完成。 |
+| public release trust | source-only public identity、Human Ledger、visibility与remote CI已完成；code signing/public binary仍未完成。 |
 
 ## 6. External 与 post-v1 Gates
 
@@ -94,16 +94,17 @@ pre_freeze_reliability_follow_up=evidence_triggered
 ```text
 physical_cross_host=external_pending
 real_customer_evidence=external_pending
-github_visibility=external_pending
-publication_identity=external_pending
-human_ledger=external_pending
+github_visibility=source_public_complete
+publication_identity=complete
+human_ledger=complete
+source_remote_ci=complete
 code_signing=post_v1
 public_binary=post_v1
 multi_provider=post_v1
 case_encryption_rbac_default_redaction=post_v1_productization
 ```
 
-真实 SSD / physical cross-host 按 `docs/operator/REAL_SSD_HANDOFF_CHECKLIST.md` 执行；GitHub source-only发布按 clean-history与visibility checklist执行。用户未明确批准前，不 push、不改变visibility、不创建release/tag。
+真实 SSD / physical cross-host 按 `docs/operator/REAL_SSD_HANDOFF_CHECKLIST.md` 执行。GitHub source-only已按clean-history、identity、Human Ledger、visibility与remote CI checklist完成；后续binary、Release、tag和code signing仍需独立Gate与明确授权。
 
 ## 7. Pre-freeze 退出条件
 
@@ -113,6 +114,6 @@ case_encryption_rbac_default_redaction=post_v1_productization
 2. known limitations、external gates与latest completed slice在CURRENT_STATE/ROADMAP/Status Matrix一致；
 3. exact 42 marker与源码 Registry一致，开放式 expansion保持frozen；
 4. 没有未处置的P0/P1回归或伪造完成声明；
-5. 是否创建tag、发布source或启用外部动作，必须获得用户单独明确授权。
+5. source-only publication已完成；是否创建tag、发布binary或启用新的外部动作，必须获得用户单独明确授权。
 
 本文件本身只完成 internal completion/pre-freeze治理，不执行tag、push、provider调用、Runtime改动或外部验证。
