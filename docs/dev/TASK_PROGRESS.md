@@ -4,7 +4,7 @@
 周期：public-backend-ci-remediation-v1
 更新时间：2026-08-22（Asia/Shanghai）
 public repository：tianrenu/TraceUSB-public
-public main：2f17f21000d1a0da3abffaeb35a303f963a69eaf
+remediation implementation commit：2f17f21000d1a0da3abffaeb35a303f963a69eaf
 private archive branch：codex/github-open-source-productization
 
 ## 最终结果
@@ -13,7 +13,7 @@ private archive branch：codex/github-open-source-productization
 - 五个failure已按Windows LF byte-provenance、missing-Case authority ordering与ReportLab drawing semantics三个根因完成最小修复；未放宽Evidence、license、secret、single-writer、Registry exact 42或production `REJECT`。
 - local focused=`5 passed / 1 warning`；直接相关regression=`81 passed / 1 warning`；fresh Windows `core.autocrlf=true` checkout=`5 passed / 1 warning`；compileall、docs governance、diff与source-lock mappings通过。
 - PR `#1` commit=`77d8e272746f53b4ef36037f1eece3362506e970`，run `32440827300`三job success，backend=`2726 passed / 10 skipped / 1 warning`。
-- PR已squash merge至public main=`2f17f21000d1a0da3abffaeb35a303f963a69eaf`；main push run `32561445778`三job success，backend=`2726 passed / 10 skipped / 1 warning`、docs governance=`pass`。
+- PR已squash merge至remediation implementation commit=`2f17f21000d1a0da3abffaeb35a303f963a69eaf`；main push run `32561445778`三job success，backend=`2726 passed / 10 skipped / 1 warning`、docs governance=`pass`。
 - source-only public identity、Human Ledger、visibility与remote CI Gate完成；private history仍未公开。
 
 ## 当前恢复点
