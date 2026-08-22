@@ -11,7 +11,7 @@
 * 最新完成切片：`Public Backend CI Remediation v1`。首次public main run `31892593244`的backend 5 failures已
   按Windows LF byte-provenance、missing-Case authority ordering与PDF drawing semantics三个根因最小修复；focused=`5
   passed / 1 warning`、related=`81 passed / 1 warning`、clean autocrlf checkout=`5 passed / 1 warning`。PR `#1` run
-  `32440827300`三job全绿，backend=`2726 passed / 10 skipped / 1 warning`；public main=`2f17f21000d1a0da3abffaeb35a303f963a69eaf`，
+  `32440827300`三job全绿，backend=`2726 passed / 10 skipped / 1 warning`；remediation implementation commit=`2f17f21000d1a0da3abffaeb35a303f963a69eaf`，
   push run `32561445778`=`success`，backend=`2726 passed / 10 skipped / 1 warning`、docs governance=`pass`。source-only publication/remote CI Gate完成；binary、Release、tag、code signing、
   physical cross-host与真实客户Evidence未扩大。
 * 前一完成切片：`GitHub Source-Only First Publication v1`。strategy A final clean root=
@@ -371,7 +371,7 @@
 | 优先级 | 目标 | 状态 | 下一步 |
 |---|---|---|---|
 | P1 | 文档恢复锚点治理 | active | `AGENTS.md`、`CURRENT_STATE.md`、本路线图、状态矩阵和 operator docs 必须继续作为上下文压缩后的恢复锚点。 |
-| P1 | GitHub Open Source Readiness | done source-only public / remote CI pass | Strategy A clean root `cfbdc2be9aaca64fdf8544f0fad203f7926e4b1a`已发布到`tianrenu/TraceUSB-public`；首次backend run `31892593244`的5 failures由PR `#1`修复，public main=`2f17f21000d1a0da3abffaeb35a303f963a69eaf`，PR run `32440827300`与main push run `32561445778`三job均success。原private history未公开；binary、Release、tag、code signing与physical cross-host未完成。 |
+| P1 | GitHub Open Source Readiness | done source-only public / remote CI pass | Strategy A clean root `cfbdc2be9aaca64fdf8544f0fad203f7926e4b1a`已发布到`tianrenu/TraceUSB-public`；首次backend run `31892593244`的5 failures由PR `#1`修复，remediation implementation commit=`2f17f21000d1a0da3abffaeb35a303f963a69eaf`，PR run `32440827300`与main push run `32561445778`三job均success。原private history未公开；binary、Release、tag、code signing与physical cross-host未完成。 |
 | P1 | Case Dossier release-hardening fresh regression | done local/source; short subst relocation pass; long directory-mode fixture pass | 既有 Dossier evidence 保留 `build/release-hardening/backend-full-current-20260803.json`（predecessor code tree）；当前长路径 slice 的 fresh evidence 为 `build/release-hardening/backend-full-longpath-20260803.json`，collection=`2241`，aggregate=`2238 passed / 3 skipped / 0 failed / 0 error`。短 `build\fr-recovery2` + `CASE-20260803-R2` + `R:` subst fresh clean relocation=`pass`、cleanup=`True`；此前长路径 final-clean relocation4 继续保留为`failed/transient`，不改写为 fresh pass。 |
 | P1 | Case Delivery Workspace v1 | done local/source/packaged synthetic | `docs/design/87_CASE_DELIVERY_WORKSPACE_V1.md`；UI-state=`160 passed`、Vite/build/bundle、fresh package `dist/TraceUSB-case-delivery-workspace-v1-final3` portable smoke=`0`、Agent Runtime verifier=`pass`、strict manifest=`5089/0/0/0`；Browser QA=`build/release-hardening/case-delivery-workspace-v1/browser-qa.json`。不扩大为 live MiniMax、真实客户、physical cross-host、签名或 public binary。 |
 | P1 | Case Delivery Workspace v1 remediation | done local/source/packaged synthetic | Case-bound fencing、Handoff success 后中央 Dossier/Trust refresh、unknown/degraded Run authority fail-closed、stale `openExportRequest` consumption；frontend=`4 + 162 passed`、backend focused=`30 passed / 1 warning`、packaged remediation-v3 verifier/smoke/strict manifest=`pass / 0 / 5089/0/0/0`；同一 Sol lineage 定向 `remediation_check`=`PASS`（P0/P1/P2/P3=`0/0/0/0`）。 |
