@@ -1,4 +1,52 @@
-<!-- traceusb:latest_completed_slice id=internal-v1-completion-prefreeze-governance-v1 -->
+<!-- traceusb:latest_completed_slice id=public-backend-ci-remediation-v1 -->
+
+## 2026-08-22 Public Backend CI Remediation v1（completed；PR/main CI PASS）
+
+首次public `main` Actions run `31892593244` 的backend以`2721 passed / 10 skipped / 5 failed / 1 warning`
+结束；source-audit/frontend通过但整体failure。五个失败已按精确证据收敛：Windows `core.autocrlf=true`
+改写byte-provenance文件、missing Case被provider preflight遮蔽为503、ReportLab将完整SHA256拆为相邻`Tj`绘制片段，
+以及两个与LF checkout同源的third-party provenance failure。
+
+修复保持冻结source blob/digest、Evidence/secret/single-writer、Registry exact 42与production `REJECT`不变：
+`.gitattributes`只对byte-provenance runtime config/license/patch固定LF；`AgentRuntimeExecution.reserve()`先建立
+current-Case authority再进入provider/runtime preflight；PDF test按drawing order连接uncompressed literal strings，
+不再把raw-byte连续性误作可见文本完整性。focused=`5 passed / 1 warning`、直接相关regression=`81 passed /
+1 warning`、Windows clean checkout `core.autocrlf=true`复验=`5 passed / 1 warning`，compileall/docs governance/diff
+与source-lock hash mapping通过。
+
+Public PR `#1`（commit=`77d8e272746f53b4ef36037f1eece3362506e970`）Actions run `32440827300`三job全绿：
+backend=`2726 passed / 10 skipped / 1 warning`、docs governance=`pass`、source-audit/frontend=`success`；PR已
+squash merge到public `main` commit=`2f17f21000d1a0da3abffaeb35a303f963a69eaf`。main push run=`32561445778`
+结论=`success`，backend=`2726 passed / 10 skipped / 1 warning`、docs governance=`pass`。唯一pytest warning仍是既有FastAPI/Starlette `httpx` deprecation；Actions另有Node 20
+deprecation annotation，不是产品测试失败。
+
+Public source repository、identity、Human Ledger、visibility与remote source CI Gate至此完成。未发布binary、Release或
+tag；code signing、public Windows binary、真实客户Evidence与different-physical-host verification继续是独立external/
+post-v1 Gate，不阻塞internal v1或source-only publication完成。本切片未调用MiniMax、Luna或Claude Code。
+
+---
+
+## 2026-08-16 GitHub Source-Only First Publication v1（completed publication；initial backend CI later failed）
+
+用户确认public repo、GitHub no-reply identity和13项Human Manual Review后，已从冻结private source
+`ec088737e013ded225d7863b3b3e48a3deea6468`构建strategy A clean history。final candidate build=
+`CPH-bb2d3c7ae088`、root commit=`cfbdc2be9aaca64fdf8544f0fad203f7926e4b1a`、tree=
+`b65127a04159fe50392d3959fbb6d672a93b7201`；single root/ref、object/tree exact、0 remote、strict fsck与
+clean worktree全部通过。公开署名=`Zhicheng Liu <186009584+tianrenu@users.noreply.github.com>`。
+
+final readiness=`pass / 0 blocker / 0 manual / 13 resolved / 84 warnings`；third-party pack=
+`TPRP-b3b7ef29c075 / 0 blocker / 7 reviewed manual`。fresh candidate backend=`2725 passed / 11 skipped /
+1 warning`，frontend UI-state=`163 passed`且production build通过；docs governance、portfolio validator、source-only
+archive=`958 members / 0 forbidden / SHA256 BE51D6A7670499D963DBEEA502EC13DDEF8C776DB2C1C5D962E49DCE9E281E4D`
+均通过。
+
+public repository已创建并只推送clean `main`：`https://github.com/tianrenu/TraceUSB-public`，visibility=`PUBLIC`，
+remote HEAD/main exact=`cfbdc2be9aaca64fdf8544f0fad203f7926e4b1a`且tree/author identity exact。原
+`https://github.com/tianrenu/TraceUSB`继续保持`PRIVATE` permanent archive，未改变visibility或remote refs。
+GitHub Actions run=`31892593244`：source-audit/frontend已success，backend后来以5 failures终止；该失败已由上方
+Public Backend CI Remediation v1修复，不能把本历史快照写成remote CI全部通过。未发布binary、Release或tag，code signing/physical cross-host/真实客户验证边界不变。
+
+---
 
 ## 2026-08-15 Internal V1 Completion & Pre-Freeze Governance v1（completed；governance contract PASS）
 

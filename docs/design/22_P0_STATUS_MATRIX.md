@@ -1,4 +1,4 @@
-﻿# 22_P0_STATUS_MATRIX.md：P0 验收状态矩阵
+# 22_P0_STATUS_MATRIX.md：P0 验收状态矩阵
 
 ## 1. 文档用途
 
@@ -16,6 +16,34 @@
 
 本节保留 P0 release baseline 验证快照。P0 release-candidate 之后的 P1 增量切片和 release-level checkpoint 记录在后续 `2.x` 小节；最新恢复入口见 `docs/dev/CURRENT_STATE.md`，未来目标见 `docs/dev/ROADMAP.md`。
 2026-07-26 当前阶段表述为：P1 feature-rich release-candidate 已有本机、simulated media、真实F: SSD同主机，以及Windows 10 VMware Guest virtual-host / cross-OS-instance evidence；不同物理电脑的cross-host handoff仍需外部执行证据，不能由VM验证替代。
+
+### 2.0.27 GitHub Source-Only First Publication v1（2026-08-16，historical publication snapshot；initial backend CI later failed）
+
+冻结private source=`ec088737e013ded225d7863b3b3e48a3deea6468`经strategy A构建为single-root clean public
+commit=`cfbdc2be9aaca64fdf8544f0fad203f7926e4b1a`、tree=`b65127a04159fe50392d3959fbb6d672a93b7201`。
+final readiness=`pass / 0 blocker / 0 manual / 13 resolved / 84 warnings`，third-party pack=
+`TPRP-b3b7ef29c075 / 0 blocker`；fresh backend=`2725 passed / 11 skipped / 1 warning`、frontend=`163 passed`
+与build、docs、portfolio、strict fsck及source archive=`958/0 forbidden`通过。
+
+`https://github.com/tianrenu/TraceUSB-public`已为PUBLIC，remote HEAD/main与root commit exact；原
+`tianrenu/TraceUSB`仍为PRIVATE permanent archive。GitHub Actions run `31892593244`的source-audit/frontend已success；backend后来以5 failures终止，
+并由上方2.0.28修复，不能把本历史快照写成remote CI全绿。本条只发布source，不发布binary/Release/tag；code signing、真实
+physical cross-host与真实客户验证仍未完成。
+
+### 2.0.28 Public Backend CI Remediation v1（2026-08-22，source-only remote PASS）
+
+Strategy A public source repository=`tianrenu/TraceUSB-public`保持与private history隔离。首次main run `31892593244`
+为source-audit/frontend success、backend `2721 passed / 10 skipped / 5 failed / 1 warning`；失败精确归因为Windows
+checkout LF byte-provenance、missing-Case/provider preflight ordering与PDF wrapped drawing assertion。修复未改变冻结blob
+digest、Runtime Tool/authority/schema、Evidence Gate、secret boundary或production `REJECT`。
+
+focused=`5 passed / 1 warning`、直接相关regression=`81 passed / 1 warning`，fresh Windows `core.autocrlf=true`
+checkout下provenance hash与5项原失败全部通过；compileall、docs governance与diff check通过。PR `#1` run
+`32440827300`三jobsuccess，backend=`2726 passed / 10 skipped / 1 warning`；squash merge public main=
+`2f17f21000d1a0da3abffaeb35a303f963a69eaf`，main push run `32561445778`=`success`，backend=`2726 passed / 10 skipped / 1 warning`、docs governance=`pass`。
+
+该证据关闭source-only public identity/Human Ledger/visibility/remote CI Gate，不形成binary、Release、tag、code signing、
+真实客户Evidence或different-physical-host完成声明；Registry exact 42与internal v1 pre-freeze边界不变。
 
 ### 2.0.26 Internal V1 Completion & Pre-Freeze Governance v1（2026-08-15，governance contract）
 
