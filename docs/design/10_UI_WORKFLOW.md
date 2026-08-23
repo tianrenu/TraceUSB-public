@@ -312,6 +312,23 @@ History读取失败、未解决Run、cross-Case、loading/error、`outcome_unkno
 Claim/Evidence，不执行命令或调用LLM。中英文、桌面/390px、无横向溢出和fresh console均须验证。详细契约见
 `118_BEGINNER_GUIDED_INVESTIGATION_START_V1.md`。
 
+### 1.2.8 Investigation Next Step Strip v1（2026-08-24）
+
+Console toolbar与Composer之间默认显示一个紧凑的“当前阶段 + 唯一下一步”步骤条，不再要求新手先打开
+Investigation Details或理解Mission/Run内部状态。每个状态最多一个CTA；允许动作只包括刷新只读投影、打开
+既有详情/Run、打开材料选择器或聚焦Composer，不自动发送、不创建Run/Command/Evidence/Claim，也不调用LLM。
+
+projector按Case identity、loading/error、invalid/degraded、`outcome_unknown`、待人工决定、active Run、材料处理、
+blocker、Evidence/attachment漂移、staged material、无Evidence、无Run、delivery与普通continuation顺序fail closed。
+History每个Run、poll/resume结果、Confirmation与Action Approval response均在进入UI state前验证current Case；
+chat response还必须通过request/run token与Active Case fence。Mission、History、Attachment、Confirmation与Approval
+分别维护latest-read epoch，聚合error和loading finalizer在写state前再次验证exact epoch，旧Case或同Case旧读取不得
+覆盖较新成功。人工决定完成后重新读取Mission，并由mutation response接管被失效list read的loading生命周期。
+
+步骤条与Composer在真实computed layout中保持相邻，桌面与390px均不得被workbench插入。状态文字使用稳定
+`role=status + aria-live=polite + aria-atomic=true`，CTA位于live region外；refresh先把焦点移到稳定status，
+open Run聚焦目标区域并尊重reduced-motion。详细契约见`119_INVESTIGATION_NEXT_STEP_STRIP_V1.md`。
+
 ## 1.3 现有页面的新定位
 
 现有页面从“操作员主路径”调整为“AI 调用工具后的审查与细节入口”：

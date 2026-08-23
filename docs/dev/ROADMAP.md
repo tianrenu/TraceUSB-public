@@ -1,22 +1,29 @@
 # TraceUSB 开发路线图
 
 <!-- traceusb:runtime_tool_boundary exact=42 -->
-<!-- traceusb:latest_completed_slice id=beginner-guided-investigation-start-v1 -->
+<!-- traceusb:latest_completed_slice id=investigation-next-step-strip-v1 -->
 
 本文档用于记录 TraceUSB 的未来目标和优先级。它不是验收矩阵；已实现能力、测试证据和 release 证据以 `docs/design/22_P0_STATUS_MATRIX.md` 为准。当前位置和最近验证以 `docs/dev/CURRENT_STATE.md` 为准。
 
 ## 1. 更新时间
 
 * 更新时间：`2026-08-24 +08:00`
-* 最新完成切片：`Beginner Guided Investigation Start v1`。Browser实测的First-Run objective丢失race已关闭；
+* 最新完成切片：`Investigation Next Step Strip v1`。Console默认显示current phase、唯一普通语言下一步与最多
+  一个CTA；Case/error/degraded/unknown/decision/Run/material/blocker/delivery按冻结优先级fail closed。最终审计
+  修复真实CSS order、nested Run/poll/Confirmation/Approval与chat response Case fencing、同 Case latest-read epoch、
+  mutation loading ownership、stale Mission pending count与stable live region/focus。frontend=`173 + 6 passed`、
+  build/bundle=`pass`，Console=`495901 bytes`、largest=
+  `498237 bytes`；backend focused=`43 passed / 1 warning`；双语、1280×720/390×844、single CTA、no-overflow、
+  focus-only与Run=`0→0` Browser QA、compileall、docs governance与diff check通过。未调用provider/Claude Code，
+  尚未push/remote CI。
+* 当前新手体验恢复点：继续用真实Browser按小白路径审计错误/阻塞恢复语言与技术细节渐进披露；保持
+  deterministic/read-only、single CTA、Evidence Gate、Case fencing和no-auto-action，不新增第43个Tool。
+* 前一完成切片：`Beginner Guided Investigation Start v1`。Browser实测的First-Run objective丢失race已关闭；
   existing Case draft优先，Case-bound pending/durable objective只预填不发送。空对话新增lazy三步普通语言
   起步面板，History/Run/material authority fail closed，无材料明确可选，移动端回填聚焦Composer。frontend=
   `171 + 4 passed`、build/bundle=`pass`，Console=`497372 bytes`、largest=`498237 bytes`、Beginner=`3933 bytes`；
   backend focused=`43 passed / 1 warning`；双语、1280×720/390×844、direct handoff、prompt no-send与fresh
   console=`0/0`通过。未调用provider/Claude Code，尚未push/remote CI。
-* 当前新手体验恢复点：继续用真实Browser按小白路径审计。下一优先级是把existing Mission current phase/single
-  next action放到默认可见面、为history/provider/authority错误提供普通语言恢复CTA，并对内部术语做渐进披露；
-  不新增第43个Tool，不用静态向导冒充真实调查完成。
 * 前一完成切片：`Current-Turn Material Tray v1`。Composer 已从 current Case 完整历史材料中分离，只显示
   最多 8 个有序唯一的本次 attachment/Evidence ref；upload/clipboard/Bundle 自动关联，remove 不删除 Case
   authority，Case inspector 可重新加入，terminal Turn 提供 durable receipt。后端 focused=`67 passed / 1 warning`、
@@ -452,6 +459,7 @@
 | P1 | Advisory Graph invalidation reconciliation v1 | done | `reconcile_case_runtime_graph()`、confirmed→advisory fail-fast、full authority/state revalidation、owned projection deletion、ambiguous edge preservation、deterministic Audit、mirror repair、replay/concurrency 与 sync/async callback 已完成；focused `39 passed`、backend full `1357 passed, 1 warning`、UI `104 passed`、frontend build、embedded portable rebuild/smoke 与静态 Gates 均通过。 |
 | P1 | Runtime staged attachment batch Import v1 | done | `evidence_import_staged_batch`、15-tool manifest、1–8 unique handles、256 MiB bound、preflight/partial/unknown、per-item Audit、single compatibility、unknown replay no retry 已实现；focused/contracts `223 passed, 1 warning`、backend full `1368 passed, 1 warning`、UI/build/static、pinned/live/packaged与embedded portable Gates均通过。 |
 | P1 | Conversation Attachment Intake UX v1 | done source/local synthetic + remote PR PASS | Console支持clipboard file/image、普通文本paste、Drag & Drop、multiple picker、2-concurrent queue、8 files/256 MiB、partial failure与explicit Archive/Bundle/Ruleset ZIP intent；复用既有attachment/upload-bundle authority，pending时阻止Send。UI=`165`、case-fencing=`4`、build/bundle、backend=`13+33`与双语双视口Browser QA通过；PR `#4` run=`32640441729`全绿并merge=`e8fb112`。OS file drag browser E2E仍pending。 |
+| P1 | Investigation Next Step Strip v1 | done source/local synthetic | 默认展示current phase、唯一下一步与single CTA；Case/error/unknown/decision/Run/material/blocker/delivery deterministic fail closed，CSS computed order、stable live region/focus、chat/nested Run/poll/decision Case fencing、latest-read epoch与mutation loading ownership均已修复。UI=`173+6`、build/bundle、backend=`43 passed / 1 warning`及双语双视口Browser QA通过；未调用provider/Command，未push/remote CI。 |
 | P1 | Runtime conversational confirmation v1 | done | `confirmation_request/confirmation_status_read`、case-local resolve API、AI Console cards、cross-Run barrier/continuation、exact 17-tool contract与write-lock authority复核已完成；focused/full backend、UI/static、pinned/live/packaged、embedded portable与source hash Gates均通过。 |
 | P1 | Runtime Case Evidence Bundle Export v1 | done | `case_evidence_bundle_generate`、strict EmptyInput、Runtime-only pre-write bounds、3 ArtifactRefs、manifest-only Raw Evidence、snapshot/replay/unknown与exact 18-tool contracts已实现；focused/full/UI/static、pinned/live/packaged、embedded portable、strict hygiene与source hash Gates均通过。 |
 | P1 | Case Evidence Bundle History Inspector v1 | done | 独立history service、list/download API、unique Audit authority、download-time SHA256、per-item degradation、relative-path-only response与Notebook inspector已实现；focused `64 passed, 1 warning`、backend full `1403 passed, 1 warning`、UI `107 passed`、clean embedded portable/full smoke、strict `4912/0/0/0` manifest与10个随包source hash均通过。 |

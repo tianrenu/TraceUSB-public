@@ -371,6 +371,7 @@ Markdown/DOCX/PDF Final Report 的 `Response Guidance / 处置建议` 章节。�
 * [116_INTERNAL_V1_COMPLETION_AND_PREFREEZE_V1.md](116_INTERNAL_V1_COMPLETION_AND_PREFREEZE_V1.md)：Internal First-Version Functional Complete、exact 42 frozen boundary、known limitations、external gates与pre-freeze治理契约
 * [117_CURRENT_TURN_MATERIAL_TRAY_V1.md](117_CURRENT_TURN_MATERIAL_TRAY_V1.md)：Case材料authority与本次消息焦点材料分离、additive material_refs、Run bootstrap receipt与移动端bounded Composer契约
 * [118_BEGINNER_GUIDED_INVESTIGATION_START_V1.md](118_BEGINNER_GUIDED_INVESTIGATION_START_V1.md)：First-Run调查目标可靠交接、三步普通语言起步面板、无自动发送与空态Composer不遮挡契约
+* [119_INVESTIGATION_NEXT_STEP_STRIP_V1.md](119_INVESTIGATION_NEXT_STEP_STRIP_V1.md)：默认可见current phase与唯一下一步、single CTA、Case/Run authority fencing、稳定live region与no-auto-action契约
 
 ---
 

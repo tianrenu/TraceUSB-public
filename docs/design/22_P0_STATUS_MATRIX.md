@@ -17,6 +17,33 @@
 本节保留 P0 release baseline 验证快照。P0 release-candidate 之后的 P1 增量切片和 release-level checkpoint 记录在后续 `2.x` 小节；最新恢复入口见 `docs/dev/CURRENT_STATE.md`，未来目标见 `docs/dev/ROADMAP.md`。
 2026-07-26 当前阶段表述为：P1 feature-rich release-candidate 已有本机、simulated media、真实F: SSD同主机，以及Windows 10 VMware Guest virtual-host / cross-OS-instance evidence；不同物理电脑的cross-host handoff仍需外部执行证据，不能由VM验证替代。
 
+### 2.0.32 Investigation Next Step Strip v1（2026-08-24，source/local synthetic PASS）
+
+AI Investigation Console在toolbar与Composer之间默认显示current phase、一个普通语言下一步和最多一个CTA。
+projector只消费既有Mission、Run History、active Run、attachments与operator decision state；CTA仅能refresh、
+打开既有详情/Run、打开file picker或聚焦Composer，不自动发送、执行Command、创建Run/Evidence/Claim或调用LLM。
+Case mismatch、projection error/degraded、invalid、`outcome_unknown`、pending decision与active Run均优先于普通建议；
+材料处理、blocker、imported/Evidence漂移、staged、无Evidence、无Run和delivery按冻结顺序解释。
+
+History wrapper及每个nested Run、poll/resume status、Confirmation/Action Approval list response在进入UI state前
+验证current Case；chat response还需通过request/run token与Active Case fence。五类read projection分别维护latest-read
+epoch，延迟aggregate error和loading finalizer只有在exact Case/lifecycle/read fence仍成立时才能写state；resolve mutation
+失效旧list read后显式接管loading。步骤条使用稳定live status并把CTA置于live region外；refresh保留焦点，open Run
+聚焦目标并尊重reduced-motion。真实computed layout固定toolbar/strip/Composer/workbench=`1/2/3/4`。
+
+frontend UI-state=`173 passed`、case-fencing=`6 passed`、TypeScript/Vite build与bundle Gate通过，Console=
+`495901 bytes`、largest vendor=`498237 bytes`；backend bootstrap/Mission/staged attachment/Run regression=
+`43 passed / 1 warning`。within-slice full-flow Browser覆盖staged material后的focus-only、draft保持与Run total=`0→0`；
+最终current-tree Browser覆盖en-US/zh-CN、1280×720/390×844、single CTA、computed order、strip与Composer
+间距`16/12px`、无横向溢出及console=`0/0`。compileall、docs governance与diff check通过；Active Case保持
+`CASE-20260824-BEGINNER-HARDEN`，case count=`1`且无临时QA Case。ignored evidence：full-flow=
+`build/browser-qa/investigation-next-step-strip-final-20260824-031228/browser-qa.json`；current-tree=
+`build/browser-qa/investigation-next-step-strip-current-final-20260823T195450Z/browser-qa.json`。
+
+本切片未调用MiniMax/provider、Claude Code或执行Command；尚未push/remote CI/merge，不形成真实客户、
+physical cross-host、code signing、public binary或release acceptance。详细契约见
+`docs/design/119_INVESTIGATION_NEXT_STEP_STRIP_V1.md`。
+
 ### 2.0.31 Beginner Guided Investigation Start v1（2026-08-24，source/local synthetic PASS）
 
 真实Browser首用审计发现：First-Run保存的objective进入Console后被Case初始化空draft确定性覆盖；原empty

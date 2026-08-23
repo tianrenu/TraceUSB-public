@@ -1,4 +1,35 @@
-<!-- traceusb:latest_completed_slice id=beginner-guided-investigation-start-v1 -->
+<!-- traceusb:latest_completed_slice id=investigation-next-step-strip-v1 -->
+
+## 2026-08-24 Investigation Next Step Strip v1（completed source/local synthetic）
+
+AI Investigation Console现在于toolbar和Composer之间默认展示current phase、一个普通语言下一步与最多一个
+CTA。纯projector复用既有Mission、Run History、active Run、attachments与operator decisions；CTA只允许refresh、
+打开既有详情/Run、打开file picker或聚焦Composer，不自动发送、执行Command、创建Run/Evidence/Claim或调用LLM。
+Case mismatch、error/degraded、invalid、`outcome_unknown`、pending decision、active Run、材料处理、blocker、
+Evidence/attachment漂移、staged、无Evidence、无Run、delivery与continuation按冻结优先级fail closed。
+
+最终只读审计关闭了真实computed-order缺陷：同等specificity固定toolbar/strip/Composer/workbench=`1/2/3/4`，
+步骤条不再与Composer相隔整个workbench。History nested Run、poll/resume status、Confirmation与Action Approval
+response均在消费前验证current Case；chat response使用request/run token与Active Case fence。五类read projection使用
+独立latest-read epoch，旧Case或同Case旧aggregate error/loading不得覆盖较新authority；resolve mutation失效旧list read
+后接管loading。步骤条直接挂载以保持stable live status，CTA在live region外；refresh保留焦点，open Run聚焦目标并
+尊重reduced-motion。未新增API、DB、Runtime Tool或第43个Tool。
+
+验证：frontend UI-state=`173 passed`、case-fencing=`6 passed`、build/bundle=`pass`，Console=`495901 bytes`、
+largest vendor=`498237 bytes`；backend bootstrap/Mission/staged attachment/Run=`43 passed / 1 warning`。
+within-slice full-flow Browser验证staged material后的focus-only、draft保持与Run total=`0→0`；最终current-tree
+Browser验证en-US/zh-CN、1280×720/390×844、single CTA、computed order、strip→Composer gap=`16/12px`、
+no horizontal overflow与console=`0 error / 0 warning`。Active Case保持`CASE-20260824-BEGINNER-HARDEN`，case
+count=`1`且无临时QA Case；compileall、docs governance与diff check通过。ignored evidence：full-flow=
+`build/browser-qa/investigation-next-step-strip-final-20260824-031228/browser-qa.json`；current-tree=
+`build/browser-qa/investigation-next-step-strip-current-final-20260823T195450Z/browser-qa.json`。
+
+本切片未调用MiniMax/provider或Claude Code，未执行Command；尚未push/remote CI/merge。它只证明本机
+source/local synthetic UX，不扩大为全部新手场景、真实客户、physical cross-host、code signing、public binary或
+release acceptance。后续继续真实Browser小白路径审计，优先验证错误/阻塞恢复语言与技术细节渐进披露；不无证据
+新增第43个Tool。
+
+---
 
 ## 2026-08-24 Beginner Guided Investigation Start v1（completed source/local synthetic）
 
