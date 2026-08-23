@@ -3481,6 +3481,33 @@ body {
   backdrop-filter: blur(12px);
 }
 
+.investigation-console .console-composer[data-drag-active="true"] {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+  box-shadow: 0 18px 44px rgba(37, 99, 235, 0.24);
+}
+
+.investigation-console .console-composer-drop-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 20px;
+  border: 2px dashed #2563eb;
+  border-radius: inherit;
+  color: #1d4ed8;
+  text-align: center;
+  background: rgba(239, 246, 255, 0.97);
+  pointer-events: none;
+}
+
+.investigation-console .console-composer-drop-overlay .anticon {
+  font-size: 26px;
+}
+
 .investigation-console .console-composer-attachments {
   display: grid;
   gap: 8px;
@@ -3489,6 +3516,76 @@ body {
 
 .investigation-console .console-composer-attachments .ant-alert {
   margin: 0;
+}
+
+.investigation-console .console-attachment-upload-queue,
+.investigation-console .console-attachment-authority-list {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+}
+
+.investigation-console .console-attachment-upload-queue {
+  padding: 10px;
+  border: 1px solid #dbeafe;
+  border-radius: 10px;
+  background: #f8fbff;
+}
+
+.investigation-console .console-attachment-upload-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.investigation-console .console-attachment-upload-copy {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.investigation-console .console-attachment-authority-list .ant-space {
+  min-width: 0;
+}
+
+.investigation-console .console-attachment-authority-list .ant-tag {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.console-zip-intent {
+  width: 100%;
+}
+
+.console-zip-intent .ant-radio-group,
+.console-zip-intent .ant-space {
+  width: 100%;
+}
+
+.console-zip-intent .ant-radio-wrapper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+.console-zip-intent .ant-radio-wrapper > span:last-child {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.console-zip-intent-description {
+  color: var(--trace-muted);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .investigation-console .console-composer-hint {
@@ -4448,6 +4545,18 @@ body {
   .console-composer-trust-note {
     max-width: none;
     text-align: left;
+  }
+
+  .investigation-console .console-attachment-upload-item {
+    align-items: start;
+  }
+
+  .investigation-console .console-composer-drop-overlay {
+    padding: 14px;
+  }
+
+  .console-zip-intent .ant-radio-wrapper {
+    padding: 9px;
   }
 
   .app-header-brand-mark {

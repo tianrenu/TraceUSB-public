@@ -17,6 +17,26 @@
 本节保留 P0 release baseline 验证快照。P0 release-candidate 之后的 P1 增量切片和 release-level checkpoint 记录在后续 `2.x` 小节；最新恢复入口见 `docs/dev/CURRENT_STATE.md`，未来目标见 `docs/dev/ROADMAP.md`。
 2026-07-26 当前阶段表述为：P1 feature-rich release-candidate 已有本机、simulated media、真实F: SSD同主机，以及Windows 10 VMware Guest virtual-host / cross-OS-instance evidence；不同物理电脑的cross-host handoff仍需外部执行证据，不能由VM验证替代。
 
+### 2.0.29 Conversation Attachment Intake UX v1（2026-08-23，source/local synthetic PASS）
+
+AI Investigation Console 已补齐剪贴板截图/文件粘贴、Drag & Drop、multi-file picker、bounded queue、
+per-file partial failure、ZIP intent 与双语状态。普通文件继续复用 `POST /api/agent/attachments`；ZIP 必须显式
+选择 safe archive、Evidence Bundle 或 YARA Ruleset，其中 Bundle 复用既有 upload-bundle authority。一次 intake
+最多 8 个文件、100 MiB/file、256 MiB total、2 concurrent；pending queue/ZIP choice 阻止 Send。Case generation、
+opaque handle、SHA256/Audit、Evidence Gate、exact 42、10-step 与 no-provider-file-upload 均保持。
+
+focused UI-state=`2 passed`，frontend full=`165 passed`，case-fencing=`4 passed`；TypeScript/Vite build通过，
+bundle gate=`pass`，largest chunk=`498237 bytes`（Console=`497508`）。既有 attachment/Bundle API focused=
+`13 passed / 1 warning`，staged+Runtime attachment regression=`33 passed / 1 warning`。本地 synthetic Browser QA
+覆盖 zh-CN/en-US、1366×768/390×844无横向溢出、multiple picker、普通文本 paste、clipboard PNG、ZIP
+Evidence Bundle `EV-20260823-0001`、零字节+有效文件 partial batch 与修复后的 console error/warning=`0/0`；
+4 staged files 均有 SHA256 与 4 条 stage Audit，Bundle 有 completion Audit。OS file Drag & Drop 因当前 browser
+automation不能合成真实文件拖拽，只由 source/UI-state gate覆盖，不误报为 browser E2E。
+
+Claude Code strategic wrapper 已按用户授权调用一次，但返回 `exit_code=-1` 且 stdout/stderr 为空；Codex 已向用户
+报告并独立完成仓库核验、实现与测试，不声称 Claude 提供了建议。本切片不是 live MiniMax、真实客户、physical
+cross-host、code signing、public binary 或 release acceptance。
+
 ### 2.0.27 GitHub Source-Only First Publication v1（2026-08-16，historical publication snapshot；initial backend CI later failed）
 
 冻结private source=`ec088737e013ded225d7863b3b3e48a3deea6468`经strategy A构建为single-root clean public

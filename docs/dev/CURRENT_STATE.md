@@ -1,4 +1,25 @@
-<!-- traceusb:latest_completed_slice id=public-backend-ci-remediation-v1 -->
+<!-- traceusb:latest_completed_slice id=conversation-attachment-intake-ux-v1 -->
+
+## 2026-08-23 Conversation Attachment Intake UX v1（completed source/local synthetic）
+
+默认 AI Console 已支持 ChatGPT-like `paste / drag-and-drop / multiple picker`，统一进入 current-Case bounded
+upload queue。限制为 8 files/intake、100 MiB/file、256 MiB total、2 concurrent；队列或 ZIP intent pending 时
+Send fail-closed。普通文件仍走现有 staged attachment authority；ZIP 必须由用户明确选择 safe archive、Evidence
+Bundle 或 YARA Ruleset，Bundle 复用既有 upload-bundle endpoint。UI 隐藏不必要的 staged 枚举，同时继续展示
+可追溯的 Evidence ID、SHA256/Audit 语义；普通文字 paste 不被拦截，截图不直接发给 MiniMax。
+
+验证：focused UI=`2 passed`、full UI=`165 passed`、case-fencing=`4 passed`、build与bundle gate通过（largest=
+`498237 bytes`，Console=`497508`）；backend focused=`13 passed / 1 warning`、attachment direct regression=
+`33 passed / 1 warning`。synthetic Browser QA 覆盖双语、1366×768/390×844、multiple picker、text/image paste、
+ZIP Bundle、partial failure、无横向溢出和 fresh console=`0 error / 0 warning`；真实 OS file drag payload仅由
+source/UI-state验证，未伪装成browser E2E。QA evidence位于ignored local
+`logs/browser_qa/conversation-attachment-intake-20260823-203037/browser-qa.json`。
+
+Claude Code按授权调用一次但 wrapper `exit_code=-1`且无stdout/stderr；已向用户报告，Codex独立完成。
+Runtime Registry exact 42、10-step、DB schema、upload endpoints、provider/secret、physical cross-host与public binary
+边界未改变。当前下一步是feature branch commit/PR与remote CI；完成前不能把local PASS写成remote merge完成。
+
+---
 
 ## 2026-08-22 Public Backend CI Remediation v1（completed；PR/main CI PASS）
 

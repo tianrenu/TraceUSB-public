@@ -1,14 +1,19 @@
 # TraceUSB 开发路线图
 
 <!-- traceusb:runtime_tool_boundary exact=42 -->
-<!-- traceusb:latest_completed_slice id=public-backend-ci-remediation-v1 -->
+<!-- traceusb:latest_completed_slice id=conversation-attachment-intake-ux-v1 -->
 
 本文档用于记录 TraceUSB 的未来目标和优先级。它不是验收矩阵；已实现能力、测试证据和 release 证据以 `docs/design/22_P0_STATUS_MATRIX.md` 为准。当前位置和最近验证以 `docs/dev/CURRENT_STATE.md` 为准。
 
 ## 1. 更新时间
 
-* 更新时间：`2026-08-22 +08:00`
-* 最新完成切片：`Public Backend CI Remediation v1`。首次public main run `31892593244`的backend 5 failures已
+* 更新时间：`2026-08-23 +08:00`
+* 最新完成切片：`Conversation Attachment Intake UX v1`。默认 Console 已支持clipboard file/image、普通文本
+  paste、Drag & Drop、multiple picker、2-concurrent bounded queue、per-file failure和explicit ZIP intent；focused=
+  `2 passed`、frontend=`165 passed`、case-fencing=`4 passed`、build/bundle、backend `13 + 33 passed`与synthetic
+  双语双视口Browser QA通过。exact 42、10-step、SHA256/Audit/Evidence/Case boundary与no-provider-file-upload不变；
+  OS file drag E2E、remote CI/merge仍未完成，不能由source test替代。
+* 前一完成切片：`Public Backend CI Remediation v1`。首次public main run `31892593244`的backend 5 failures已
   按Windows LF byte-provenance、missing-Case authority ordering与PDF drawing semantics三个根因最小修复；focused=`5
   passed / 1 warning`、related=`81 passed / 1 warning`、clean autocrlf checkout=`5 passed / 1 warning`。PR `#1` run
   `32440827300`三job全绿，backend=`2726 passed / 10 skipped / 1 warning`；remediation implementation commit=`2f17f21000d1a0da3abffaeb35a303f963a69eaf`，
@@ -429,6 +434,7 @@
 | P1 | Evidence-backed Graph hypothesis commit v1 | done | `graph_hypothesis_commit`、14-tool manifest、current-Run Claim authority、commit-time Evidence Gate、advisory Graph/Audit transaction、replay/conflict/unknown-outcome、UI refs、pinned/live/packaged 与 embedded portable Gates 已通过；10-step budget 不变。 |
 | P1 | Advisory Graph invalidation reconciliation v1 | done | `reconcile_case_runtime_graph()`、confirmed→advisory fail-fast、full authority/state revalidation、owned projection deletion、ambiguous edge preservation、deterministic Audit、mirror repair、replay/concurrency 与 sync/async callback 已完成；focused `39 passed`、backend full `1357 passed, 1 warning`、UI `104 passed`、frontend build、embedded portable rebuild/smoke 与静态 Gates 均通过。 |
 | P1 | Runtime staged attachment batch Import v1 | done | `evidence_import_staged_batch`、15-tool manifest、1–8 unique handles、256 MiB bound、preflight/partial/unknown、per-item Audit、single compatibility、unknown replay no retry 已实现；focused/contracts `223 passed, 1 warning`、backend full `1368 passed, 1 warning`、UI/build/static、pinned/live/packaged与embedded portable Gates均通过。 |
+| P1 | Conversation Attachment Intake UX v1 | done source/local synthetic | Console支持clipboard file/image、普通文本paste、Drag & Drop、multiple picker、2-concurrent queue、8 files/256 MiB、partial failure与explicit Archive/Bundle/Ruleset ZIP intent；复用既有attachment/upload-bundle authority，pending时阻止Send。UI=`165`、case-fencing=`4`、build/bundle、backend=`13+33`与双语双视口Browser QA通过；OS file drag browser E2E、remote CI/merge仍pending。 |
 | P1 | Runtime conversational confirmation v1 | done | `confirmation_request/confirmation_status_read`、case-local resolve API、AI Console cards、cross-Run barrier/continuation、exact 17-tool contract与write-lock authority复核已完成；focused/full backend、UI/static、pinned/live/packaged、embedded portable与source hash Gates均通过。 |
 | P1 | Runtime Case Evidence Bundle Export v1 | done | `case_evidence_bundle_generate`、strict EmptyInput、Runtime-only pre-write bounds、3 ArtifactRefs、manifest-only Raw Evidence、snapshot/replay/unknown与exact 18-tool contracts已实现；focused/full/UI/static、pinned/live/packaged、embedded portable、strict hygiene与source hash Gates均通过。 |
 | P1 | Case Evidence Bundle History Inspector v1 | done | 独立history service、list/download API、unique Audit authority、download-time SHA256、per-item degradation、relative-path-only response与Notebook inspector已实现；focused `64 passed, 1 warning`、backend full `1403 passed, 1 warning`、UI `107 passed`、clean embedded portable/full smoke、strict `4912/0/0/0` manifest与10个随包source hash均通过。 |

@@ -639,7 +639,7 @@ const zhCN = {
     "例如：导入 multi-hop-trace-002，梳理证据缺口并给出下一步调查计划",
   "console.composer.exampleMessage": "导入 multi-hop-trace-002 并初步分析",
   "console.composer.hint":
-    "Enter 发送 · Shift+Enter 换行 · 需要时再打开调查详情。",
+    "Enter 发送 · Shift+Enter 换行 · 可粘贴、拖入或批量选择文件。",
   "console.composer.send": "发送给 AI",
   "console.composer.example": "载入 trace-002 示例",
   "console.empty.title": "从一个可验证的调查目标开始",
@@ -647,7 +647,7 @@ const zhCN = {
     "直接描述目标，TraceUSB 会告诉你下一步；需要时再展开工具和证据详情。",
   "console.pending.approvals": "待审批动作",
   "console.pending.confirmations": "待确认方向",
-  "console.pending.attachments": "待导入附件",
+  "console.pending.attachments": "待处理材料",
   "console.workbench.runStream": "调查运行流",
   "console.workbench.runStreamDescription":
     "当前Turn的计划、工具、证据、阻塞项与后续建议。",
@@ -662,14 +662,14 @@ const zhCN = {
   "console.error.turnFailed": "Agent Turn失败",
   "console.error.confirmation": "Operator Confirmation错误",
   "console.error.actionApproval": "高风险动作审批错误",
-  "console.error.attachment": "附件暂存错误",
+  "console.error.attachment": "案件材料错误",
   "console.error.polling": "Agent Run轮询失败",
   "console.error.runRecovery": "Agent Run恢复失败",
   "console.error.historyRecovery": "Durable Agent Run历史恢复失败",
   "console.error.chatRequest": "Agent Chat请求失败",
   "console.error.confirmationResolve": "Operator Confirmation处理失败",
   "console.error.approvalResolve": "Action Approval处理失败",
-  "console.error.attachmentUpload": "Staged attachment上传失败",
+  "console.error.attachmentUpload": "案件材料上传失败",
   "console.error.terminalMissing": "Terminal Agent Run缺少durable result",
   "console.error.crossCaseRun": "Agent Run不属于当前案件，已拒绝恢复",
   "console.error.inputRequired": "请输入调查目标",
@@ -760,17 +760,17 @@ const zhCN = {
   "console.confirmation.workflowState": "workflow state",
   "console.confirmation.notConfirmed": "not confirmed fact",
   "console.confirmation.noNote": "未提供operator note。",
-  "console.attachment.title": "待导入附件",
+  "console.attachment.title": "案件材料",
   "console.attachment.summary":
-    "上传只生成Case-bound attachment handle，尚未成为Evidence。AI必须通过evidence_import_staged完成导入。",
+    "从对话粘贴、拖入或选择的文件会先安全保存到当前Case并记录SHA256与Audit；成为Evidence后会显示Evidence ID。",
   "console.attachment.upload": "上传待调查附件",
   "console.attachment.refresh": "刷新状态",
-  "console.attachment.empty": "当前案件没有staged attachment。",
-  "console.attachment.listFailed": "Staged attachment列表读取失败",
-  "console.attachment.staged": "{filename}已暂存，尚未成为Evidence",
+  "console.attachment.empty": "当前案件还没有从对话添加的材料。",
+  "console.attachment.listFailed": "案件材料列表读取失败",
+  "console.attachment.staged": "{filename}已添加到当前案件",
   "console.attachment.awaitingImport":
-    "尚未成为Evidence；等待AI选择source_type并导入。",
-  "console.attachment.importing": "导入处理中；不要由其他Tool Call接管。",
+    "文件已保存并记录SHA256与Audit；等待AI将其转为Evidence。",
+  "console.attachment.importing": "正在转为Evidence；请等待当前处理完成。",
   "console.attachment.imported": "已导入为{evidenceId}",
   "console.attachment.importedMissing":
     "已导入，但Evidence linkage不完整。",
@@ -778,6 +778,56 @@ const zhCN = {
     "导入结果不确定，需要操作员核对Evidence与Audit。",
   "console.attachment.invalid":
     "附件完整性无效，不能自动重试。",
+  "console.attachment.status.staged": "已添加 · 待AI导入",
+  "console.attachment.status.importing": "正在转为Evidence",
+  "console.attachment.status.imported": "已成为Evidence",
+  "console.attachment.status.outcome_unknown": "结果需核对",
+  "console.attachment.status.invalid": "材料不可用",
+  "console.attachment.dropTitle": "松开即可添加材料",
+  "console.attachment.dropDescription": "文件会上传到当前Case，不会自动发送给MiniMax。",
+  "console.attachment.intakeError": "无法添加这批材料",
+  "console.attachment.queueTitle": "上传队列 · {count}",
+  "console.attachment.queue.queued": "等待上传",
+  "console.attachment.queue.uploading": "正在上传",
+  "console.attachment.queue.error": "上传失败",
+  "console.attachment.controlsLoading": "正在加载材料上传控件…",
+  "console.attachment.waitForUploads": "请等待材料上传完成并处理ZIP用途后再发送给AI。",
+  "console.attachment.defaultDraft": "请导入并初步分析我刚添加的案件材料。",
+  "console.attachment.cancelQueued": "取消上传{filename}",
+  "console.attachment.dismissFailed": "关闭{filename}的失败提示",
+  "console.attachment.failureRecovery":
+    "上传失败时先刷新案件材料，确认是否已经保存；再重新添加文件，避免结果不确定时重复上传。",
+  "console.attachment.caseMaterials": "当前Case材料",
+  "console.attachment.tooMany": "一次最多添加{max}个文件；当前选择了{count}个。",
+  "console.attachment.duplicatesSkipped": "已跳过{count}个重复选择的文件",
+  "console.attachment.zeroByte": "{filename}是空文件，未上传。",
+  "console.attachment.fileTooLarge": "{filename}超过单文件上限{max}，未上传。",
+  "console.attachment.batchTooLarge":
+    "本批文件合计{size}，超过单次材料上限{max}；请拆成多批添加。",
+  "console.attachment.zipIntentTitle": "这个ZIP要怎样处理？",
+  "console.attachment.zipIntentQuestion":
+    "{filename}可能是普通压缩包、Evidence Bundle或YARA Ruleset。请选择本次用途。",
+  "console.attachment.zipIntentConfirm": "按此用途添加",
+  "console.attachment.zipIntentSkip": "跳过这个文件",
+  "console.attachment.zipIntent.archive": "安全查看压缩包清单",
+  "console.attachment.zipIntent.archiveDescription":
+    "保留为单一压缩包材料，只读取受限目录结构，不展开成员内容。",
+  "console.attachment.zipIntent.bundle": "导入Evidence Bundle",
+  "console.attachment.zipIntent.bundleDescription":
+    "安全解压支持的普通文件，并逐个生成Evidence与Audit。",
+  "console.attachment.zipIntent.ruleset": "作为YARA Ruleset",
+  "console.attachment.zipIntent.rulesetDescription":
+    "按严格Ruleset Pack契约校验，供后续YARA-X扫描使用。",
+  "console.attachment.zipIntentBoundary":
+    "TraceUSB不会只凭.zip后缀猜测用途；本选择只决定当前文件的受控处理方式。",
+  "console.attachment.zipArchiveDraft":
+    "请将材料{filename}作为压缩包安全清单导入并分析；不要按Evidence Bundle展开。",
+  "console.attachment.zipRulesetDraft":
+    "请将材料{filename}作为YARA Ruleset导入；不要按普通压缩包或Evidence Bundle处理。",
+  "console.attachment.bundleImported": "{filename}已导入{count}个Evidence",
+  "console.attachment.bundleDraft":
+    "Evidence Bundle {filename}已导入{count}个Evidence、跳过{skipped}项。请基于这些案件材料继续调查。Evidence refs：{evidenceRefs}",
+  "console.attachment.noEvidenceRefs": "无；请先检查Bundle warnings与skipped entries",
   "handoff.title": "离线调查接力",
   "handoff.compactDescription":
     "把当前案件完整带到联网电脑或其他 TraceUSB 继续调查。",
@@ -2966,7 +3016,7 @@ const enUS: Record<I18nKey, string> = {
   "console.composer.exampleMessage":
     "Import multi-hop-trace-002 and perform an initial analysis",
   "console.composer.hint":
-    "Press Enter to send · Shift+Enter for a new line · open investigation details only when needed.",
+    "Press Enter to send · Shift+Enter for a new line · paste, drop, or select multiple files.",
   "console.composer.send": "Send to AI",
   "console.composer.example": "Load trace-002 example",
   "console.empty.title": "Start with a verifiable investigation objective",
@@ -2974,7 +3024,7 @@ const enUS: Record<I18nKey, string> = {
     "Describe the goal and TraceUSB will suggest the next step; open tools and evidence only when needed.",
   "console.pending.approvals": "Pending approvals",
   "console.pending.confirmations": "Pending confirmations",
-  "console.pending.attachments": "Staged attachments",
+  "console.pending.attachments": "Materials to process",
   "console.workbench.runStream": "Investigation run stream",
   "console.workbench.runStreamDescription":
     "Plan, tools, evidence, blockers, and next steps for the selected Turn.",
@@ -2989,14 +3039,14 @@ const enUS: Record<I18nKey, string> = {
   "console.error.turnFailed": "Agent Turn failed",
   "console.error.confirmation": "Operator Confirmation error",
   "console.error.actionApproval": "High-risk Action Approval error",
-  "console.error.attachment": "Staged attachment error",
+  "console.error.attachment": "Case material error",
   "console.error.polling": "Agent Run polling failed",
   "console.error.runRecovery": "Agent Run recovery failed",
   "console.error.historyRecovery": "Durable Agent Run history recovery failed",
   "console.error.chatRequest": "Agent Chat request failed",
   "console.error.confirmationResolve": "Operator Confirmation resolution failed",
   "console.error.approvalResolve": "Action Approval resolution failed",
-  "console.error.attachmentUpload": "Staged attachment upload failed",
+  "console.error.attachmentUpload": "Case material upload failed",
   "console.error.terminalMissing": "Terminal Agent Run is missing its durable result",
   "console.error.crossCaseRun":
     "The Agent Run does not belong to the current case; recovery was rejected",
@@ -3093,19 +3143,19 @@ const enUS: Record<I18nKey, string> = {
   "console.confirmation.workflowState": "workflow state",
   "console.confirmation.notConfirmed": "not confirmed fact",
   "console.confirmation.noNote": "No operator note was provided.",
-  "console.attachment.title": "Staged attachments",
+  "console.attachment.title": "Case materials",
   "console.attachment.summary":
-    "Upload creates only a case-bound attachment handle, not Evidence. AI must call evidence_import_staged to import it.",
+    "Files pasted, dropped, or selected in the conversation are saved to the current Case with SHA256 and Audit first; an Evidence ID appears after import.",
   "console.attachment.upload": "Upload investigation attachment",
   "console.attachment.refresh": "Refresh status",
-  "console.attachment.empty": "No staged attachment exists for the current case.",
-  "console.attachment.listFailed": "Staged attachment list failed",
+  "console.attachment.empty": "No material has been added from the conversation yet.",
+  "console.attachment.listFailed": "Case material list failed",
   "console.attachment.staged":
-    "{filename} was staged and is not Evidence yet",
+    "{filename} was added to the current Case",
   "console.attachment.awaitingImport":
-    "Not Evidence yet; waiting for AI to select a source_type and import it.",
+    "Saved with SHA256 and Audit; waiting for AI to turn it into Evidence.",
   "console.attachment.importing":
-    "Import is in progress; another Tool Call must not take ownership.",
+    "Becoming Evidence; wait for the current processing step to finish.",
   "console.attachment.imported": "Imported as {evidenceId}",
   "console.attachment.importedMissing":
     "Imported, but Evidence linkage is incomplete.",
@@ -3113,6 +3163,63 @@ const enUS: Record<I18nKey, string> = {
     "Import outcome is unknown; an operator must verify Evidence and Audit.",
   "console.attachment.invalid":
     "Attachment integrity is invalid and must not be retried automatically.",
+  "console.attachment.status.staged": "Added · waiting for AI import",
+  "console.attachment.status.importing": "Becoming Evidence",
+  "console.attachment.status.imported": "Evidence ready",
+  "console.attachment.status.outcome_unknown": "Outcome needs review",
+  "console.attachment.status.invalid": "Material unavailable",
+  "console.attachment.dropTitle": "Drop to add material",
+  "console.attachment.dropDescription":
+    "Files upload to the current Case and are not sent to MiniMax automatically.",
+  "console.attachment.intakeError": "This material batch cannot be added",
+  "console.attachment.queueTitle": "Upload queue · {count}",
+  "console.attachment.queue.queued": "Waiting to upload",
+  "console.attachment.queue.uploading": "Uploading",
+  "console.attachment.queue.error": "Upload failed",
+  "console.attachment.controlsLoading": "Loading material upload controls…",
+  "console.attachment.waitForUploads":
+    "Wait for material uploads and ZIP purpose selection to finish before sending to AI.",
+  "console.attachment.defaultDraft":
+    "Import and perform an initial analysis of the Case material I just added.",
+  "console.attachment.cancelQueued": "Cancel upload of {filename}",
+  "console.attachment.dismissFailed": "Dismiss failure for {filename}",
+  "console.attachment.failureRecovery":
+    "After a failed upload, refresh Case materials to check whether it was saved before adding it again; this avoids duplicates when the outcome is uncertain.",
+  "console.attachment.caseMaterials": "Current Case materials",
+  "console.attachment.tooMany":
+    "Add at most {max} files at once; {count} files were selected.",
+  "console.attachment.duplicatesSkipped": "Skipped {count} duplicate selection(s)",
+  "console.attachment.zeroByte": "{filename} is empty and was not uploaded.",
+  "console.attachment.fileTooLarge":
+    "{filename} exceeds the {max} per-file limit and was not uploaded.",
+  "console.attachment.batchTooLarge":
+    "This batch is {size}, above the {max} intake limit. Add it in smaller batches.",
+  "console.attachment.zipIntentTitle": "How should this ZIP be handled?",
+  "console.attachment.zipIntentQuestion":
+    "{filename} may be an ordinary archive, an Evidence Bundle, or a YARA Ruleset. Choose its purpose.",
+  "console.attachment.zipIntentConfirm": "Add with this purpose",
+  "console.attachment.zipIntentSkip": "Skip this file",
+  "console.attachment.zipIntent.archive": "Inspect the archive safely",
+  "console.attachment.zipIntent.archiveDescription":
+    "Keep it as one archive and read only a bounded inventory without expanding member content.",
+  "console.attachment.zipIntent.bundle": "Import an Evidence Bundle",
+  "console.attachment.zipIntent.bundleDescription":
+    "Safely extract supported ordinary files and create Evidence and Audit for each.",
+  "console.attachment.zipIntent.ruleset": "Use as a YARA Ruleset",
+  "console.attachment.zipIntent.rulesetDescription":
+    "Validate the strict Ruleset Pack contract for a later YARA-X scan.",
+  "console.attachment.zipIntentBoundary":
+    "TraceUSB never guesses from the .zip extension alone; this choice controls only the bounded handling of this file.",
+  "console.attachment.zipArchiveDraft":
+    "Import and analyze {filename} as a safe archive inventory; do not expand it as an Evidence Bundle.",
+  "console.attachment.zipRulesetDraft":
+    "Import {filename} as a YARA Ruleset; do not handle it as an ordinary archive or Evidence Bundle.",
+  "console.attachment.bundleImported":
+    "{filename} imported {count} Evidence item(s)",
+  "console.attachment.bundleDraft":
+    "Evidence Bundle {filename} imported {count} Evidence item(s) and skipped {skipped}. Continue the investigation with these Case materials. Evidence refs: {evidenceRefs}",
+  "console.attachment.noEvidenceRefs":
+    "none; inspect Bundle warnings and skipped entries first",
   "handoff.title": "Offline Investigation Handoff",
   "handoff.compactDescription":
     "Carry the complete case to an online computer or another TraceUSB installation.",

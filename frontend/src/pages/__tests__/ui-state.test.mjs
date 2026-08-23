@@ -446,8 +446,9 @@ test("AI Console mounts default-deny Cloud Evidence authority and metadata inspe
   const source = readSource("components/CloudEvidenceEgressPanel.tsx");
   const catalog = readSource("i18n/catalog.ts");
 
-  assert.match(consoleSource, /CloudEvidenceEgressPanel/);
-  assert.match(consoleSource, /<CloudEvidenceEgressPanel caseId=\{caseId\} \/>/);
+  assert.match(consoleSource, /LazyCloudEvidenceEgressPanel/);
+  assert.match(consoleSource, /<LazyCloudEvidenceEgressPanel caseId=\{caseId\} \/>/);
+  assert.match(consoleSource, /taskDrawerOpen && \([\s\S]*?LazyCloudEvidenceEgressPanel/);
   assert.match(source, /Customer-authorized MiniMax Evidence Egress/);
   assert.match(source, /egress\.boundaryTitle/);
   assert.match(catalog, /案件级预授权不是无限上传许可/);
@@ -525,7 +526,7 @@ test("AI Investigation Console renders chat plan tool calls and chips", () => {
   assert.match(source, /listAgentAttachments/);
   assert.match(source, /t\("console\.attachment\.title"\)/);
   assert.match(catalogSource, /"console\.attachment\.awaitingImport"/);
-  assert.match(catalogSource, /evidence_import_staged/);
+  assert.match(catalogSource, /SHA256.*Audit/);
   assert.match(source, /outcome_unknown/);
   assert.match(source, /t\("console\.attachment\.unknown"\)/);
   assert.match(source, /call\.tool_name === "task_transition"/);
@@ -2909,8 +2910,11 @@ test("Durable conversation history cannot be invalidated by a concurrent submit"
     /return \(\) => \{\s*historyLoadGeneration\.current \+= 1/
   );
   assert.match(consoleSource, /runGeneration\.current !== runToken/);
-  assert.match(consoleSource, /disabled=\{!historyReady\}/);
-  assert.match(consoleSource, /if \(!loading && historyReady\)/);
+  assert.match(consoleSource, /disabled=\{!historyReady \|\| attachmentIntakePending\}/);
+  assert.match(
+    consoleSource,
+    /if \(!loading && historyReady && !attachmentIntakePending\)/
+  );
   assert.match(consoleSource, /activeRun && !taskDrawerOpen/);
 });
 
@@ -3023,4 +3027,68 @@ test("Runtime failure guidance stays bounded and never offers terminal retry", (
   assert.match(styles, /\.console-turn-guidance \.ant-space\.ant-space-horizontal\s*\{[\s\S]*?flex-wrap:\s*wrap/);
   assert.match(styles, /\.console-turn-guidance \.ant-btn\s*\{[\s\S]*?overflow-wrap:\s*anywhere/);
   assert.match(styles, /\.console-turn-list \.ant-list-item-meta-title\s*\{[\s\S]*?white-space:\s*normal/);
+});
+
+test("Conversation attachment intake supports paste drop and bounded multi-file queue", () => {
+  const consoleSource = readPageSource("AIInvestigationConsole.tsx");
+  const clientSource = readSource("api/client.ts");
+  const catalog = readSource("i18n/catalog.ts");
+  const styles = readSource("styles.css");
+
+  assert.match(consoleSource, /type="file"[\s\S]*?multiple[\s\S]*?hidden/);
+  assert.match(consoleSource, /onPaste=\{\(event\) => \{[\s\S]*?clipboardAttachmentFiles/);
+  assert.match(
+    consoleSource,
+    /if \(!files\.length\) \{\s*return;\s*\}\s*event\.preventDefault\(\);\s*acceptAttachmentFiles/
+  );
+  assert.match(consoleSource, /dataTransfer\.items/);
+  assert.match(consoleSource, /item\.kind === "file"/);
+  assert.match(consoleSource, /onDragEnter=/);
+  assert.match(consoleSource, /onDragOver=/);
+  assert.match(consoleSource, /onDragLeave=/);
+  assert.match(consoleSource, /onDrop=/);
+  assert.match(consoleSource, /dropEffect = "copy"/);
+  assert.match(consoleSource, /MAX_ATTACHMENT_FILES_PER_INTAKE = 8/);
+  assert.match(consoleSource, /MAX_ATTACHMENT_FILE_BYTES = 100 \* 1024 \* 1024/);
+  assert.match(consoleSource, /MAX_ATTACHMENT_INTAKE_BYTES = 256 \* 1024 \* 1024/);
+  assert.match(consoleSource, /MAX_CONCURRENT_ATTACHMENT_UPLOADS = 2/);
+  assert.match(consoleSource, /attachmentUploadQueueRef\.current\.shift\(\)/);
+  assert.match(consoleSource, /evidenceBundleUploadActiveRef\.current/);
+  assert.match(consoleSource, /uploadAgentAttachment\(item\.caseId, item\.file\)/);
+  assert.match(consoleSource, /item\.generation !== attachmentGeneration\.current/);
+  assert.match(consoleSource, /attachmentUploadQueueRef\.current = \[\]/);
+  assert.match(consoleSource, /if \(attachmentIntakePending\)/);
+  assert.match(consoleSource, /disabled=\{!historyReady \|\| attachmentIntakePending\}/);
+  assert.match(consoleSource, /t\("console\.attachment\.defaultDraft"\)/);
+  assert.match(clientSource, /fetch\("\/api\/agent\/attachments"/);
+  assert.match(catalog, /"console\.attachment\.dropTitle"/);
+  assert.match(catalog, /"console\.attachment\.failureRecovery"/);
+  assert.match(styles, /\.console-composer-drop-overlay\s*\{/);
+  assert.match(styles, /\.console-attachment-upload-queue/);
+});
+
+test("Conversation attachment intake requires explicit ZIP intent and preserves authority", () => {
+  const consoleSource = readPageSource("AIInvestigationConsole.tsx");
+  const intakeSource = readSource("components/ConversationAttachmentIntake.tsx");
+  const clientSource = readSource("api/client.ts");
+  const catalog = readSource("i18n/catalog.ts");
+
+  assert.match(intakeSource, /type ZipAttachmentIntent = "archive" \| "evidence_bundle" \| "yara_ruleset"/);
+  assert.match(consoleSource, /validFiles\.filter\(isZipAttachment\)/);
+  assert.match(consoleSource, /setPendingZipFiles/);
+  assert.match(consoleSource, /<LazyZipAttachmentIntentModal/);
+  assert.match(consoleSource, /lazy\(\(\) =>\s*import\("\.\.\/components\/ConversationAttachmentIntake"\)/);
+  assert.match(intakeSource, /value="archive"/);
+  assert.match(intakeSource, /value="evidence_bundle"/);
+  assert.match(intakeSource, /value="yara_ruleset"/);
+  assert.match(consoleSource, /zipAttachmentIntent === "evidence_bundle"/);
+  assert.match(consoleSource, /enqueueAttachmentUploads\(\[file\], "evidence_bundle"\)/);
+  assert.match(consoleSource, /uploadBundleEvidence\(\{/);
+  assert.match(consoleSource, /source_type: "generic_log"/);
+  assert.match(consoleSource, /zipIntent === "archive"/);
+  assert.match(consoleSource, /zipIntent === "yara_ruleset"/);
+  assert.match(clientSource, /fetch\("\/api\/imports\/upload-bundle"/);
+  assert.match(catalog, /"console\.attachment\.zipIntentBoundary"/);
+  assert.match(catalog, /不会只凭\.zip后缀猜测用途/);
+  assert.match(catalog, /never guesses from the \.zip extension alone/);
 });
