@@ -217,6 +217,21 @@ AI Console 支持把操作员选择的单个文件先上传为当前 Case 的 st
 * `invalid` 表示完整性或输入校验已确定失败；`outcome_unknown` 表示副作用或 Audit mirror 无法被可靠证明，必须人工核对，不能自动重放。
 * 既有 Log Import Browser Upload 继续保持“上传并立即导入 raw Evidence”的专家工作台语义，两条路径不得混淆。
 
+#### 1.2.2.1 Conversation Attachment Intake UX v1（2026-08-23）
+
+默认 Composer 现在直接支持：剪贴板截图/文件粘贴、Drag & Drop、`multiple` file picker 与可访问的
+上传队列。普通文本粘贴不被拦截；文件 payload 才消费 paste event。用户选择后立即开始 current-Case
+上传，但不会自动发送 Agent Turn；队列或 ZIP 用途尚未处理完时 Send 必须禁用。
+
+前端一次最多接受 8 个文件、每个 100 MiB、合计 256 MiB，并发上传最多 2 个。每文件独立显示
+queued/uploading/error；零字节、超限、重复选择与部分失败不会伪装为 Evidence。上传结果不确定时不做
+自动重试，UI 要求先刷新 Case 材料再重新添加，避免重复副作用。Case generation guard 丢弃旧 Case
+异步 UI 结果；已经送达服务端的旧 Case 文件仍由该 Case 的持久化记录与 Audit 管理。
+
+用户界面不再要求理解 `staged attachment`：显示“已添加 / 正在转为 Evidence / Evidence ready /
+需核对 / 不可用”，但 tooltip、Evidence ID 与服务端状态仍保持准确。普通材料成功后可生成可编辑的
+默认调查草稿；ZIP 必须显式选择安全清单、Evidence Bundle 或 YARA Ruleset，不能静默猜测。
+
 ### 1.2.3 Runtime Task lifecycle transition v1
 
 AI Console 继续使用通用 Tool Call card 展示 `task_transition`，卡片和 terminal Turn artifact 必须显示 Task ID、from/to status、reason、Evidence/Audit refs，以及 `advisory / workflow state / not confirmed fact` 边界。rejected、`outcome_unknown` 和 terminal Task 不得渲染为成功。

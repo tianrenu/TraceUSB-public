@@ -1612,6 +1612,23 @@ Query：
 
 Runtime Turn 使用既有 per-stage deadline、15 分钟 cumulative soft stop 和 30 分钟 hard ceiling；SSE 与 operator cancel endpoint deferred。
 
+#### 7.2.1 Conversation Attachment Intake APIs（2026-08-23 UX follow-up）
+
+`POST /api/agent/attachments`
+
+接收 multipart `case_id + file`。单文件最多 100 MiB，streaming 写入 current Case，计算 SHA256，
+创建 opaque `ATT-<32 hex>` 与 `agent.attachment.staged` Audit；成功不等于 Evidence，返回值不得向模型
+暴露 host path authority。
+
+`GET /api/agent/attachments?case_id=<case_id>&limit=<1..50>`
+
+只读列出 current Case 的 bounded attachment projection。Conversation 的 paste/drop/multiple picker 全部
+复用这两个 endpoint，不新增批量上传 HTTP authority；多文件只是客户端 bounded queue。ZIP 的 Evidence
+Bundle 选项复用既有 `POST /api/imports/upload-bundle`，Archive/YARA 选项继续复用 staged attachment。
+
+本 UX follow-up 未修改请求/响应 schema、Runtime Registry exact 42、10-step budget、Evidence Gate、
+single-writer、secret 或 `TRACEUSB_HOME/cases` 边界。
+
 ### 7.3 Runtime Operator Confirmation APIs
 
 `GET /api/agent/confirmations?case_id=<case_id>&limit=<1..50>`

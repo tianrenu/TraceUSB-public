@@ -36,6 +36,13 @@
 
 Drawer 是渐进披露而不是权限边界。`prototype_full_access` 的能力保持可达，审批、确认和 Evidence 语义不改变。
 
+### 3.1 2026-08-23 Attachment Intake follow-up
+
+默认对话入口现已实现 ChatGPT-like 材料接入：paste screenshot/file、Drag & Drop、multi-file picker、
+bounded upload queue、ZIP intent 与双语恢复反馈。成功文件显示为用户可理解的 Case 材料状态，而不是
+直接暴露 `staged` 枚举；内部仍保留 opaque handle、SHA256、Audit、Evidence import 与 Case fencing。
+文件上传本身不启动 Agent Run，也不把 bytes 直接发送给 MiniMax。
+
 ## 4. 采用的取舍
 
 * 采用“单对话页 + 按需 Drawer”，不新增 Conversation/Workbench 双模式，避免增加模式选择。

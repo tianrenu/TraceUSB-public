@@ -33,7 +33,8 @@ Composer（输入 + 添加材料 + 发送）
 * 用户消息与 TraceUSB assistant 消息的对话气泡；
 * assistant 的 Evidence 数量、调查步骤摘要、blocker 和 next suggestion；
 * pending approval/confirmation 的非模态 inline Alert；
-* attachment 的 `staged | importing | imported | outcome_unknown` 状态。
+* attachment 的用户态“已添加 / 正在转为 Evidence / Evidence ready / 需核对 / 不可用”；内部仍精确映射
+  `staged | importing | imported | outcome_unknown | invalid`。
 
 ### Investigation Details Drawer
 
@@ -49,6 +50,10 @@ Composer（输入 + 添加材料 + 发送）
 * 不拆分 `AIInvestigationConsole.tsx`；后续单独进行纯展示组件抽取；
 * 不改变 Backend、Runtime Registry exact 42、Tool、Evidence Gate、Claim/Dossier、Audit、Command 或 Full-Access Prototype；
 * 不实现 URL/router/history、First-Run 重构或 live provider / 外部主机验证。
+
+2026-08-23 follow-up 只把附件 queue/ZIP intent 抽成小型 presentation component，并将材料控件与仅在
+详情 Drawer 使用的 Cloud Evidence panel 按需加载以维持 500,000-byte bundle gate；这不构成 Backend、
+Runtime 或 authority 重构，也不改变本节其余非目标。
 
 ## 5. 验收
 

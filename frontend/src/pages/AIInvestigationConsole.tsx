@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   Alert,
   Button,
@@ -35,6 +35,7 @@ import {
   listAgentConfirmations,
   resolveActionApproval,
   resolveAgentConfirmation,
+  uploadBundleEvidence,
   uploadAgentAttachment,
   type ActionApproval,
   type AgentConfirmation,
@@ -54,7 +55,11 @@ import {
 import ArtifactViewerDrawer from "../components/ArtifactViewerDrawer";
 import AgentConversationTimeline from "../components/AgentConversationTimeline";
 import CaseSituationBar from "../components/CaseSituationBar";
-import CloudEvidenceEgressPanel from "../components/CloudEvidenceEgressPanel";
+import type {
+  AttachmentUploadItem,
+  AttachmentUploadMode,
+  ZipAttachmentIntent
+} from "../components/ConversationAttachmentIntake";
 import FinalReportDeliveryTrustPanel from "../components/FinalReportDeliveryTrustPanel";
 import InvestigationHandoffPanel from "../components/InvestigationHandoffPanel";
 import ReviewDeliveryTrustPanel from "../components/ReviewDeliveryTrustPanel";
@@ -78,6 +83,25 @@ interface ActionApprovalDecisionDraft {
   approval: ActionApproval;
   decision: "approved" | "rejected";
 }
+
+const MAX_ATTACHMENT_FILES_PER_INTAKE = 8;
+const MAX_ATTACHMENT_FILE_BYTES = 100 * 1024 * 1024;
+const MAX_ATTACHMENT_INTAKE_BYTES = 256 * 1024 * 1024;
+const MAX_CONCURRENT_ATTACHMENT_UPLOADS = 2;
+
+const LazyAttachmentUploadQueue = lazy(() =>
+  import("../components/ConversationAttachmentIntake").then((module) => ({
+    default: module.AttachmentUploadQueue
+  }))
+);
+const LazyZipAttachmentIntentModal = lazy(() =>
+  import("../components/ConversationAttachmentIntake").then((module) => ({
+    default: module.ZipAttachmentIntentModal
+  }))
+);
+const LazyCloudEvidenceEgressPanel = lazy(
+  () => import("../components/CloudEvidenceEgressPanel")
+);
 
 function turnGeneratedInvestigationReview(turn: AgentChatResponse | null | undefined) {
   return Boolean(
@@ -124,6 +148,16 @@ function AIInvestigationConsole() {
   const [attachments, setAttachments] = useState<StagedAttachment[]>([]);
   const [attachmentLoading, setAttachmentLoading] = useState(false);
   const [attachmentError, setAttachmentError] = useState<string | null>(null);
+  const [attachmentIntakeError, setAttachmentIntakeError] = useState<string | null>(
+    null
+  );
+  const [attachmentUploads, setAttachmentUploads] = useState<AttachmentUploadItem[]>(
+    []
+  );
+  const [attachmentDragActive, setAttachmentDragActive] = useState(false);
+  const [pendingZipFiles, setPendingZipFiles] = useState<File[]>([]);
+  const [zipAttachmentIntent, setZipAttachmentIntent] =
+    useState<ZipAttachmentIntent>("archive");
   const [confirmations, setConfirmations] = useState<AgentConfirmation[]>([]);
   const [confirmationLoading, setConfirmationLoading] = useState(false);
   const [confirmationError, setConfirmationError] = useState<string | null>(null);
@@ -152,6 +186,11 @@ function AIInvestigationConsole() {
   const confirmationGeneration = useRef(0);
   const actionApprovalGeneration = useRef(0);
   const attachmentInputRef = useRef<HTMLInputElement>(null);
+  const attachmentUploadQueueRef = useRef<AttachmentUploadItem[]>([]);
+  const activeAttachmentUploadCountRef = useRef(0);
+  const evidenceBundleUploadActiveRef = useRef(false);
+  const attachmentUploadSequenceRef = useRef(0);
+  const attachmentDragDepthRef = useRef(0);
   const objectivePrefillCaseRef = useRef<string | null>(null);
   const runStreamRef = useRef<HTMLElement | null>(null);
   const historyLoadGeneration = useRef(0);
@@ -173,6 +212,11 @@ function AIInvestigationConsole() {
   const pendingActionApprovals = actionApprovals.filter(
     (item) => item.status === "pending"
   );
+  const attachmentIntakePending =
+    pendingZipFiles.length > 0 ||
+    attachmentUploads.some(
+      (item) => item.status === "queued" || item.status === "uploading"
+    );
   const confirmationAuthorityState = confirmationLoading
     ? "loading"
     : confirmationError
@@ -614,7 +658,14 @@ function AIInvestigationConsole() {
     const generation = attachmentGeneration.current + 1;
     attachmentGeneration.current = generation;
     let cancelled = false;
+    attachmentUploadQueueRef.current = [];
+    attachmentDragDepthRef.current = 0;
     setAttachments([]);
+    setAttachmentUploads([]);
+    setAttachmentIntakeError(null);
+    setAttachmentDragActive(false);
+    setPendingZipFiles([]);
+    setZipAttachmentIntent("archive");
     setAttachmentError(null);
     setAttachmentLoading(true);
     void listAgentAttachments(caseId)
@@ -854,6 +905,10 @@ function AIInvestigationConsole() {
   };
 
   const submit = async (messageOverride?: string) => {
+    if (attachmentIntakePending) {
+      setAttachmentIntakeError(t("console.attachment.waitForUploads"));
+      return;
+    }
     if (
       !historyReady ||
       activeCaseRef.current !== caseId ||
@@ -1084,37 +1139,279 @@ function AIInvestigationConsole() {
     messageApi.info(t("console.run.retryPrepared"));
   };
 
-  const stageAttachment = async (file: File) => {
-    const generation = attachmentGeneration.current;
-    setAttachmentLoading(true);
-    setAttachmentError(null);
-    try {
-      const staged = await uploadAgentAttachment(caseId, file);
-      if (attachmentGeneration.current !== generation) {
+  const appendAttachmentInstruction = (instruction: string) => {
+    setInput((current) => {
+      const separator = current.trim() ? "\n" : "";
+      return `${current}${separator}${instruction}`.slice(0, MAX_COMPOSER_DRAFT_LENGTH);
+    });
+    setInputRequired(false);
+  };
+
+  const pumpAttachmentUploads = () => {
+    while (
+      activeAttachmentUploadCountRef.current < MAX_CONCURRENT_ATTACHMENT_UPLOADS &&
+      attachmentUploadQueueRef.current.length > 0
+    ) {
+      const candidate = attachmentUploadQueueRef.current[0];
+      if (
+        evidenceBundleUploadActiveRef.current ||
+        (candidate?.mode === "evidence_bundle" &&
+          activeAttachmentUploadCountRef.current > 0)
+      ) {
         return;
       }
-      setAttachments((current) => [
-        staged,
-        ...current.filter((item) => item.attachment_id !== staged.attachment_id)
-      ]);
-      messageApi.success(
-        t("console.attachment.staged", { filename: staged.original_filename })
+      const item = attachmentUploadQueueRef.current.shift();
+      if (!item) {
+        return;
+      }
+      if (item.generation !== attachmentGeneration.current) {
+        continue;
+      }
+
+      activeAttachmentUploadCountRef.current += 1;
+      if (item.mode === "evidence_bundle") {
+        evidenceBundleUploadActiveRef.current = true;
+      }
+      setAttachmentUploads((current) =>
+        current.map((candidate) =>
+          candidate.id === item.id
+            ? { ...candidate, status: "uploading", error: null }
+            : candidate
+        )
       );
-    } catch (currentError) {
-      if (attachmentGeneration.current === generation) {
-        setAttachmentError(
-            currentError instanceof Error
-              ? currentError.message
-              : t("console.error.attachmentUpload")
-        );
-      }
-    } finally {
-      if (attachmentGeneration.current === generation) {
-        setAttachmentLoading(false);
-        if (attachmentInputRef.current) {
-          attachmentInputRef.current.value = "";
+
+      void (async () => {
+        try {
+          if (item.mode === "evidence_bundle") {
+            const bundle = await uploadBundleEvidence({
+              case_id: item.caseId,
+              source_type: "generic_log",
+              file: item.file
+            });
+            if (item.generation !== attachmentGeneration.current) {
+              return;
+            }
+            const evidenceRefs = bundle.imported
+              .slice(0, MAX_ATTACHMENT_FILES_PER_INTAKE)
+              .map((entry) => entry.evidence_id)
+              .join(", ");
+            appendAttachmentInstruction(
+              t("console.attachment.bundleDraft", {
+                filename: item.file.name,
+                count: bundle.imported.length,
+                skipped: bundle.skipped.length,
+                evidenceRefs: evidenceRefs || t("console.attachment.noEvidenceRefs")
+              })
+            );
+            messageApi.success(
+              t("console.attachment.bundleImported", {
+                filename: item.file.name,
+                count: bundle.imported.length
+              })
+            );
+          } else {
+            const staged = await uploadAgentAttachment(item.caseId, item.file);
+            if (item.generation !== attachmentGeneration.current) {
+              return;
+            }
+            setAttachments((current) => [
+              staged,
+              ...current.filter(
+                (attachment) => attachment.attachment_id !== staged.attachment_id
+              )
+            ]);
+            if (!item.zipIntent) {
+              setInput((current) =>
+                current.trim() ? current : t("console.attachment.defaultDraft")
+              );
+              setInputRequired(false);
+            }
+            if (item.zipIntent === "archive") {
+              appendAttachmentInstruction(
+                t("console.attachment.zipArchiveDraft", {
+                  filename: staged.original_filename
+                })
+              );
+            } else if (item.zipIntent === "yara_ruleset") {
+              appendAttachmentInstruction(
+                t("console.attachment.zipRulesetDraft", {
+                  filename: staged.original_filename
+                })
+              );
+            }
+            messageApi.success(
+              t("console.attachment.staged", { filename: staged.original_filename })
+            );
+          }
+          setAttachmentUploads((current) =>
+            current.filter((candidate) => candidate.id !== item.id)
+          );
+        } catch (currentError) {
+          if (item.generation === attachmentGeneration.current) {
+            setAttachmentUploads((current) =>
+              current.map((candidate) =>
+                candidate.id === item.id
+                  ? {
+                      ...candidate,
+                      status: "error",
+                      error:
+                        currentError instanceof Error
+                          ? currentError.message
+                          : t("console.error.attachmentUpload")
+                    }
+                  : candidate
+              )
+            );
+          }
+        } finally {
+          if (item.mode === "evidence_bundle") {
+            evidenceBundleUploadActiveRef.current = false;
+          }
+          activeAttachmentUploadCountRef.current = Math.max(
+            0,
+            activeAttachmentUploadCountRef.current - 1
+          );
+          pumpAttachmentUploads();
         }
+      })();
+    }
+  };
+
+  const enqueueAttachmentUploads = (
+    files: File[],
+    mode: AttachmentUploadMode = "staged",
+    zipIntent?: Exclude<ZipAttachmentIntent, "evidence_bundle">
+  ) => {
+    if (!files.length) {
+      return;
+    }
+    const generation = attachmentGeneration.current;
+    const queuedItems = files.map((file) => {
+      attachmentUploadSequenceRef.current += 1;
+      return {
+        id: `attachment-upload-${attachmentUploadSequenceRef.current}`,
+        caseId,
+        generation,
+        file,
+        mode,
+        zipIntent,
+        status: "queued" as const,
+        error: null
+      };
+    });
+    attachmentUploadQueueRef.current.push(...queuedItems);
+    setAttachmentUploads((current) => [...current, ...queuedItems]);
+    pumpAttachmentUploads();
+  };
+
+  const acceptAttachmentFiles = (incomingFiles: File[]) => {
+    setAttachmentIntakeError(null);
+    if (!incomingFiles.length) {
+      return;
+    }
+    if (incomingFiles.length > MAX_ATTACHMENT_FILES_PER_INTAKE) {
+      setAttachmentIntakeError(
+        t("console.attachment.tooMany", {
+          max: MAX_ATTACHMENT_FILES_PER_INTAKE,
+          count: incomingFiles.length
+        })
+      );
+      return;
+    }
+
+    const fingerprints = new Set<string>();
+    const uniqueFiles = incomingFiles.filter((file) => {
+      const fingerprint = `${file.name}\u0000${file.size}\u0000${file.lastModified}`;
+      if (fingerprints.has(fingerprint)) {
+        return false;
       }
+      fingerprints.add(fingerprint);
+      return true;
+    });
+    if (uniqueFiles.length !== incomingFiles.length) {
+      messageApi.warning(
+        t("console.attachment.duplicatesSkipped", {
+          count: incomingFiles.length - uniqueFiles.length
+        })
+      );
+    }
+
+    const validFiles: File[] = [];
+    const rejectedItems: AttachmentUploadItem[] = [];
+    for (const file of uniqueFiles) {
+      let rejection: string | null = null;
+      if (file.size === 0) {
+        rejection = t("console.attachment.zeroByte", { filename: file.name });
+      } else if (file.size > MAX_ATTACHMENT_FILE_BYTES) {
+        rejection = t("console.attachment.fileTooLarge", {
+          filename: file.name,
+          max: formatBytes(MAX_ATTACHMENT_FILE_BYTES)
+        });
+      }
+      if (!rejection) {
+        validFiles.push(file);
+        continue;
+      }
+      attachmentUploadSequenceRef.current += 1;
+      rejectedItems.push({
+        id: `attachment-upload-${attachmentUploadSequenceRef.current}`,
+        caseId,
+        generation: attachmentGeneration.current,
+        file,
+        mode: "staged",
+        status: "error",
+        error: rejection
+      });
+    }
+    if (rejectedItems.length) {
+      setAttachmentUploads((current) => [...current, ...rejectedItems]);
+    }
+    if (!validFiles.length) {
+      return;
+    }
+    const totalBytes = validFiles.reduce((total, file) => total + file.size, 0);
+    if (totalBytes > MAX_ATTACHMENT_INTAKE_BYTES) {
+      setAttachmentIntakeError(
+        t("console.attachment.batchTooLarge", {
+          max: formatBytes(MAX_ATTACHMENT_INTAKE_BYTES),
+          size: formatBytes(totalBytes)
+        })
+      );
+      return;
+    }
+
+    const zipFiles = validFiles.filter(isZipAttachment);
+    const ordinaryFiles = validFiles.filter((file) => !isZipAttachment(file));
+    enqueueAttachmentUploads(ordinaryFiles);
+    if (zipFiles.length) {
+      setPendingZipFiles((current) => [...current, ...zipFiles]);
+    }
+  };
+
+  const confirmZipAttachmentIntent = () => {
+    const file = pendingZipFiles[0];
+    if (!file) {
+      return;
+    }
+    if (zipAttachmentIntent === "evidence_bundle") {
+      enqueueAttachmentUploads([file], "evidence_bundle");
+    } else {
+      enqueueAttachmentUploads([file], "staged", zipAttachmentIntent);
+    }
+    setPendingZipFiles((current) => current.slice(1));
+    setZipAttachmentIntent("archive");
+  };
+
+  const removeAttachmentUpload = (item: AttachmentUploadItem) => {
+    if (item.status === "queued") {
+      attachmentUploadQueueRef.current = attachmentUploadQueueRef.current.filter(
+        (candidate) => candidate.id !== item.id
+      );
+    }
+    if (item.status !== "uploading") {
+      setAttachmentUploads((current) =>
+        current.filter((candidate) => candidate.id !== item.id)
+      );
     }
   };
 
@@ -1254,7 +1551,54 @@ function AIInvestigationConsole() {
         </Space>
       </div>
 
-      <div className="panel console-composer">
+      <div
+        className="panel console-composer"
+        data-drag-active={attachmentDragActive ? "true" : "false"}
+        onDragEnter={(event) => {
+          if (!Array.from(event.dataTransfer.types).includes("Files")) {
+            return;
+          }
+          event.preventDefault();
+          attachmentDragDepthRef.current += 1;
+          setAttachmentDragActive(true);
+        }}
+        onDragOver={(event) => {
+          if (!Array.from(event.dataTransfer.types).includes("Files")) {
+            return;
+          }
+          event.preventDefault();
+          event.dataTransfer.dropEffect = "copy";
+        }}
+        onDragLeave={(event) => {
+          if (!Array.from(event.dataTransfer.types).includes("Files")) {
+            return;
+          }
+          event.preventDefault();
+          attachmentDragDepthRef.current = Math.max(
+            0,
+            attachmentDragDepthRef.current - 1
+          );
+          if (attachmentDragDepthRef.current === 0) {
+            setAttachmentDragActive(false);
+          }
+        }}
+        onDrop={(event) => {
+          if (!Array.from(event.dataTransfer.types).includes("Files")) {
+            return;
+          }
+          event.preventDefault();
+          attachmentDragDepthRef.current = 0;
+          setAttachmentDragActive(false);
+          acceptAttachmentFiles(Array.from(event.dataTransfer.files));
+        }}
+      >
+        {attachmentDragActive && (
+          <div className="console-composer-drop-overlay" role="status">
+            <UploadOutlined />
+            <strong>{t("console.attachment.dropTitle")}</strong>
+            <span>{t("console.attachment.dropDescription")}</span>
+          </div>
+        )}
         <Input.TextArea
           className="console-input"
           autoSize={{ minRows: 2, maxRows: 8 }}
@@ -1266,19 +1610,41 @@ function AIInvestigationConsole() {
               setInputRequired(false);
             }
           }}
+          onPaste={(event) => {
+            const files = clipboardAttachmentFiles(event.clipboardData);
+            if (!files.length) {
+              return;
+            }
+            event.preventDefault();
+            acceptAttachmentFiles(files);
+          }}
           onPressEnter={(event) => {
             if (event.shiftKey || event.nativeEvent.isComposing) {
               return;
             }
             event.preventDefault();
-            if (!loading && historyReady) {
+            if (!loading && historyReady && !attachmentIntakePending) {
               void submit();
             }
           }}
           placeholder={t("console.composer.placeholder")}
         />
-        {(attachments.length > 0 || attachmentLoading || attachmentError) && (
+        {(attachments.length > 0 ||
+          attachmentUploads.length > 0 ||
+          attachmentLoading ||
+          attachmentError ||
+          attachmentIntakeError) && (
           <div className="console-composer-attachments" aria-live="polite">
+            {attachmentIntakeError && (
+              <Alert
+                type="warning"
+                showIcon
+                message={t("console.attachment.intakeError")}
+                description={attachmentIntakeError}
+                closable
+                onClose={() => setAttachmentIntakeError(null)}
+              />
+            )}
             {attachmentError && (
               <Alert
                 type="warning"
@@ -1287,12 +1653,29 @@ function AIInvestigationConsole() {
                 description={attachmentError}
               />
             )}
+            {attachmentUploads.length > 0 && (
+              <Suspense
+                fallback={
+                  <Typography.Text type="secondary">
+                    {t("console.attachment.controlsLoading")}
+                  </Typography.Text>
+                }
+              >
+                <LazyAttachmentUploadQueue
+                  items={attachmentUploads}
+                  onRemove={removeAttachmentUpload}
+                />
+              </Suspense>
+            )}
             {attachments.length > 0 && (
-              <Space wrap size={[6, 6]}>
-                {attachments.map((item) => (
-                  <AttachmentChip key={item.attachment_id} attachment={item} />
-                ))}
-              </Space>
+              <div className="console-attachment-authority-list">
+                <Typography.Text strong>{t("console.attachment.caseMaterials")}</Typography.Text>
+                <Space wrap size={[6, 6]}>
+                  {attachments.map((item) => (
+                    <AttachmentChip key={item.attachment_id} attachment={item} />
+                  ))}
+                </Space>
+              </div>
             )}
           </div>
         )}
@@ -1304,18 +1687,15 @@ function AIInvestigationConsole() {
             <input
               ref={attachmentInputRef}
               type="file"
+              multiple
               hidden
               onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file) {
-                  void stageAttachment(file);
-                  event.target.value = "";
-                }
+                acceptAttachmentFiles(Array.from(event.target.files ?? []));
+                event.target.value = "";
               }}
             />
             <Button
               icon={<UploadOutlined />}
-              loading={attachmentLoading}
               onClick={() => attachmentInputRef.current?.click()}
             >
               {t("console.chat.attachmentButton")}
@@ -1324,7 +1704,7 @@ function AIInvestigationConsole() {
               type="primary"
               icon={<SendOutlined />}
               loading={loading}
-              disabled={!historyReady}
+              disabled={!historyReady || attachmentIntakePending}
               onClick={() => void submit()}
             >
               {t("console.composer.send")}
@@ -1855,7 +2235,11 @@ function AIInvestigationConsole() {
             }}
           />
 
-          <CloudEvidenceEgressPanel caseId={caseId} />
+          {taskDrawerOpen && (
+            <Suspense fallback={null}>
+              <LazyCloudEvidenceEgressPanel caseId={caseId} />
+            </Suspense>
+          )}
 
 
           <div className="console-deferred-inspectors">
@@ -2085,6 +2469,22 @@ function AIInvestigationConsole() {
         </Space>
       </Modal>
 
+      {pendingZipFiles.length > 0 && (
+        <Suspense fallback={null}>
+          <LazyZipAttachmentIntentModal
+            open
+            filename={pendingZipFiles[0]?.name ?? "ZIP"}
+            intent={zipAttachmentIntent}
+            onIntentChange={setZipAttachmentIntent}
+            onConfirm={confirmZipAttachmentIntent}
+            onSkip={() => {
+              setPendingZipFiles((current) => current.slice(1));
+              setZipAttachmentIntent("archive");
+            }}
+          />
+        </Suspense>
+      )}
+
       <ArtifactViewerDrawer
         caseId={caseId}
         open={findingArtifactOpen}
@@ -2104,10 +2504,17 @@ function AttachmentChip({ attachment }: { attachment: StagedAttachment }) {
   return (
     <Tag color={attachmentStatusColor(attachment.status)} title={guidance}>
       {attachment.original_filename} · {formatBytes(attachment.size)} ·{" "}
-      {attachment.status}
+      {attachmentStatusLabel(attachment.status, t)}
       {evidenceSuffix}
     </Tag>
   );
+}
+
+function attachmentStatusLabel(
+  status: StagedAttachment["status"],
+  t: ReturnType<typeof useI18n>["t"]
+): string {
+  return t(`console.attachment.status.${status}` as I18nKey);
 }
 
 function attachmentGuidance(
@@ -2157,6 +2564,49 @@ function formatBytes(size: number): string {
     return `${(size / 1024).toFixed(1)} KiB`;
   }
   return `${(size / (1024 * 1024)).toFixed(1)} MiB`;
+}
+
+function isZipAttachment(file: File): boolean {
+  return file.name.trim().toLowerCase().endsWith(".zip");
+}
+
+function clipboardAttachmentFiles(dataTransfer: DataTransfer): File[] {
+  const itemFiles = Array.from(dataTransfer.items)
+    .filter((item) => item.kind === "file")
+    .map((item) => item.getAsFile())
+    .filter((file): file is File => Boolean(file));
+  const files = itemFiles.length ? itemFiles : Array.from(dataTransfer.files);
+  const timestamp = Date.now();
+  return files.map((file, index) => {
+    if (file.name.trim()) {
+      return file;
+    }
+    const extension = clipboardImageExtension(file.type);
+    return new File(
+      [file],
+      `clipboard-${timestamp}-${index + 1}.${extension}`,
+      {
+        type: file.type,
+        lastModified: timestamp
+      }
+    );
+  });
+}
+
+function clipboardImageExtension(contentType: string): string {
+  if (contentType === "image/jpeg") {
+    return "jpg";
+  }
+  if (contentType === "image/webp") {
+    return "webp";
+  }
+  if (contentType === "image/gif") {
+    return "gif";
+  }
+  if (contentType === "image/bmp") {
+    return "bmp";
+  }
+  return "png";
 }
 
 function ActionApprovalCard({

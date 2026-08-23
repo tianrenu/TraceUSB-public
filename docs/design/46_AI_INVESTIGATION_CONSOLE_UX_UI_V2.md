@@ -48,6 +48,17 @@ observation伪装成confirmed fact。
   → 导出报告与处置建议
 ```
 
+### 3.1 Conversation Attachment Intake UX v1（2026-08-23）
+
+“添加材料”必须达到对话产品的基础预期：按钮多选、剪贴板截图/文件粘贴与 Drag & Drop 都进入同一
+current-Case queue；用户不需要先打开 Log Import，也不需要理解内部 staged handle。普通文本粘贴保持
+原样，上传不会自动发送 Turn 或把 bytes 直接交给 provider。队列必须有独立的等待、上传、失败反馈，
+并在 pending 时阻止 Send，避免 AI 在材料尚未可见时开始规划。
+
+ZIP 是必须暴露给用户的真实语义分歧，而不是实现细节：安全清单、Evidence Bundle、YARA Ruleset
+三选一；默认选项只有在用户确认后才生效。移动端必须保持按钮、状态 chip、错误恢复文案和 Modal
+无横向溢出，zh-CN/en-US 与 screen-reader live region 同步覆盖。
+
 高频状态：
 
 - 新案件无Turn；
