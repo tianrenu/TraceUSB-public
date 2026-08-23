@@ -121,6 +121,8 @@ const zhCN = {
   "firstRun.case.createAction": "创建并选择",
   "firstRun.authorization.authorityMismatch":
     "Bootstrap authority 与当前 Active Case 不一致，已停止进入 AI 主控。",
+  "firstRun.authorization.caseChanged":
+    "授权保存期间 Active Case 已切换；旧案件的调查目标未带入当前案件，请重新确认。",
   "firstRun.authorization.submitFailed": "授权范围与调查目标保存失败",
   "firstRun.authorization.eyebrow": "03 · AUTHORIZATION & OBJECTIVE",
   "firstRun.authorization.title": "把授权范围和调查目标说清楚",
@@ -174,10 +176,31 @@ const zhCN = {
   "console.chat.evidenceSummary": "基于 {count} 条 Evidence",
   "console.chat.toolsSummary": "已完成 {count} 步调查",
   "console.chat.attachmentButton": "添加材料",
-  "console.chat.examplesTitle": "你可以这样说",
-  "console.chat.example1": "我刚收到一条异常外联通报，帮我判断需要哪些证据。",
-  "console.chat.example2": "帮我分析这个 PCAP，找出可疑外联和证据缺口。",
-  "console.chat.example3": "我已经导入主机取证包，请给出下一步调查计划。",
+  "console.chat.examplesTitle": "不知道怎么描述？选择最接近的情况",
+  "console.chat.example1": "我只有一条告警或截图，不知道下一步该收集什么。",
+  "console.chat.example2": "有人说账号可能被盗，请告诉我先提供哪些登录记录。",
+  "console.chat.example3": "电脑疑似中毒或出现异常外联，请带我从第一步开始检查。",
+  "console.beginner.objectiveMissing": "还没有明确目标，可以从下方常见情况中选一个。",
+  "console.beginner.useObjective": "填入调查输入框",
+  "console.beginner.composerReady": "内容已填入调查输入框，焦点已移回输入区域。",
+  "console.beginner.loading": "正在准备调查起步引导…",
+  "console.beginner.stepReady": "已就绪",
+  "console.beginner.stepOptional": "可选",
+  "console.beginner.materialLoading": "正在读取或处理当前案件材料，请稍候。",
+  "console.beginner.materialReady":
+    "当前案件已观察到可追溯材料；发送前可选择本次调查要重点使用的材料。",
+  "console.beginner.materialReadyOutcomeUnknown":
+    "已看到可用材料，但另有材料处理结果未知；继续前请先在调查详情中人工核对。",
+  "console.beginner.materialReadyInvalid":
+    "已看到可用材料，但另有材料未通过完整性或权限检查；继续前请先核对。",
+  "console.beginner.materialEmpty":
+    "材料是可选的：可以先发送事件描述，之后再补充告警截图、日志、文件或压缩包。",
+  "console.beginner.materialAuthorityUnavailable":
+    "暂时无法确认材料状态；不要把空列表当成没有材料，请先查看页面提示后再继续。",
+  "console.beginner.materialOutcomeUnknown":
+    "有材料的处理结果未知，需要先人工核对，不能自动重试。",
+  "console.beginner.materialInvalid":
+    "有材料未通过完整性或权限检查，当前不能视为可用材料。",
   "console.boundary.advisory": "AI 输出：advisory / not confirmed",
   "console.boundary.evidence": "结论必须通过 Evidence Gate",
   "console.agentFirst.title": "Agent-first 调查主控",
@@ -636,15 +659,15 @@ const zhCN = {
     "不支持的语义",
   "console.composer.label": "描述调查目标",
   "console.composer.placeholder":
-    "例如：导入 multi-hop-trace-002，梳理证据缺口并给出下一步调查计划",
+    "例如：我收到一条可疑登录告警，手里只有截图，请带我从第一步开始核查。",
   "console.composer.exampleMessage": "导入 multi-hop-trace-002 并初步分析",
   "console.composer.hint":
     "Enter 发送 · Shift+Enter 换行 · 可粘贴、拖入或批量选择文件。",
   "console.composer.send": "发送给 AI",
   "console.composer.example": "载入 trace-002 示例",
-  "console.empty.title": "从一个可验证的调查目标开始",
+  "console.empty.title": "第一次处理也没关系，按三步开始",
   "console.empty.description":
-    "直接描述目标，TraceUSB 会告诉你下一步；需要时再展开工具和证据详情。",
+    "先说清楚发生了什么，再添加手头已有的材料；TraceUSB 会区分可追溯 Evidence、已确认结论、待核实判断和材料缺口。",
   "console.pending.approvals": "待审批动作",
   "console.pending.confirmations": "待确认方向",
   "console.pending.attachments": "待处理材料",
@@ -2498,6 +2521,8 @@ const enUS: Record<I18nKey, string> = {
   "firstRun.case.createAction": "Create and select",
   "firstRun.authorization.authorityMismatch":
     "Bootstrap authority does not match the Active Case. Entry to the AI console was stopped.",
+  "firstRun.authorization.caseChanged":
+    "The Active Case changed while authorization was being saved. The previous Case objective was not carried into this Case; confirm it again.",
   "firstRun.authorization.submitFailed":
     "Authorization scope and investigation objective could not be saved",
   "firstRun.authorization.eyebrow": "03 · AUTHORIZATION & OBJECTIVE",
@@ -2555,10 +2580,34 @@ const enUS: Record<I18nKey, string> = {
   "console.chat.evidenceSummary": "Based on {count} Evidence item(s)",
   "console.chat.toolsSummary": "Completed {count} investigation step(s)",
   "console.chat.attachmentButton": "Add material",
-  "console.chat.examplesTitle": "Try saying",
-  "console.chat.example1": "I received an unusual outbound-connection alert. What evidence should I collect?",
-  "console.chat.example2": "Analyze this PCAP and identify suspicious connections and evidence gaps.",
-  "console.chat.example3": "I imported a host triage package. Give me the next investigation plan.",
+  "console.chat.examplesTitle": "Not sure what to say? Pick the closest situation",
+  "console.chat.example1":
+    "I only have an alert or screenshot and do not know what to collect next.",
+  "console.chat.example2":
+    "Someone reported a possible account compromise. Tell me which login records to provide first.",
+  "console.chat.example3":
+    "A computer may be infected or making unusual outbound connections. Guide me from the first step.",
+  "console.beginner.objectiveMissing": "No objective is ready yet. Choose a common situation below to begin.",
+  "console.beginner.useObjective": "Fill the investigation input",
+  "console.beginner.composerReady": "The text is in the investigation input and focus has returned there.",
+  "console.beginner.loading": "Preparing the investigation start guide…",
+  "console.beginner.stepReady": "Ready",
+  "console.beginner.stepOptional": "Optional",
+  "console.beginner.materialLoading": "Reading or processing current-Case material…",
+  "console.beginner.materialReady":
+    "Traceable material is visible in this Case. Before sending, choose which material this investigation should focus on.",
+  "console.beginner.materialReadyOutcomeUnknown":
+    "Usable material is visible, but another material operation has an unknown outcome. Review it in Investigation details before continuing.",
+  "console.beginner.materialReadyInvalid":
+    "Usable material is visible, but another item failed an integrity or authority check. Review it before continuing.",
+  "console.beginner.materialEmpty":
+    "Materials are optional: you can send the incident description now and add screenshots, logs, files, or archives later.",
+  "console.beginner.materialAuthorityUnavailable":
+    "Material status cannot be confirmed right now. Do not treat an empty list as no material; review the page warning before continuing.",
+  "console.beginner.materialOutcomeUnknown":
+    "A material operation has an unknown outcome. Review it manually; do not retry automatically.",
+  "console.beginner.materialInvalid":
+    "Material failed an integrity or authority check and is not currently usable.",
   "console.boundary.advisory": "AI output: advisory / not confirmed",
   "console.boundary.evidence": "Conclusions require Evidence Gate",
   "console.agentFirst.title": "Agent-first investigation control",
@@ -3021,16 +3070,16 @@ const enUS: Record<I18nKey, string> = {
     "Unsupported semantics",
   "console.composer.label": "Describe the investigation objective",
   "console.composer.placeholder":
-    "Example: import multi-hop-trace-002, identify evidence gaps, and propose the next investigation steps",
+    "Example: I received a suspicious sign-in alert and only have a screenshot. Guide me from the first check.",
   "console.composer.exampleMessage":
     "Import multi-hop-trace-002 and perform an initial analysis",
   "console.composer.hint":
     "Press Enter to send · Shift+Enter for a new line · paste, drop, or select multiple files.",
   "console.composer.send": "Send to AI",
   "console.composer.example": "Load trace-002 example",
-  "console.empty.title": "Start with a verifiable investigation objective",
+  "console.empty.title": "New to incident investigation? Start in three steps",
   "console.empty.description":
-    "Describe the goal and TraceUSB will suggest the next step; open tools and evidence only when needed.",
+    "Describe what happened, then add whatever material you have. TraceUSB separates traceable Evidence, confirmed conclusions, unverified judgments, and material gaps.",
   "console.pending.approvals": "Pending approvals",
   "console.pending.confirmations": "Pending confirmations",
   "console.pending.attachments": "Materials to process",

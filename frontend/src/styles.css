@@ -4473,28 +4473,180 @@ body {
   white-space: normal;
 }
 
-.console-empty-content {
-  width: min(100%, 720px);
-  align-items: center;
+.console-empty-state {
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
 }
 
-.console-empty-content h5.ant-typography,
-.console-empty-content > .ant-typography {
+.investigation-console[data-beginner-start="true"] .console-composer {
+  position: static;
+  bottom: auto;
+}
+
+.console-beginner-start {
+  display: grid;
+  gap: 16px;
+  padding: 22px;
+  text-align: left;
+  background:
+    radial-gradient(circle at 90% 0%, rgba(59, 130, 246, 0.1), transparent 34%),
+    linear-gradient(180deg, #ffffff, #f8fbff);
+}
+
+.console-beginner-heading {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.console-beginner-heading-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  color: #1d4ed8;
+  font-size: 22px;
+  background: #dbeafe;
+  border: 1px solid #bfdbfe;
+  border-radius: 14px;
+}
+
+.console-beginner-heading h5.ant-typography {
+  margin: 0 0 4px;
+}
+
+.console-beginner-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.console-starter-prompts {
-  justify-content: center;
+.console-beginner-steps li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  gap: 8px;
+  align-items: start;
+  padding: 12px;
+  border: 1px solid #dbe7f5;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.92);
 }
 
-.console-starter-prompts .ant-btn {
+.console-beginner-steps li[data-state="ready"] {
+  border-color: #a7f3d0;
+  background: #f0fdf9;
+}
+
+.console-beginner-steps li[data-state="attention"] {
+  border-color: #fcd34d;
+  background: #fffbeb;
+}
+
+.console-beginner-steps li[aria-current="step"] {
+  outline: 2px solid rgba(37, 99, 235, 0.2);
+  outline-offset: 1px;
+}
+
+.console-beginner-steps li > .anticon {
+  margin-top: 3px;
+  color: #059669;
+}
+
+.console-beginner-steps li[data-state="next"] > .anticon,
+.console-beginner-steps li[data-state="loading"] > .anticon {
+  color: #2563eb;
+}
+
+.console-beginner-steps li[data-state="attention"] > .anticon {
+  color: #d97706;
+}
+
+.console-beginner-step-number {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 800;
+  background: #eff6ff;
+  border-radius: 999px;
+}
+
+.console-beginner-steps .ant-typography {
+  overflow-wrap: anywhere;
+}
+
+.console-beginner-steps p.ant-typography {
+  margin: 4px 0 0;
+  color: var(--trace-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.console-beginner-optional-tag {
+  margin-inline-end: 0;
+}
+
+.console-beginner-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.console-beginner-prompts {
+  display: grid;
+  gap: 8px;
+}
+
+.console-beginner-prompts > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.console-beginner-prompts .ant-btn {
+  width: 100%;
   height: auto;
-  padding: 7px 12px;
+  min-height: 48px;
+  padding: 8px 10px;
   white-space: normal;
   text-align: left;
+  overflow-wrap: anywhere;
   background: #ffffff;
-  border: 1px solid #c8dbf5;
+  border-color: #c8dbf5;
   border-radius: 10px;
+}
+
+.console-beginner-boundary {
+  padding-top: 10px;
+  border-top: 1px solid rgba(148, 163, 184, 0.22);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.console-beginner-loading {
+  min-height: 140px;
+  padding: 24px;
+  color: var(--trace-muted);
+}
+
+.trace-visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
 }
 
 .console-turn-technical-meta {
@@ -4625,6 +4777,31 @@ body {
   .console-composer-trust-note {
     max-width: none;
     text-align: left;
+  }
+
+  .console-beginner-start {
+    gap: 13px;
+    padding: 16px;
+  }
+
+  .console-beginner-heading {
+    grid-template-columns: 38px minmax(0, 1fr);
+  }
+
+  .console-beginner-heading-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 18px;
+    border-radius: 11px;
+  }
+
+  .console-beginner-steps,
+  .console-beginner-prompts > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .console-beginner-actions .ant-btn {
+    width: 100%;
   }
 
   .investigation-console .console-attachment-upload-item {

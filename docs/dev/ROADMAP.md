@@ -1,14 +1,23 @@
 # TraceUSB 开发路线图
 
 <!-- traceusb:runtime_tool_boundary exact=42 -->
-<!-- traceusb:latest_completed_slice id=current-turn-material-tray-v1 -->
+<!-- traceusb:latest_completed_slice id=beginner-guided-investigation-start-v1 -->
 
 本文档用于记录 TraceUSB 的未来目标和优先级。它不是验收矩阵；已实现能力、测试证据和 release 证据以 `docs/design/22_P0_STATUS_MATRIX.md` 为准。当前位置和最近验证以 `docs/dev/CURRENT_STATE.md` 为准。
 
 ## 1. 更新时间
 
 * 更新时间：`2026-08-24 +08:00`
-* 最新完成切片：`Current-Turn Material Tray v1`。Composer 已从 current Case 完整历史材料中分离，只显示
+* 最新完成切片：`Beginner Guided Investigation Start v1`。Browser实测的First-Run objective丢失race已关闭；
+  existing Case draft优先，Case-bound pending/durable objective只预填不发送。空对话新增lazy三步普通语言
+  起步面板，History/Run/material authority fail closed，无材料明确可选，移动端回填聚焦Composer。frontend=
+  `171 + 4 passed`、build/bundle=`pass`，Console=`497372 bytes`、largest=`498237 bytes`、Beginner=`3933 bytes`；
+  backend focused=`43 passed / 1 warning`；双语、1280×720/390×844、direct handoff、prompt no-send与fresh
+  console=`0/0`通过。未调用provider/Claude Code，尚未push/remote CI。
+* 当前新手体验恢复点：继续用真实Browser按小白路径审计。下一优先级是把existing Mission current phase/single
+  next action放到默认可见面、为history/provider/authority错误提供普通语言恢复CTA，并对内部术语做渐进披露；
+  不新增第43个Tool，不用静态向导冒充真实调查完成。
+* 前一完成切片：`Current-Turn Material Tray v1`。Composer 已从 current Case 完整历史材料中分离，只显示
   最多 8 个有序唯一的本次 attachment/Evidence ref；upload/clipboard/Bundle 自动关联，remove 不删除 Case
   authority，Case inspector 可重新加入，terminal Turn 提供 durable receipt。后端 focused=`67 passed / 1 warning`、
   related=`136 passed / 1 warning`、full=`2735 passed / 11 skipped / 1 warning`；frontend=`166 + 4 passed`、

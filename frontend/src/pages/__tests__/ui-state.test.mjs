@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import ts from "typescript";
 
 const testDir = dirname(fileURLToPath(import.meta.url));
 const pagesDir = join(testDir, "..");
@@ -15,6 +16,28 @@ function readPageSource(fileName) {
 function readSource(relativePath) {
   return readFileSync(join(srcDir, relativePath), "utf8");
 }
+
+async function loadTypeScriptPolicy(relativePath) {
+  const source = readSource(relativePath);
+  const output = ts.transpileModule(source, {
+    compilerOptions: {
+      module: ts.ModuleKind.ESNext,
+      target: ts.ScriptTarget.ES2022
+    },
+    fileName: relativePath
+  }).outputText;
+  return import(`data:text/javascript;base64,${Buffer.from(output).toString("base64")}`);
+}
+
+const pendingObjectivePolicy = await loadTypeScriptPolicy(
+  "state/pendingInvestigationObjective.ts"
+);
+const objectivePrefillPolicy = await loadTypeScriptPolicy(
+  "state/investigationObjectivePrefill.ts"
+);
+const beginnerInvestigationPolicy = await loadTypeScriptPolicy(
+  "components/beginnerInvestigationState.ts"
+);
 
 function rgbFromHex(hex) {
   const value = hex.replace("#", "");
@@ -134,7 +157,7 @@ test("CaseContext guards Settings and bootstrap refresh against stale requests a
   assert.match(source, /if \(!caseProviderMountedRef\.current \|\| requestId !== runtimeSettingsRequestRef\.current\) \{\s*return;\s*\}/);
   assert.match(source, /requestId !== caseBootstrapRequestRef\.current/);
   assert.match(source, /nextCaseId !== caseIdRef\.current/);
-  assert.match(source, /targetCaseId !== caseId/);
+  assert.match(source, /targetCaseId !== caseIdRef\.current/);
   assert.match(source, /return \(\) => \{\s*caseProviderMountedRef\.current = false;\s*runtimeSettingsRequestRef\.current \+= 1;\s*caseBootstrapRequestRef\.current \+= 1;\s*\}/);
 });
 
@@ -173,6 +196,8 @@ test("First-Run UI fail-closes until Active Case bootstrap authority is complete
   assert.match(firstRunSource, /await setActiveCase/);
   assert.match(firstRunSource, /await completeCaseBootstrap/);
   assert.match(firstRunSource, /setPendingInvestigationObjective/);
+  assert.match(firstRunSource, /setPendingInvestigationObjective\(\s*targetCaseId,/);
+  assert.match(firstRunSource, /firstRun\.authorization\.caseChanged/);
   assert.match(firstRunSource, /authorization_confirmed:\s*true/);
   assert.match(firstRunSource, /getSystemReadiness/);
   assert.match(layoutSource, /getAvailableWorkspaceIds/);
@@ -202,10 +227,13 @@ test("AI Console recovers bootstrap objective without overwriting history or inp
   assert.match(source, /historyError/);
   assert.match(source, /status === "completed"/);
   assert.match(source, /result_status === "available"/);
-  assert.match(source, /if \(!input\.trim\(\)\)/);
   assert.match(source, /getComposerDraft\(caseId\)/);
   assert.match(source, /setComposerDraft\(caseId, input\)/);
   assert.match(source, /investigation_objective/);
+  assert.match(source, /deriveInvestigationObjectivePrefill/);
+  assert.match(source, /pendingObjective:\s*pendingInvestigationObjective/);
+  assert.match(source, /clearPendingInvestigationObjective\(caseId\)/);
+  assert.match(source, /investigationObjective=\{durableInvestigationObjective\}/);
 });
 
 test("mobile overflow containment keeps Log Import tabs local and Notebook inputs fluid", () => {
@@ -2765,6 +2793,7 @@ test("AI Console exposes audited bilingual Runtime cancellation and fail-closed 
 test("AI Investigation Console keeps the conversation-first workspace hierarchy", () => {
   const source = readPageSource("AIInvestigationConsole.tsx");
   const situationSource = readSource("components/CaseSituationBar.tsx");
+  const beginnerSource = readSource("components/BeginnerInvestigationStart.tsx");
   const layoutSource = readSource("components/AppLayout.tsx");
   const styles = readSource("styles.css");
 
@@ -2795,10 +2824,10 @@ test("AI Investigation Console keeps the conversation-first workspace hierarchy"
   assert.match(source, /t\("console\.composer\.send"\)/);
   assert.match(source, /onPressEnter=\{\(event\) =>/);
   assert.match(source, /event\.nativeEvent\.isComposing/);
-  assert.match(source, /t\("console\.chat\.examplesTitle"\)/);
-  assert.match(source, /t\("console\.chat\.example1"\)/);
-  assert.match(source, /t\("console\.chat\.example2"\)/);
-  assert.match(source, /t\("console\.chat\.example3"\)/);
+  assert.match(source, /<LazyBeginnerInvestigationStart/);
+  assert.match(beginnerSource, /t\("console\.chat\.example1"\)/);
+  assert.match(beginnerSource, /t\("console\.chat\.example2"\)/);
+  assert.match(beginnerSource, /t\("console\.chat\.example3"\)/);
   assert.match(source, /className="console-turn-guidance console-turn-blockers"/);
   assert.match(source, /className="console-turn-guidance console-turn-suggestions"/);
   assert.match(source, /t\("console\.chat\.evidenceConfirmed"\)/);
@@ -3123,5 +3152,240 @@ test("Conversation materials are message-scoped durable refs rather than the ful
   assert.match(
     styles,
     /@media \(max-width: 760px\)[\s\S]*?\.console-current-turn-material-list\s*\{[\s\S]*?overflow-x:\s*auto;[\s\S]*?flex-wrap:\s*nowrap/
+  );
+});
+
+test("Beginner investigation start preserves the durable objective and uses existing safe actions", () => {
+  const consoleSource = readPageSource("AIInvestigationConsole.tsx");
+  const beginnerSource = readSource("components/BeginnerInvestigationStart.tsx");
+  const catalog = readSource("i18n/catalog.ts");
+  const styles = readSource("styles.css");
+
+  assert.match(consoleSource, /lazy\(\s*\(\) => import\("\.\.\/components\/BeginnerInvestigationStart"\)/);
+  assert.match(consoleSource, /investigationObjective=\{durableInvestigationObjective\}/);
+  assert.match(consoleSource, /materialState=\{beginnerMaterialState\}/);
+  assert.doesNotMatch(consoleSource, /materialCount=\{attachments\.length\}/);
+  assert.match(consoleSource, /onAddMaterials=\{\(\) => attachmentInputRef\.current\?\.click\(\)\}/);
+  assert.match(consoleSource, /data-beginner-start=\{beginnerStartMode\.kind === "start"\}/);
+  assert.doesNotMatch(consoleSource, /<LazyBeginnerInvestigationStart[\s\S]{0,1000}submit\(/);
+  assert.match(consoleSource, /ref=\{composerInputRef\}/);
+  assert.match(consoleSource, /composerPanelRef\.current\?\.scrollIntoView/);
+  assert.match(consoleSource, /prefers-reduced-motion: reduce/);
+  assert.match(beginnerSource, /onUseObjective\(objective\)/);
+  assert.match(beginnerSource, /onUsePrompt\(prompt\)/);
+  assert.match(beginnerSource, /<ol className="console-beginner-steps">/);
+  assert.match(beginnerSource, /aria-current=\{currentStep === 2 \? "step"/);
+  assert.match(beginnerSource, /console\.beginner\.stepOptional/);
+  assert.match(catalog, /材料是可选的/);
+  assert.match(catalog, /Materials are optional/);
+  assert.doesNotMatch(beginnerSource, /[\u3400-\u9fff]/);
+  assert.match(catalog, /"console\.empty\.title": "第一次处理也没关系/);
+  assert.match(catalog, /"console\.empty\.title": "New to incident investigation/);
+  assert.match(beginnerSource, /t\("console\.boundary\.advisory"\)/);
+  assert.match(beginnerSource, /t\("console\.boundary\.evidence"\)/);
+  assert.match(styles, /\.console-beginner-steps\s*\{[\s\S]*?grid-template-columns:\s*repeat\(3/);
+  assert.match(
+    styles,
+    /\.investigation-console\[data-beginner-start="true"\] \.console-composer\s*\{[\s\S]*?position:\s*static/
+  );
+  assert.match(
+    styles,
+    /@media \(max-width: 760px\)[\s\S]*?\.console-beginner-steps,[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\)/
+  );
+});
+
+test("pending investigation objectives remain bound to the Active Case", () => {
+  const { createPendingInvestigationObjective } = pendingObjectivePolicy;
+
+  assert.deepEqual(
+    createPendingInvestigationObjective("CASE-A", "CASE-A", "  investigate A  "),
+    { caseId: "CASE-A", objective: "investigate A" }
+  );
+  assert.equal(
+    createPendingInvestigationObjective("CASE-B", "CASE-A", "investigate A"),
+    null
+  );
+  assert.equal(
+    createPendingInvestigationObjective("CASE-A", "CASE-A", "   "),
+    null
+  );
+});
+
+test("objective prefill policy preserves draft priority and never crosses Cases", () => {
+  const { deriveInvestigationObjectivePrefill } = objectivePrefillPolicy;
+  const base = {
+    caseId: "CASE-A",
+    currentInput: "",
+    pendingObjective: null,
+    bootstrapObjective: "durable objective",
+    historyLoading: false,
+    historyError: false,
+    hasExistingRun: false,
+    alreadyHandled: false
+  };
+
+  assert.deepEqual(
+    deriveInvestigationObjectivePrefill({
+      ...base,
+      pendingObjective: { caseId: "CASE-A", objective: "pending objective" }
+    }),
+    {
+      nextInput: "pending objective",
+      consumePending: true,
+      markHandled: true
+    }
+  );
+  assert.deepEqual(
+    deriveInvestigationObjectivePrefill({
+      ...base,
+      currentInput: "existing draft",
+      pendingObjective: { caseId: "CASE-A", objective: "pending objective" }
+    }),
+    { nextInput: null, consumePending: true, markHandled: true }
+  );
+  assert.deepEqual(
+    deriveInvestigationObjectivePrefill(base),
+    {
+      nextInput: "durable objective",
+      consumePending: false,
+      markHandled: true
+    }
+  );
+  assert.deepEqual(
+    deriveInvestigationObjectivePrefill({
+      ...base,
+      pendingObjective: { caseId: "CASE-B", objective: "wrong Case" }
+    }),
+    {
+      nextInput: "durable objective",
+      consumePending: false,
+      markHandled: true
+    }
+  );
+});
+
+test("beginner start policy defers to unresolved Run authority", () => {
+  const { deriveBeginnerStartMode } = beginnerInvestigationPolicy;
+  const base = {
+    caseId: "CASE-A",
+    historyReady: true,
+    historyError: false,
+    turnCount: 0,
+    activeRunCaseId: null,
+    historyCaseId: "CASE-A",
+    historyIntegrityStatus: "pass",
+    runs: []
+  };
+  const run = {
+    case_id: "CASE-A",
+    terminal: true,
+    result_status: "available"
+  };
+
+  assert.deepEqual(deriveBeginnerStartMode(base), { kind: "start" });
+  assert.deepEqual(
+    deriveBeginnerStartMode({
+      ...base,
+      runs: [{ ...run, terminal: false, result_status: "not_terminal" }]
+    }),
+    { kind: "review_required", reason: "active_run" }
+  );
+  assert.deepEqual(
+    deriveBeginnerStartMode({
+      ...base,
+      runs: [{ ...run, result_status: "outcome_unknown" }]
+    }),
+    { kind: "review_required", reason: "outcome_unknown" }
+  );
+  assert.deepEqual(
+    deriveBeginnerStartMode({
+      ...base,
+      runs: [{ ...run, result_status: "invalid" }]
+    }),
+    { kind: "review_required", reason: "invalid_authority" }
+  );
+  assert.deepEqual(
+    deriveBeginnerStartMode({ ...base, historyIntegrityStatus: "degraded" }),
+    { kind: "review_required", reason: "invalid_authority" }
+  );
+  assert.deepEqual(
+    deriveBeginnerStartMode({ ...base, historyError: true, historyCaseId: null }),
+    { kind: "review_required", reason: "invalid_authority" }
+  );
+});
+
+test("beginner material policy distinguishes Evidence, loading, and unsafe authority", () => {
+  const { deriveBeginnerMaterialState } = beginnerInvestigationPolicy;
+  const mission = { case_id: "CASE-A", coverage: { evidence_count: 0 } };
+  const base = {
+    caseId: "CASE-A",
+    mission,
+    missionLoading: false,
+    missionError: false,
+    attachments: [],
+    attachmentLoading: false,
+    attachmentError: false,
+    attachmentIntakePending: false,
+    turnMaterials: []
+  };
+
+  assert.deepEqual(deriveBeginnerMaterialState(base), {
+    kind: "not_ready",
+    reason: "empty"
+  });
+  assert.deepEqual(
+    deriveBeginnerMaterialState({ ...base, missionLoading: true }),
+    { kind: "loading" }
+  );
+  assert.deepEqual(
+    deriveBeginnerMaterialState({
+      ...base,
+      mission: { ...mission, coverage: { evidence_count: 1 } }
+    }),
+    { kind: "ready", concern: "none" }
+  );
+  assert.deepEqual(
+    deriveBeginnerMaterialState({
+      ...base,
+      attachments: [
+        { case_id: "CASE-A", status: "outcome_unknown" }
+      ]
+    }),
+    { kind: "not_ready", reason: "outcome_unknown" }
+  );
+  assert.deepEqual(
+    deriveBeginnerMaterialState({ ...base, attachmentError: true }),
+    { kind: "not_ready", reason: "authority_unavailable" }
+  );
+  assert.deepEqual(
+    deriveBeginnerMaterialState({
+      ...base,
+      turnMaterials: [{ status: "evidence" }]
+    }),
+    { kind: "ready", concern: "none" }
+  );
+  assert.deepEqual(
+    deriveBeginnerMaterialState({
+      ...base,
+      mission: { ...mission, coverage: { evidence_count: 1 } },
+      attachments: [{ case_id: "CASE-A", status: "outcome_unknown" }]
+    }),
+    { kind: "ready", concern: "outcome_unknown" }
+  );
+  assert.deepEqual(
+    deriveBeginnerMaterialState({
+      ...base,
+      mission: { ...mission, coverage: { evidence_count: 1 } },
+      attachments: [{ case_id: "CASE-A", status: "invalid" }]
+    }),
+    { kind: "ready", concern: "invalid" }
+  );
+  assert.deepEqual(
+    deriveBeginnerMaterialState({
+      ...base,
+      mission: { ...mission, coverage: { evidence_count: 1 } },
+      missionError: true
+    }),
+    { kind: "not_ready", reason: "authority_unavailable" }
   );
 });

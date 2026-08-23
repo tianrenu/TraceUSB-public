@@ -1,4 +1,30 @@
-<!-- traceusb:latest_completed_slice id=current-turn-material-tray-v1 -->
+<!-- traceusb:latest_completed_slice id=beginner-guided-investigation-start-v1 -->
+
+## 2026-08-24 Beginner Guided Investigation Start v1（completed source/local synthetic）
+
+真实Browser首用流程确认并关闭了objective handoff race：First-Run pending objective不再被后续空Case draft
+覆盖。Console等待current-Case Run History初始化后，按existing process-local draft、pending objective、无历史时
+durable bootstrap objective的优先级恢复；输入保持可编辑且绝不自动发送。
+
+无历史Turn且无active Run时新增lazy三步起步面板：普通语言引导描述问题、添加手头材料、发送并跟随下一步；
+模板覆盖告警/截图、疑似账号失陷、电脑异常/异常外联。模板与objective CTA只填Composer，材料按钮复用既有
+picker。empty-state Composer改为normal flow，避免遮挡面板；existing conversation行为不变。未新增API、DB、
+Runtime Tool或第43个Tool。pending objective按Case绑定；History error、未解决Run与cross-Case authority均
+fail closed。材料状态综合Mission Evidence、可用attachment与本次消息材料；异常与mixed concern不伪装ready，
+无材料明确为可选。移动端回填后焦点与视口回到Composer。
+
+验证：frontend UI-state=`171 passed`、case-fencing=`4 passed`、build/bundle=`pass`，Console=`497372 bytes`、
+largest vendor=`498237 bytes`、Beginner chunk=`3933 bytes`；backend bootstrap/Mission/staged attachment/Run=
+`43 passed / 1 warning`。synthetic Browser覆盖
+before空Composer与after direct exact handoff、refresh、prompt只填不发送、Run total=0、双语、1280×720/
+390×844、no horizontal overflow、empty Composer non-sticky、fresh console=`0/0`；ignored evidence：
+initial=`logs/browser_qa/beginner-first-use-20260824-010747/browser-qa.json`；final current-tree=`logs/browser_qa/beginner-hardening-final-20260824-022719/browser-qa.json`。
+
+本切片未调用MiniMax/provider或Claude Code，未执行Command/文件上传；尚未push/remote CI/merge。下一轮新手
+体验优先继续默认可见current-step strip、普通语言recovery CTA与内部术语渐进披露；不能把本切片写成所有新手
+调查场景已完成，或扩大为真实客户、physical cross-host、code signing、public binary/release acceptance。
+
+---
 
 ## 2026-08-24 Current-Turn Material Tray v1（completed source/local synthetic）
 

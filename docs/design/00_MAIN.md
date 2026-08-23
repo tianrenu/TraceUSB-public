@@ -370,6 +370,7 @@ Markdown/DOCX/PDF Final Report 的 `Response Guidance / 处置建议` 章节。�
 * [115_WINDOWS_AUTHENTICATION_FAILURE_THEN_SUCCESS_CANDIDATES_V5.md](115_WINDOWS_AUTHENTICATION_FAILURE_THEN_SUCCESS_CANDIDATES_V5.md)：现有第25/30个Tool的exact-context failure-then-success advisory candidate与no-session/no-compromise边界
 * [116_INTERNAL_V1_COMPLETION_AND_PREFREEZE_V1.md](116_INTERNAL_V1_COMPLETION_AND_PREFREEZE_V1.md)：Internal First-Version Functional Complete、exact 42 frozen boundary、known limitations、external gates与pre-freeze治理契约
 * [117_CURRENT_TURN_MATERIAL_TRAY_V1.md](117_CURRENT_TURN_MATERIAL_TRAY_V1.md)：Case材料authority与本次消息焦点材料分离、additive material_refs、Run bootstrap receipt与移动端bounded Composer契约
+* [118_BEGINNER_GUIDED_INVESTIGATION_START_V1.md](118_BEGINNER_GUIDED_INVESTIGATION_START_V1.md)：First-Run调查目标可靠交接、三步普通语言起步面板、无自动发送与空态Composer不遮挡契约
 
 ---
 

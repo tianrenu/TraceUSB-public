@@ -294,6 +294,24 @@ orphan、tamper、authority conflict 或 result pending/unknown 不得显示为�
 Action Approval 是 workflow/security state，不是 Evidence、Claim、Graph 或
 confirmed fact。
 
+### 1.2.7 Beginner Guided Investigation Start v1（2026-08-24）
+
+真实 Browser 审计确认 First-Run objective handoff存在effect ordering缺陷：pending objective先写入
+Composer，随后被空Case draft覆盖，且同Case已被标记为prefill完成。Console现在先等待Run History初始化，
+再按“已有process-local draft > pending First-Run objective > 无历史时durable bootstrap objective”恢复，
+始终只预填、不自动发送。
+
+无历史Turn且无active Run时，默认面使用三步调查起步引导：描述发生了什么、添加手头材料、发送并跟随
+下一步。普通语言模板覆盖只有告警/截图、疑似账号失陷、电脑异常或异常外联；点击只填Composer。材料按钮
+复用既有file picker，不新增upload authority。empty-state Composer改为normal flow，避免sticky层遮挡完整引导；
+已有Turn/Run后保持既有conversation-first行为。
+
+该面板只读取同Case completed bootstrap objective、Mission Evidence count、可用attachment与本次消息材料；
+History读取失败、未解决Run、cross-Case、loading/error、`outcome_unknown`、`invalid`和mixed concern均fail closed。
+无材料明确标为可选，回填后聚焦并滚动到Composer；不把attachment解释为Evidence total，不创建Run/Task/
+Claim/Evidence，不执行命令或调用LLM。中英文、桌面/390px、无横向溢出和fresh console均须验证。详细契约见
+`118_BEGINNER_GUIDED_INVESTIGATION_START_V1.md`。
+
 ## 1.3 现有页面的新定位
 
 现有页面从“操作员主路径”调整为“AI 调用工具后的审查与细节入口”：

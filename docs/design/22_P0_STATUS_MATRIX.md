@@ -17,6 +17,30 @@
 本节保留 P0 release baseline 验证快照。P0 release-candidate 之后的 P1 增量切片和 release-level checkpoint 记录在后续 `2.x` 小节；最新恢复入口见 `docs/dev/CURRENT_STATE.md`，未来目标见 `docs/dev/ROADMAP.md`。
 2026-07-26 当前阶段表述为：P1 feature-rich release-candidate 已有本机、simulated media、真实F: SSD同主机，以及Windows 10 VMware Guest virtual-host / cross-OS-instance evidence；不同物理电脑的cross-host handoff仍需外部执行证据，不能由VM验证替代。
 
+### 2.0.31 Beginner Guided Investigation Start v1（2026-08-24，source/local synthetic PASS）
+
+真实Browser首用审计发现：First-Run保存的objective进入Console后被Case初始化空draft确定性覆盖；原empty
+state又假设操作员理解PCAP/主机取证包。修复后objective prefill先等待Run History初始化，再保持existing Case
+draft优先、pending First-Run objective次之、无历史时durable bootstrap objective兜底；所有路径只填Composer，
+不自动发送或创建Run。
+
+空对话新增lazy三步调查起步面板，普通语言覆盖“只有告警/截图”“疑似账号失陷”“电脑异常/异常外联”，
+材料入口复用既有file picker。`historyReady + 0 turn + no active Run`时Composer不再sticky遮挡面板；已有对话
+行为不变。pending objective按Case绑定；History error、未解决Run与cross-Case authority均fail closed。材料状态综合
+Mission Evidence、可用attachment和本次消息材料，loading/error/unknown/invalid/mixed concern不伪装ready；无材料
+明确为可选。回填后移动端聚焦并滚动到Composer。未新增API、DB、Runtime Tool或第43个Tool。
+
+frontend UI-state=`171 passed`、case-fencing=`4 passed`、TypeScript/Vite build与bundle Gate通过，Console=
+`497372 bytes`、largest vendor=`498237 bytes`、Beginner lazy chunk=`3933 bytes`；backend bootstrap/Mission/
+staged attachment/Run focused regression=`43 passed / 1 warning`。
+synthetic Browser QA覆盖修复前空Composer、修复后direct handoff exact objective、refresh、prompt只填不发送、
+Run total=0、zh-CN/en-US、1280×720/390×844、no horizontal overflow、empty Composer `position=static`与
+fresh console=`0 error / 0 warning`。ignored evidence：initial=`logs/browser_qa/beginner-first-use-20260824-010747/browser-qa.json`；final current-tree=`logs/browser_qa/beginner-hardening-final-20260824-022719/browser-qa.json`。
+
+未调用MiniMax/provider、Claude Code，未执行Command或上传文件。本条尚未push/remote CI/merge，不形成真实
+客户、physical cross-host、code signing、public binary或release acceptance；后续仍需推进默认可见current-step
+strip、友好recovery CTA与术语渐进披露。
+
 ### 2.0.30 Current-Turn Material Tray v1（2026-08-24，source/local synthetic PASS）
 
 AI Investigation Console 已把 current Case 完整历史材料与本次消息焦点材料分离。Composer 只显示最多

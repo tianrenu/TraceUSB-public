@@ -13,6 +13,7 @@ import {
   Typography,
   message as antdMessage
 } from "antd";
+import type { TextAreaRef } from "antd/es/input/TextArea";
 import {
   CheckOutlined,
   CloseOutlined,
@@ -54,6 +55,10 @@ import {
 } from "../api/client";
 import ArtifactViewerDrawer from "../components/ArtifactViewerDrawer";
 import AgentConversationTimeline from "../components/AgentConversationTimeline";
+import {
+  deriveBeginnerMaterialState,
+  deriveBeginnerStartMode
+} from "../components/beginnerInvestigationState";
 import CaseSituationBar from "../components/CaseSituationBar";
 import type {
   AttachmentUploadItem,
@@ -62,7 +67,6 @@ import type {
 } from "../components/ConversationAttachmentIntake";
 import type { TurnMaterialSelection } from "../components/ConversationMaterialSurfaces";
 import FinalReportDeliveryTrustPanel from "../components/FinalReportDeliveryTrustPanel";
-import InvestigationHandoffPanel from "../components/InvestigationHandoffPanel";
 import ReviewDeliveryTrustPanel from "../components/ReviewDeliveryTrustPanel";
 import ResponseGuidancePanel from "../components/ResponseGuidancePanel";
 import RuntimeFailureGuidance from "../components/RuntimeFailureGuidance";
@@ -79,6 +83,7 @@ import {
   MAX_COMPOSER_DRAFT_LENGTH,
   setComposerDraft
 } from "../state/ComposerDraftStore";
+import { deriveInvestigationObjectivePrefill } from "../state/investigationObjectivePrefill";
 
 interface ActionApprovalDecisionDraft {
   approval: ActionApproval;
@@ -105,6 +110,12 @@ const LazyCloudEvidenceEgressPanel = lazy(
 );
 const LazyConversationMaterialSurface = lazy(
   () => import("../components/ConversationMaterialSurfaces")
+);
+const LazyBeginnerInvestigationStart = lazy(
+  () => import("../components/BeginnerInvestigationStart")
+);
+const InvestigationHandoffPanel = lazy(
+  () => import("../components/InvestigationHandoffPanel")
 );
 
 function turnGeneratedInvestigationReview(turn: AgentChatResponse | null | undefined) {
@@ -162,6 +173,7 @@ function AIInvestigationConsole() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [inputRequired, setInputRequired] = useState(false);
+  const [composerPlacementNotice, setComposerPlacementNotice] = useState("");
   const [historyLoading, setHistoryLoading] = useState(true);
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [historySummary, setHistorySummary] = useState<AgentRunHistoryResponse | null>(
@@ -224,6 +236,8 @@ function AIInvestigationConsole() {
   const attachmentGeneration = useRef(0);
   const confirmationGeneration = useRef(0);
   const actionApprovalGeneration = useRef(0);
+  const composerInputRef = useRef<TextAreaRef>(null);
+  const composerPanelRef = useRef<HTMLDivElement>(null);
   const attachmentInputRef = useRef<HTMLInputElement>(null);
   const attachmentUploadQueueRef = useRef<AttachmentUploadItem[]>([]);
   const activeAttachmentUploadCountRef = useRef(0);
@@ -266,6 +280,34 @@ function AIInvestigationConsole() {
     : actionApprovalError
       ? "degraded"
       : "available";
+  const durableInvestigationObjective =
+    caseBootstrap?.case_id === caseId &&
+    caseBootstrap.status === "completed" &&
+    caseBootstrap.completed
+      ? caseBootstrap.bootstrap?.investigation_objective ?? ""
+      : "";
+  const beginnerStartMode = deriveBeginnerStartMode({
+    caseId,
+    historyReady,
+    historyError: Boolean(historyError),
+    turnCount: turns.length,
+    activeRunCaseId: activeRun?.case_id ?? null,
+    historyCaseId: historySummary?.case_id ?? null,
+    historyIntegrityStatus:
+      historySummary?.history_integrity_status ?? null,
+    runs: historySummary?.runs ?? []
+  });
+  const beginnerMaterialState = deriveBeginnerMaterialState({
+    caseId,
+    mission,
+    missionLoading,
+    missionError: Boolean(missionError),
+    attachments,
+    attachmentLoading,
+    attachmentError: Boolean(attachmentError),
+    attachmentIntakePending,
+    turnMaterials
+  });
 
   const refreshMission = async (
     generation = requestGeneration.current,
@@ -315,51 +357,56 @@ function AIInvestigationConsole() {
     setFindingArtifactOpen(true);
   };
 
+  const placeInComposer = (suggestion: string) => {
+    setInput(suggestion);
+    setInputRequired(false);
+    setComposerPlacementNotice(t("console.beginner.composerReady"));
+    window.requestAnimationFrame(() => {
+      composerInputRef.current?.focus({ cursor: "end" });
+      composerPanelRef.current?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+        block: "center"
+      });
+    });
+  };
+
   useEffect(() => {
-    if (pendingInvestigationObjective) {
-      if (!input.trim()) {
-        setInput(pendingInvestigationObjective);
-      }
-      objectivePrefillCaseRef.current = caseId;
-      clearPendingInvestigationObjective();
-      return;
-    }
-    const bootstrapObjective =
-      caseBootstrap?.case_id === caseId &&
-      caseBootstrap.status === "completed" &&
-      caseBootstrap.completed
-        ? caseBootstrap.bootstrap?.investigation_objective ?? ""
-        : "";
-    if (
-      !bootstrapObjective ||
-      !caseId ||
-      historyLoading ||
-      historyError ||
-      objectivePrefillCaseRef.current === caseId
-    ) {
-      return;
-    }
     const hasExistingRun =
       historySummary?.runs.some(
         (item) =>
           !item.terminal ||
           (item.result_status === "available" && Boolean(item.result))
       ) ?? false;
-    if (hasExistingRun || input.trim()) {
-      objectivePrefillCaseRef.current = caseId;
-      return;
+    const decision = deriveInvestigationObjectivePrefill({
+      caseId,
+      currentInput: input,
+      pendingObjective: pendingInvestigationObjective,
+      bootstrapObjective: durableInvestigationObjective,
+      historyLoading,
+      historyError: Boolean(historyError),
+      hasExistingRun,
+      alreadyHandled: objectivePrefillCaseRef.current === caseId
+    });
+    if (decision.nextInput !== null) {
+      setInput(decision.nextInput);
     }
-    setInput(bootstrapObjective);
-    objectivePrefillCaseRef.current = caseId;
+    if (decision.markHandled) {
+      objectivePrefillCaseRef.current = caseId;
+    }
+    if (decision.consumePending) {
+      clearPendingInvestigationObjective(caseId);
+    }
   }, [
-    caseBootstrap,
     caseId,
     clearPendingInvestigationObjective,
     historyError,
     historyLoading,
     historySummary,
     input,
-    pendingInvestigationObjective
+    pendingInvestigationObjective,
+    durableInvestigationObjective
   ]);
 
   const refreshAttachments = async (
@@ -477,6 +524,7 @@ function AIInvestigationConsole() {
     setActiveRun(null);
     setTaskDrawerOpen(false);
     setInput(getComposerDraft(caseId));
+    setComposerPlacementNotice("");
     setLoading(false);
     setError(null);
     setInputRequired(false);
@@ -1624,6 +1672,7 @@ function AIInvestigationConsole() {
     <section
       className="page-section investigation-console"
       id="ai-investigation-console"
+      data-beginner-start={beginnerStartMode.kind === "start"}
     >
       {messageContextHolder}
       <div className="console-chat-header console-chat-toolbar">
@@ -1653,6 +1702,7 @@ function AIInvestigationConsole() {
       </div>
 
       <div
+        ref={composerPanelRef}
         className="panel console-composer"
         data-drag-active={attachmentDragActive ? "true" : "false"}
         onDragEnter={(event) => {
@@ -1701,12 +1751,14 @@ function AIInvestigationConsole() {
           </div>
         )}
         <Input.TextArea
+          ref={composerInputRef}
           className="console-input"
           autoSize={{ minRows: 2, maxRows: 8 }}
           maxLength={MAX_COMPOSER_DRAFT_LENGTH}
           value={input}
           onChange={(event) => {
             setInput(event.target.value);
+            setComposerPlacementNotice("");
             if (event.target.value.trim()) {
               setInputRequired(false);
             }
@@ -1730,6 +1782,13 @@ function AIInvestigationConsole() {
           }}
           placeholder={t("console.composer.placeholder")}
         />
+        <span
+          className="trace-visually-hidden"
+          role="status"
+          aria-live="polite"
+        >
+          {composerPlacementNotice}
+        </span>
         {(turnMaterials.length > 0 ||
           attachmentUploads.length > 0 ||
           attachmentError ||
@@ -1924,46 +1983,27 @@ function AIInvestigationConsole() {
               setSelectedTurnId(turnId);
               setTaskDrawerOpen(true);
             }}
-            onSuggestion={(suggestion) => {
-              setInput(suggestion);
-              setInputRequired(false);
-            }}
+            onSuggestion={placeInComposer}
             emptyContent={
-              <div className="panel console-empty-state">
-                <Empty
-                  description={
-                    <Space direction="vertical" size={10} className="console-empty-content">
-                      <Typography.Title level={5}>
-                        {t("console.empty.title")}
-                      </Typography.Title>
-                      <Typography.Text type="secondary">
-                        {t("console.empty.description")}
-                      </Typography.Text>
-                      <Typography.Text strong>
-                        {t("console.chat.examplesTitle")}
-                      </Typography.Text>
-                      <Space wrap className="console-starter-prompts">
-                        {[
-                          t("console.chat.example1"),
-                          t("console.chat.example2"),
-                          t("console.chat.example3")
-                        ].map((example) => (
-                          <Button
-                            key={example}
-                            type="link"
-                            onClick={() => {
-                              setInput(example);
-                              setInputRequired(false);
-                            }}
-                          >
-                            {example}
-                          </Button>
-                        ))}
-                      </Space>
-                    </Space>
-                  }
-                />
-              </div>
+              beginnerStartMode.kind === "start" ? (
+                <div className="panel console-empty-state">
+                  <Suspense
+                    fallback={
+                      <div className="console-beginner-loading" role="status">
+                        {t("console.beginner.loading")}
+                      </div>
+                    }
+                  >
+                    <LazyBeginnerInvestigationStart
+                      investigationObjective={durableInvestigationObjective}
+                      materialState={beginnerMaterialState}
+                      onUseObjective={placeInComposer}
+                      onAddMaterials={() => attachmentInputRef.current?.click()}
+                      onUsePrompt={placeInComposer}
+                    />
+                  </Suspense>
+                </div>
+              ) : null
             }
           />
         </section>
@@ -2323,12 +2363,13 @@ function AIInvestigationConsole() {
             )}
           </div>
 
-          <InvestigationHandoffPanel
-            caseId={caseId}
-            compact
-            disabled={Boolean(activeRun && !activeRun.terminal)}
-            disabledReason={t("handoff.waitForRunDescription")}
-            onExported={(exportedCaseId) => {
+          <Suspense fallback={null}>
+            <InvestigationHandoffPanel
+              caseId={caseId}
+              compact
+              disabled={Boolean(activeRun && !activeRun.terminal)}
+              disabledReason={t("handoff.waitForRunDescription")}
+              onExported={(exportedCaseId) => {
               if (activeCaseRef.current !== exportedCaseId) {
                 return;
               }
@@ -2349,8 +2390,9 @@ function AIInvestigationConsole() {
                     setDossierLoading(false);
                   }
                 });
-            }}
-          />
+              }}
+            />
+          </Suspense>
 
           {taskDrawerOpen && (
             <Suspense fallback={null}>

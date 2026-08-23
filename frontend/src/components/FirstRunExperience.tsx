@@ -125,6 +125,9 @@ function FirstRunExperience({ loading = false }: FirstRunExperienceProps) {
   };
 
   const handleContinueCase = async () => {
+    if (bootstrapSubmitting) {
+      return;
+    }
     if (!selectedCaseId) {
       setCaseActionError(t("firstRun.case.selectRequired"));
       return;
@@ -149,6 +152,9 @@ function FirstRunExperience({ loading = false }: FirstRunExperienceProps) {
   };
 
   const handleCreateCase = async () => {
+    if (bootstrapSubmitting) {
+      return;
+    }
     setCaseActionLoading(true);
     setCaseActionError(null);
     setCaseActionSuccess(null);
@@ -176,15 +182,19 @@ function FirstRunExperience({ loading = false }: FirstRunExperienceProps) {
   };
 
   const handleBootstrap = async () => {
+    if (bootstrapSubmitting) {
+      return;
+    }
     if (!caseId) {
       setBootstrapSubmitError(t("firstRun.case.selectRequired"));
       return;
     }
+    const targetCaseId = caseId;
     setBootstrapSubmitting(true);
     setBootstrapSubmitError(null);
     try {
       const values = await bootstrapForm.validateFields();
-      const response = await completeCaseBootstrap(caseId, {
+      const response = await completeCaseBootstrap(targetCaseId, {
         operator_label: values.operator_label.trim(),
         authorization_basis: values.authorization_basis.trim(),
         authorized_target_scope: values.authorized_target_scope.trim(),
@@ -192,14 +202,21 @@ function FirstRunExperience({ loading = false }: FirstRunExperienceProps) {
         authorization_confirmed: true
       });
       if (
-        response.case_id !== caseId ||
+        response.case_id !== targetCaseId ||
         !response.completed ||
         response.status !== "completed"
       ) {
         throw new Error(t("firstRun.authorization.authorityMismatch"));
       }
-      setPendingInvestigationObjective(values.investigation_objective);
       await refreshCaseBootstrap();
+      if (
+        !setPendingInvestigationObjective(
+          targetCaseId,
+          values.investigation_objective
+        )
+      ) {
+        throw new Error(t("firstRun.authorization.caseChanged"));
+      }
       openWorkspace("ai-investigation-console");
     } catch (currentError) {
       setBootstrapSubmitError(
@@ -418,6 +435,7 @@ function FirstRunExperience({ loading = false }: FirstRunExperienceProps) {
                 className="first-run-case-select"
                 value={selectedCaseId || undefined}
                 placeholder={t("firstRun.case.selectPlaceholder")}
+                disabled={bootstrapSubmitting || caseActionLoading}
                 onChange={setSelectedCaseId}
                 options={availableCases.map((item) => ({
                   value: item.case_id,
@@ -433,7 +451,7 @@ function FirstRunExperience({ loading = false }: FirstRunExperienceProps) {
               <Button
                 type="primary"
                 icon={<CheckCircleOutlined />}
-                disabled={!selectedCaseId}
+                disabled={!selectedCaseId || bootstrapSubmitting}
                 loading={caseActionLoading}
                 onClick={() => void handleContinueCase()}
               >
@@ -504,6 +522,7 @@ function FirstRunExperience({ loading = false }: FirstRunExperienceProps) {
                 </Row>
                 <Button
                   icon={<PlusOutlined />}
+                  disabled={bootstrapSubmitting}
                   loading={caseActionLoading}
                   onClick={() => void handleCreateCase()}
                 >
@@ -715,6 +734,7 @@ function FirstRunExperience({ loading = false }: FirstRunExperienceProps) {
             <div className="first-run-authorization-actions">
               <Button
                 icon={<DatabaseOutlined />}
+                disabled={bootstrapSubmitting}
                 onClick={() => openWorkspace("log-import")}
               >
                 {t("firstRun.authorization.addEvidence")}
