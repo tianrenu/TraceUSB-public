@@ -37,6 +37,12 @@ Claude Code strategic wrapper 已按用户授权调用一次，但返回 `exit_c
 报告并独立完成仓库核验、实现与测试，不声称 Claude 提供了建议。本切片不是 live MiniMax、真实客户、physical
 cross-host、code signing、public binary 或 release acceptance。
 
+Public PR `#4` head=`0024d756e098265474f6c85f158f1df8126c2a98` 的 Actions run `32640441729`
+三job全绿：frontend=`165 passed + build + bundle gate`、backend=`2727 passed / 10 skipped / 1 warning`、
+docs governance=`pass`、source-audit job=`success`。PR 已 squash merge为 public main commit=
+`e8fb11282f6eaa1b7300498edda8fcb351e10863`。该 remote evidence 关闭本功能 source/PR Gate，不扩大为
+unsigned Windows binary、真实客户或不同物理主机验证。
+
 ### 2.0.27 GitHub Source-Only First Publication v1（2026-08-16，historical publication snapshot；initial backend CI later failed）
 
 冻结private source=`ec088737e013ded225d7863b3b3e48a3deea6468`经strategy A构建为single-root clean public

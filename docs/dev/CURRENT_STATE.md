@@ -17,7 +17,9 @@ source/UI-state验证，未伪装成browser E2E。QA evidence位于ignored local
 
 Claude Code按授权调用一次但 wrapper `exit_code=-1`且无stdout/stderr；已向用户报告，Codex独立完成。
 Runtime Registry exact 42、10-step、DB schema、upload endpoints、provider/secret、physical cross-host与public binary
-边界未改变。当前下一步是feature branch commit/PR与remote CI；完成前不能把local PASS写成remote merge完成。
+边界未改变。Public PR `#4` Actions run=`32640441729`三job全绿：frontend=`165 + build/bundle`、backend=
+`2727 passed / 10 skipped / 1 warning`、docs=`pass`、source-audit job=`success`；已 squash merge为public main
+`e8fb11282f6eaa1b7300498edda8fcb351e10863`。本功能source/PR Gate已闭合，后续只剩全项目既有external/post-v1边界。
 
 ---
 

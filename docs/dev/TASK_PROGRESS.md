@@ -1,6 +1,6 @@
 # TASK_PROGRESS
 
-状态：active（Conversation Attachment Intake UX v1；local/source PASS，remote PR/CI待闭合）
+状态：idle（Conversation Attachment Intake UX v1已完成；local/source/browser/remote PR PASS）
 周期：conversation-attachment-intake-ux-v1
 更新时间：2026-08-23（Asia/Shanghai）
 public base：73a824f6404276a5715c8d6e0e65118cd44789c4
@@ -27,13 +27,15 @@ public base：73a824f6404276a5715c8d6e0e65118cd44789c4
 - frontend full UI-state：`165 passed`；case-fencing：`4 passed`。
 - TypeScript/Vite build：pass；bundle gate：pass，largest=`498237 bytes`，Console=`497508 bytes`。
 - backend attachment/Bundle focused：`13 passed / 1 warning`；staged+Runtime attachment regression：`33 passed / 1 warning`。
-- docs governance：pass；`git diff --check`待最终重跑。
+- docs governance：pass；`git diff --check`：pass。
 - Browser QA（repository-owned synthetic/no provider）：zh-CN/en-US、1366×768/390×844无横向溢出、multiple picker、普通文本paste、clipboard PNG、ZIP Bundle、zero-byte+valid partial batch、fresh console=`0/0`均pass；4 staged SHA256 + 4 stage Audit、1 Bundle completion Audit已核对。
 - OS file Drag & Drop因browser automation不能合成真实文件drag payload，仅source/UI-state pass，不声明browser E2E。
 - local ignored evidence：`logs/browser_qa/conversation-attachment-intake-20260823-203037/browser-qa.json`。
+- Public PR：`https://github.com/tianrenu/TraceUSB-public/pull/4`；run=`32640441729`三job全绿，backend=`2727 passed / 10 skipped / 1 warning`、frontend=`165 + build/bundle`、docs governance=`pass`、source-audit job=`success`。
+- Squash merge：`e8fb11282f6eaa1b7300498edda8fcb351e10863`（public `main`）。
 
-## 恢复点 / 下一步
+## 最终恢复点 / 后续入口
 
-1. 最终重跑UI/build/bundle/docs/diff Gates并检查tracked diff。
-2. commit并push feature branch，创建PR，等待remote Actions terminal result。
-3. remote全绿并合并后，将本文件改为idle；若CI失败，按失败证据最小修复，不扩大产品边界。
+1. 本功能不再需要继续实现；后续附件缺陷从public main `e8fb112`创建新的`codex/` feature branch。
+2. OS真实文件Drag & Drop browser E2E尚未执行；不能把source/UI-state覆盖写成该外部交互已验证。
+3. physical cross-host、真实客户Evidence、code signing/public binary仍按ROADMAP独立推进，不属于本切片遗留。
