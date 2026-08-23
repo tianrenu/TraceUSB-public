@@ -21,6 +21,7 @@ from app.services.cases import safe_case_managed_path
 from app.services.investigation_store import SQLiteRuntimeProjectionStore
 from app.services.runtime_failure_guidance import project_runtime_failure_guidance
 from app.services.runtime_failure_taxonomy import safe_runtime_failure_detail
+from app.services.runtime_turn_materials import runtime_turn_material_metadata
 
 
 AGENT_CHAT_SCHEMA_VERSION = "traceusb.agent_chat.v1"
@@ -189,6 +190,14 @@ def map_runtime_agent_chat_response(
                 "Durable conversation context count conflicts with the response."
             )
         runtime_context["conversation_context"] = conversation_context_metadata
+    try:
+        turn_materials_metadata = runtime_turn_material_metadata(run.bootstrap_refs)
+    except ValueError as exc:
+        raise AgentChatResponseError(
+            "Durable current-turn material metadata is invalid."
+        ) from exc
+    if turn_materials_metadata is not None:
+        runtime_context["turn_materials"] = turn_materials_metadata
 
     response: dict[str, Any] = {
         "schema_version": AGENT_CHAT_SCHEMA_VERSION,

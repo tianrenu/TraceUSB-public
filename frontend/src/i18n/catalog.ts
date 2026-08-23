@@ -798,6 +798,16 @@ const zhCN = {
   "console.attachment.failureRecovery":
     "上传失败时先刷新案件材料，确认是否已经保存；再重新添加文件，避免结果不确定时重复上传。",
   "console.attachment.caseMaterials": "当前Case材料",
+  "console.attachment.currentTurnTitle": "本次消息材料",
+  "console.attachment.currentTurnDescription":
+    "这些引用会随本次消息发送；解除关联不会删除Case材料、Evidence或Audit。",
+  "console.attachment.currentTurnCount": "{count}项",
+  "console.attachment.removeFromTurn": "从本次消息移除{filename}",
+  "console.attachment.turnSelectionFull":
+    "本次消息最多关联{max}项材料；请先移除一项再添加。",
+  "console.attachment.addToTurn": "加入本次消息",
+  "console.attachment.selectedForTurn": "已关联",
+  "console.attachment.turnReceipt": "本次消息关联了{count}项材料",
   "console.attachment.tooMany": "一次最多添加{max}个文件；当前选择了{count}个。",
   "console.attachment.duplicatesSkipped": "已跳过{count}个重复选择的文件",
   "console.attachment.zeroByte": "{filename}是空文件，未上传。",
@@ -826,8 +836,7 @@ const zhCN = {
     "请将材料{filename}作为YARA Ruleset导入；不要按普通压缩包或Evidence Bundle处理。",
   "console.attachment.bundleImported": "{filename}已导入{count}个Evidence",
   "console.attachment.bundleDraft":
-    "Evidence Bundle {filename}已导入{count}个Evidence、跳过{skipped}项。请基于这些案件材料继续调查。Evidence refs：{evidenceRefs}",
-  "console.attachment.noEvidenceRefs": "无；请先检查Bundle warnings与skipped entries",
+    "Evidence Bundle {filename}已导入{count}个Evidence、跳过{skipped}项。请核对本次消息材料托盘，并基于仍关联的refs继续调查。",
   "handoff.title": "离线调查接力",
   "handoff.compactDescription":
     "把当前案件完整带到联网电脑或其他 TraceUSB 继续调查。",
@@ -3186,6 +3195,16 @@ const enUS: Record<I18nKey, string> = {
   "console.attachment.failureRecovery":
     "After a failed upload, refresh Case materials to check whether it was saved before adding it again; this avoids duplicates when the outcome is uncertain.",
   "console.attachment.caseMaterials": "Current Case materials",
+  "console.attachment.currentTurnTitle": "Materials for this message",
+  "console.attachment.currentTurnDescription":
+    "These refs are sent with this message. Removing a ref does not delete Case material, Evidence, or Audit.",
+  "console.attachment.currentTurnCount": "{count} item(s)",
+  "console.attachment.removeFromTurn": "Remove {filename} from this message",
+  "console.attachment.turnSelectionFull":
+    "A message can reference at most {max} materials. Remove one before adding another.",
+  "console.attachment.addToTurn": "Add to this message",
+  "console.attachment.selectedForTurn": "Attached",
+  "console.attachment.turnReceipt": "This message referenced {count} material item(s)",
   "console.attachment.tooMany":
     "Add at most {max} files at once; {count} files were selected.",
   "console.attachment.duplicatesSkipped": "Skipped {count} duplicate selection(s)",
@@ -3217,9 +3236,7 @@ const enUS: Record<I18nKey, string> = {
   "console.attachment.bundleImported":
     "{filename} imported {count} Evidence item(s)",
   "console.attachment.bundleDraft":
-    "Evidence Bundle {filename} imported {count} Evidence item(s) and skipped {skipped}. Continue the investigation with these Case materials. Evidence refs: {evidenceRefs}",
-  "console.attachment.noEvidenceRefs":
-    "none; inspect Bundle warnings and skipped entries first",
+    "Evidence Bundle {filename} imported {count} Evidence item(s) and skipped {skipped}. Review the message material tray and continue with the refs that remain attached.",
   "handoff.title": "Offline Investigation Handoff",
   "handoff.compactDescription":
     "Carry the complete case to an online computer or another TraceUSB installation.",

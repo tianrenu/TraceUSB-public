@@ -402,6 +402,14 @@ export interface AgentChatRequest {
   case_id: string;
   message: string;
   conversation_context?: Array<{ turn_id: string }>;
+  material_refs?: AgentTurnMaterialRef[];
+}
+
+export type AgentTurnMaterialKind = "attachment" | "evidence";
+
+export interface AgentTurnMaterialRef {
+  kind: AgentTurnMaterialKind;
+  id: string;
 }
 
 export type StagedAttachmentStatus =
@@ -1460,6 +1468,14 @@ export interface AgentRuntimeContext {
     count: number;
     turn_ids: string[];
     sha256: string;
+  };
+  turn_materials?: {
+    schema_version: "traceusb.runtime_turn_materials.v1";
+    count: number;
+    refs: AgentTurnMaterialRef[];
+    sha256: string;
+    advisory: true;
+    confirmed_fact: false;
   };
 }
 

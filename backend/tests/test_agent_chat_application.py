@@ -30,6 +30,7 @@ class RecordingBackend:
         case_id: str,
         user_message: str,
         conversation_context: list[dict[str, object]] | None = None,
+        material_refs: list[dict[str, object]] | None = None,
     ) -> dict[str, object]:
         self.calls.append(
             {
@@ -37,6 +38,7 @@ class RecordingBackend:
                 "case_id": case_id,
                 "user_message": user_message,
                 "conversation_context": conversation_context,
+                "material_refs": material_refs,
             }
         )
         return {"backend": self.name}
@@ -60,6 +62,9 @@ def test_application_service_calls_only_selected_backend_once(tmp_path: Path):
             case_id="CASE-20260718-FACADE",
             user_message="分析当前案件",
             conversation_context=[{"role": "user", "content": "earlier"}],
+            material_refs=[
+                {"kind": "attachment", "id": "ATT-" + "A" * 32}
+            ],
         )
     )
 
@@ -67,6 +72,9 @@ def test_application_service_calls_only_selected_backend_once(tmp_path: Path):
     assert legacy.calls == []
     assert len(codex.calls) == 1
     assert codex.calls[0]["case_id"] == "CASE-20260718-FACADE"
+    assert codex.calls[0]["material_refs"] == [
+        {"kind": "attachment", "id": "ATT-" + "A" * 32}
+    ]
 
 
 def test_application_service_missing_backend_fails_without_fallback(tmp_path: Path):
@@ -137,3 +145,19 @@ def test_legacy_backend_preserves_existing_contract(tmp_path: Path):
     assert response["planner"]["mode"] == "deterministic_phase1"
     assert response["side_effects"]["executes_commands"] is False
     assert "runtime_context" not in response
+
+
+def test_legacy_backend_rejects_material_refs_without_silent_ignore(tmp_path: Path):
+    runtime = RuntimePaths.from_home(tmp_path)
+
+    with pytest.raises(ValueError, match="require the Codex Runtime"):
+        asyncio.run(
+            LegacyDeterministicAgentChatBackend().run_turn(
+                runtime,
+                case_id="CASE-20260718-FACADE",
+                user_message="分析本次材料",
+                material_refs=[
+                    {"kind": "attachment", "id": "ATT-" + "A" * 32}
+                ],
+            )
+        )

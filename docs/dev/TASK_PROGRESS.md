@@ -1,41 +1,44 @@
 # TASK_PROGRESS
 
-状态：idle（Conversation Attachment Intake UX v1已完成；local/source/browser/remote PR PASS）
-周期：conversation-attachment-intake-ux-v1
-更新时间：2026-08-23（Asia/Shanghai）
-public base：73a824f6404276a5715c8d6e0e65118cd44789c4
-分支：codex/conversation-attachment-intake-ux-v1
+状态：idle
+周期：current-turn-material-tray-v1
+更新时间：2026-08-24（Asia/Shanghai）
+public base：2d11b8d72d7b6a793c3449c1e8a496bc54c68fb0
+分支：codex/current-turn-material-tray-v1
 
-## 用户目标
+## 最终结果
 
-- AI Investigation Console补齐ChatGPT式材料接入：剪贴板截图/文件粘贴、Drag & Drop、多文件选择、上传队列与可理解反馈。
-- 用户不必理解staged attachment，但Evidence ID、SHA256、Case binding、Audit、source type与fail-closed边界保持。
-
-## 已完成实现
-
-- Composer支持clipboard file/image、普通文本paste保留、Drag & Drop与`multiple` picker。
-- 单次8 files、100 MiB/file、256 MiB total、2 concurrent；per-file queued/uploading/error，零字节、超限、重复和partial failure有双语反馈。
-- queue或ZIP用途pending时阻止Send；普通材料成功可生成可编辑默认草稿；失败不自动重试，先刷新authority再重新添加。
-- ZIP必须显式选择safe archive、Evidence Bundle或YARA Ruleset；Bundle复用既有`/api/imports/upload-bundle`，其余继续staged authority。
-- Case generation guard丢弃stale UI结果；未新增Runtime Tool、DB schema、upload endpoint或provider file upload。
-- 用户态隐藏原始staged枚举，仍保留Evidence ID、SHA256/Audit语义；材料控件与Cloud Evidence panel按需加载，bundle gate保持通过。
-- Claude Code受控调用返回`exit_code=-1`且stdout/stderr为空，已向用户报告；Codex独立完成实现与核验。
+- AI Investigation Console 已分离 Case 历史材料与本次消息 selection；Composer 只显示最多 8 个有序唯一
+  attachment/Evidence ref，完整列表保留在“调查详情 / 案件材料”。
+- upload/clipboard/Evidence Bundle 可自动关联；remove 只解除本次关系，不删除 Case 文件、Evidence、SHA256
+  或 Audit；Case inspector 可重新加入，刷新/Case 切换清空未发送 selection。
+- Chat/Run API 新增 additive `material_refs`；服务端在 provider preflight / Run reservation 前验证 current-Case
+  authority，并把 schema/count/ordered refs/canonical SHA256 持久化到既有 Run `bootstrap_refs`。
+- Runtime 只看到 ID/kind 与 advisory boundary，不看到 host path/raw bytes；terminal response 投影 durable
+  material receipt，metadata tamper fail closed；legacy backend 对非空 refs fail closed。
+- 未新增 DB schema、upload endpoint 或第 43 个 Tool；Registry exact 42、10-step、Evidence Gate、Audit、
+  Case fencing、secret boundary、no-provider-file-upload 与 production `REJECT` 保持。
 
 ## 验证证据
 
-- focused UI-state：`2 passed`。
-- frontend full UI-state：`165 passed`；case-fencing：`4 passed`。
-- TypeScript/Vite build：pass；bundle gate：pass，largest=`498237 bytes`，Console=`497508 bytes`。
-- backend attachment/Bundle focused：`13 passed / 1 warning`；staged+Runtime attachment regression：`33 passed / 1 warning`。
-- docs governance：pass；`git diff --check`：pass。
-- Browser QA（repository-owned synthetic/no provider）：zh-CN/en-US、1366×768/390×844无横向溢出、multiple picker、普通文本paste、clipboard PNG、ZIP Bundle、zero-byte+valid partial batch、fresh console=`0/0`均pass；4 staged SHA256 + 4 stage Audit、1 Bundle completion Audit已核对。
-- OS file Drag & Drop因browser automation不能合成真实文件drag payload，仅source/UI-state pass，不声明browser E2E。
-- local ignored evidence：`logs/browser_qa/conversation-attachment-intake-20260823-203037/browser-qa.json`。
-- Public PR：`https://github.com/tianrenu/TraceUSB-public/pull/4`；run=`32640441729`三job全绿，backend=`2727 passed / 10 skipped / 1 warning`、frontend=`165 + build/bundle`、docs governance=`pass`、source-audit job=`success`。
-- Squash merge：`e8fb11282f6eaa1b7300498edda8fcb351e10863`（public `main`）。
+- Backend focused：`67 passed / 1 warning`。
+- Backend direct related regression：`136 passed / 1 warning`。
+- Backend full regression：`2735 passed / 11 skipped / 1 warning`，`1329.26s`。
+- Frontend UI-state：`166 passed`；case-fencing：`4 passed`；TypeScript/Vite build 与 bundle gate：`pass`；
+  Console/largest chunk：`499067 bytes`。
+- Docs governance、Python compileall 与 `git diff --check`：`pass`；Registry exact-42 focused：
+  `1 passed / 31 deselected`。首次 focused 过滤词未匹配任何测试而返回 exit 5，已用精确测试名重跑通过，
+  该 discovery miss 不作为产品失败或通过证据。
+- Synthetic Browser QA：zh-CN/en-US、1366×768/390×844、remove authority、reload、reselect、8-item mobile
+  horizontal tray、page overflow=false、console=`0 error / 0 warning`；未调用 MiniMax/provider。ignored evidence：
+  `logs/browser_qa/current-turn-material-tray-20260824-001850/browser-qa.json`。
+- Claude Code 按授权调用一次但 600 秒超时（exit 124、无建议输出）；Codex 独立完成核验，本周期不重复调用。
 
-## 最终恢复点 / 后续入口
+## 恢复点 / 下一步
 
-1. 本功能不再需要继续实现；后续附件缺陷从public main `e8fb112`创建新的`codex/` feature branch。
-2. OS真实文件Drag & Drop browser E2E尚未执行；不能把source/UI-state覆盖写成该外部交互已验证。
-3. physical cross-host、真实客户Evidence、code signing/public binary仍按ROADMAP独立推进，不属于本切片遗留。
+- 本切片 source/local synthetic 已完成；权威状态已写入 `docs/design/22_P0_STATUS_MATRIX.md`、
+  `docs/dev/CURRENT_STATE.md`、`docs/dev/ROADMAP.md` 与 `docs/design/117_CURRENT_TURN_MATERIAL_TRAY_V1.md`。
+- 当前尚未 push、未触发 remote CI、未 merge；不声明真实客户、physical cross-host、code signing、public
+  binary 或 release acceptance。
+- 后续继续时先读取上述权威文档与 live Git 状态；若发布本切片，先推送当前分支并等待 remote terminal CI，
+  不把本地 green 当作 remote/merge 完成。

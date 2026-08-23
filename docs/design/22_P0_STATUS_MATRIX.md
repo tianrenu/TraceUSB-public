@@ -17,6 +17,29 @@
 本节保留 P0 release baseline 验证快照。P0 release-candidate 之后的 P1 增量切片和 release-level checkpoint 记录在后续 `2.x` 小节；最新恢复入口见 `docs/dev/CURRENT_STATE.md`，未来目标见 `docs/dev/ROADMAP.md`。
 2026-07-26 当前阶段表述为：P1 feature-rich release-candidate 已有本机、simulated media、真实F: SSD同主机，以及Windows 10 VMware Guest virtual-host / cross-OS-instance evidence；不同物理电脑的cross-host handoff仍需外部执行证据，不能由VM验证替代。
 
+### 2.0.30 Current-Turn Material Tray v1（2026-08-24，source/local synthetic PASS）
+
+AI Investigation Console 已把 current Case 完整历史材料与本次消息焦点材料分离。Composer 只显示最多
+8 个有序唯一 `attachment|evidence` ref；upload/clipboard 与 Evidence Bundle 可自动关联，用户可解除本次
+关联而不删除 Case 文件、Evidence、SHA256 或 Audit。“调查详情 / 案件材料”继续保留完整 attachment authority
+并可重新加入本次消息；刷新与 Case 切换清空未发送 selection，terminal Turn 展示 durable receipt。
+
+Chat/Run API 通过 additive `material_refs` 在 provider preflight / Run reservation 前验证 current-Case authority，
+并把 schema/count/ordered refs/canonical SHA256 写入既有 `InvestigationRun.bootstrap_refs`。Runtime 只获得 ID/kind
+与 advisory boundary，不获得 host path 或 raw bytes；metadata tamper fail closed。未新增 DB schema、upload endpoint
+或第 43 个 Tool，Registry exact 42、10-step、Evidence Gate、Audit、secret boundary 与 production `REJECT` 保持。
+
+backend focused=`67 passed / 1 warning`、direct related=`136 passed / 1 warning`、full=`2735 passed /
+11 skipped / 1 warning`；frontend UI-state=`166 passed`、case-fencing=`4 passed`、TypeScript/Vite build 与 bundle
+gate 通过（Console/largest chunk=`499067 bytes`）。synthetic Browser QA 覆盖 zh-CN/en-US、1366×768 与
+390×844、remove 不删除 Case authority、reload 清空 selection、inspector reselect、8 项移动端横向 tray、页面无
+横向溢出及 console=`0 error / 0 warning`；未调用 MiniMax/provider。QA evidence 位于 ignored local
+`logs/browser_qa/current-turn-material-tray-20260824-001850/browser-qa.json`。
+
+Claude Code 已按用户授权调用一次，但 600 秒超时（exit 124、无建议输出），Codex 已独立完成仓库与 Browser
+证据核验、实现和测试，本周期不重复调用。本条尚未 push 或触发 remote CI，不是 public merge、真实客户、
+physical cross-host、code signing、public binary 或 release acceptance。
+
 ### 2.0.29 Conversation Attachment Intake UX v1（2026-08-23，source/local synthetic PASS）
 
 AI Investigation Console 已补齐剪贴板截图/文件粘贴、Drag & Drop、multi-file picker、bounded queue、

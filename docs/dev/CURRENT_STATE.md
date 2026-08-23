@@ -1,4 +1,30 @@
-<!-- traceusb:latest_completed_slice id=conversation-attachment-intake-ux-v1 -->
+<!-- traceusb:latest_completed_slice id=current-turn-material-tray-v1 -->
+
+## 2026-08-24 Current-Turn Material Tray v1（completed source/local synthetic）
+
+AI Console 已将 Case 级材料 authority 与本次消息 selection 分离。Composer 不再渲染 current Case 全部
+历史附件，只显示最多 8 个有序唯一的 attachment/Evidence ref；普通 upload/clipboard 与 Evidence Bundle
+会自动关联，用户可从本次消息解除关联而不删除 Case 文件、Evidence、SHA256 或 Audit。完整 attachment
+列表仍在“调查详情 / 案件材料”中，并可重新加入；刷新与 Case 切换清空未发送 selection，terminal Turn
+在用户消息下展示 durable material receipt。
+
+后端通过 additive `material_refs` 在 provider preflight / Run reservation 前验证 current-Case authority，
+把 schema/count/ordered refs/canonical SHA256 写入既有 `InvestigationRun.bootstrap_refs`。Runtime 只获得
+ID/kind 与 advisory semantic boundary，不获得 host path 或 raw bytes；tampered metadata fail closed。未新增
+DB schema、upload endpoint 或 Runtime Tool，exact 42、10-step、Evidence Gate、Audit、secret boundary 与
+production `REJECT` 均保持。
+
+验证：backend focused=`67 passed / 1 warning`、direct related=`136 passed / 1 warning`、full=`2735 passed /
+11 skipped / 1 warning`；frontend UI-state=`166 passed`、case-fencing=`4 passed`、build/bundle 通过，Console 与
+largest chunk=`499067 bytes`。synthetic Browser QA 覆盖 zh-CN/en-US、1366×768/390×844、remove/reload/
+reselect、8 项移动端横向 tray、无页面横向溢出和 console=`0/0`；未调用 provider。ignored evidence=
+`logs/browser_qa/current-turn-material-tray-20260824-001850/browser-qa.json`。
+
+Claude Code 按授权调用一次但 600 秒超时（exit 124、无建议输出）；Codex 已独立完成实现与核验，本周期不
+重复调用。本切片尚未 push/remote CI/merge，不扩大为真实客户、physical cross-host、code signing、public
+binary 或 release acceptance。详细契约见 `docs/design/117_CURRENT_TURN_MATERIAL_TRAY_V1.md`。
+
+---
 
 ## 2026-08-23 Conversation Attachment Intake UX v1（completed source/local synthetic）
 

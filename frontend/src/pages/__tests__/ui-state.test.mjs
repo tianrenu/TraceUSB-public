@@ -478,6 +478,7 @@ test("App mounts AI Investigation Console as first section", () => {
 
 test("AI Investigation Console renders chat plan tool calls and chips", () => {
   const source = readPageSource("AIInvestigationConsole.tsx");
+  const materialSource = readSource("components/ConversationMaterialSurfaces.tsx");
   const catalogSource = readSource("i18n/catalog.ts");
   const stylesSource = readSource("styles.css");
 
@@ -528,7 +529,7 @@ test("AI Investigation Console renders chat plan tool calls and chips", () => {
   assert.match(catalogSource, /"console\.attachment\.awaitingImport"/);
   assert.match(catalogSource, /SHA256.*Audit/);
   assert.match(source, /outcome_unknown/);
-  assert.match(source, /t\("console\.attachment\.unknown"\)/);
+  assert.match(materialSource, /t\("console\.attachment\.unknown"\)/);
   assert.match(source, /call\.tool_name === "task_transition"/);
   assert.match(source, /t\("console\.tool\.workflowAdvisory"\)/);
   assert.match(source, /call\.tool_name === "graph_hypothesis_commit"/);
@@ -3091,4 +3092,36 @@ test("Conversation attachment intake requires explicit ZIP intent and preserves 
   assert.match(catalog, /"console\.attachment\.zipIntentBoundary"/);
   assert.match(catalog, /不会只凭\.zip后缀猜测用途/);
   assert.match(catalog, /never guesses from the \.zip extension alone/);
+});
+
+test("Conversation materials are message-scoped durable refs rather than the full Case list", () => {
+  const consoleSource = readPageSource("AIInvestigationConsole.tsx");
+  const materialSource = readSource("components/ConversationMaterialSurfaces.tsx");
+  const clientSource = readSource("api/client.ts");
+  const catalog = readSource("i18n/catalog.ts");
+  const styles = readSource("styles.css");
+
+  assert.match(clientSource, /material_refs\?: AgentTurnMaterialRef\[\]/);
+  assert.match(clientSource, /schema_version: "traceusb\.runtime_turn_materials\.v1"/);
+  assert.match(consoleSource, /useState<TurnMaterialSelection\[\]>\(\[\]\)/);
+  assert.match(consoleSource, /material_refs: dispatchedMaterials\.length/);
+  assert.match(consoleSource, /setTurnMaterials\(\[\]\)/);
+  assert.match(consoleSource, /mergeTurnMaterials\(current, \[attachmentTurnMaterial\(staged\)\]\)/);
+  assert.match(consoleSource, /kind: "evidence" as const/);
+  assert.match(consoleSource, /surface="current-turn"/);
+  assert.match(consoleSource, /surface="case-selector"/);
+  assert.match(consoleSource, /surface="turn-receipt"/);
+  assert.doesNotMatch(consoleSource, /className="console-attachment-authority-list"/);
+  assert.match(materialSource, /console-current-turn-materials/);
+  assert.match(materialSource, /console\.attachment\.removeFromTurn/);
+  assert.match(materialSource, /console\.attachment\.addToTurn/);
+  assert.match(catalog, /Removing a ref does not delete/);
+  assert.match(materialSource, /TurnMaterialReceipt/);
+  assert.match(catalog, /"console\.attachment\.currentTurnTitle": "本次消息材料"/);
+  assert.match(catalog, /"console\.attachment\.currentTurnTitle": "Materials for this message"/);
+  assert.match(styles, /\.console-current-turn-material-list\s*\{[\s\S]*?max-height:\s*92px/);
+  assert.match(
+    styles,
+    /@media \(max-width: 760px\)[\s\S]*?\.console-current-turn-material-list\s*\{[\s\S]*?overflow-x:\s*auto;[\s\S]*?flex-wrap:\s*nowrap/
+  );
 });

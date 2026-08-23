@@ -60,6 +60,7 @@ import type {
   AttachmentUploadMode,
   ZipAttachmentIntent
 } from "../components/ConversationAttachmentIntake";
+import type { TurnMaterialSelection } from "../components/ConversationMaterialSurfaces";
 import FinalReportDeliveryTrustPanel from "../components/FinalReportDeliveryTrustPanel";
 import InvestigationHandoffPanel from "../components/InvestigationHandoffPanel";
 import ReviewDeliveryTrustPanel from "../components/ReviewDeliveryTrustPanel";
@@ -102,11 +103,48 @@ const LazyZipAttachmentIntentModal = lazy(() =>
 const LazyCloudEvidenceEgressPanel = lazy(
   () => import("../components/CloudEvidenceEgressPanel")
 );
+const LazyConversationMaterialSurface = lazy(
+  () => import("../components/ConversationMaterialSurfaces")
+);
 
 function turnGeneratedInvestigationReview(turn: AgentChatResponse | null | undefined) {
   return Boolean(
     turn?.tool_calls.some((call) => call.tool_name === "investigation_review_generate")
   );
+}
+
+function turnMaterialKey(item: { kind: string; id: string }): string {
+  return `${item.kind}:${item.id}`;
+}
+
+function attachmentTurnMaterial(
+  attachment: StagedAttachment
+): TurnMaterialSelection {
+  return {
+    kind: "attachment",
+    id: attachment.attachment_id,
+    label: attachment.original_filename,
+    status: attachment.status
+  };
+}
+
+function mergeTurnMaterials(
+  current: TurnMaterialSelection[],
+  additions: TurnMaterialSelection[]
+): TurnMaterialSelection[] {
+  const merged = [...current];
+  for (const addition of additions) {
+    const key = turnMaterialKey(addition);
+    const existingIndex = merged.findIndex(
+      (item) => turnMaterialKey(item) === key
+    );
+    if (existingIndex >= 0) {
+      merged[existingIndex] = addition;
+    } else if (merged.length < MAX_ATTACHMENT_FILES_PER_INTAKE) {
+      merged.push(addition);
+    }
+  }
+  return merged;
 }
 
 function AIInvestigationConsole() {
@@ -146,6 +184,7 @@ function AIInvestigationConsole() {
   const [cancelLoading, setCancelLoading] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
   const [attachments, setAttachments] = useState<StagedAttachment[]>([]);
+  const [turnMaterials, setTurnMaterials] = useState<TurnMaterialSelection[]>([]);
   const [attachmentLoading, setAttachmentLoading] = useState(false);
   const [attachmentError, setAttachmentError] = useState<string | null>(null);
   const [attachmentIntakeError, setAttachmentIntakeError] = useState<string | null>(
@@ -330,6 +369,40 @@ function AIInvestigationConsole() {
     if (attachmentGeneration.current === generation) {
       setAttachments(response.attachments);
     }
+  };
+
+  const addAttachmentToTurn = (attachment: StagedAttachment) => {
+    if (
+      turnMaterials.some(
+        (item) => item.kind === "attachment" && item.id === attachment.attachment_id
+      )
+    ) {
+      return;
+    }
+    if (turnMaterials.length >= MAX_ATTACHMENT_FILES_PER_INTAKE) {
+      messageApi.warning(
+        t("console.attachment.turnSelectionFull", {
+          max: MAX_ATTACHMENT_FILES_PER_INTAKE
+        })
+      );
+      setAttachmentIntakeError(
+        t("console.attachment.turnSelectionFull", {
+          max: MAX_ATTACHMENT_FILES_PER_INTAKE
+        })
+      );
+      return;
+    }
+    setAttachmentIntakeError(null);
+    setTurnMaterials((current) =>
+      mergeTurnMaterials(current, [attachmentTurnMaterial(attachment)])
+    );
+  };
+
+  const removeTurnMaterial = (item: TurnMaterialSelection) => {
+    const key = turnMaterialKey(item);
+    setTurnMaterials((current) =>
+      current.filter((candidate) => turnMaterialKey(candidate) !== key)
+    );
   };
 
   const refreshConfirmations = async (
@@ -661,6 +734,7 @@ function AIInvestigationConsole() {
     attachmentUploadQueueRef.current = [];
     attachmentDragDepthRef.current = 0;
     setAttachments([]);
+    setTurnMaterials([]);
     setAttachmentUploads([]);
     setAttachmentIntakeError(null);
     setAttachmentDragActive(false);
@@ -925,6 +999,10 @@ function AIInvestigationConsole() {
     }
     const dispatchedContinuation =
       typeof messageOverride === "string" && messageOverride === continuationDraft;
+    const dispatchedMaterials = turnMaterials.map(({ kind, id }) => ({ kind, id }));
+    const dispatchedMaterialKeys = new Set(
+      dispatchedMaterials.map((item) => turnMaterialKey(item))
+    );
 
     setLoading(true);
     setError(null);
@@ -938,7 +1016,8 @@ function AIInvestigationConsole() {
         message: trimmedMessage,
         conversation_context: turns.slice(0, 3).map((turn) => ({
           turn_id: turn.turn_id
-        }))
+        })),
+        material_refs: dispatchedMaterials.length ? dispatchedMaterials : undefined
       });
       if (isAgentRunAccepted(response)) {
         if (dispatchedContinuation) {
@@ -948,11 +1027,24 @@ function AIInvestigationConsole() {
         persistActiveRunId(caseId, response.run_id);
         messageApi.info(t("console.run.accepted", { runId: response.run_id }));
         await pollRun(response, generation, runToken);
+        if (
+          requestGeneration.current === generation &&
+          activeCaseRef.current === caseId
+        ) {
+          setTurnMaterials((current) =>
+            current.filter(
+              (item) => !dispatchedMaterialKeys.has(turnMaterialKey(item))
+            )
+          );
+        }
         return;
       }
       if (dispatchedContinuation) {
         setContinuationDraft(null);
       }
+      setTurnMaterials((current) =>
+        current.filter((item) => !dispatchedMaterialKeys.has(turnMaterialKey(item)))
+      );
       setTurns((current) => prependUniqueTurn(current, response));
       setSelectedTurnId(response.turn_id);
       void refreshHistorySummary(generation, caseId).catch(() => {
@@ -1191,16 +1283,22 @@ function AIInvestigationConsole() {
             if (item.generation !== attachmentGeneration.current) {
               return;
             }
-            const evidenceRefs = bundle.imported
-              .slice(0, MAX_ATTACHMENT_FILES_PER_INTAKE)
-              .map((entry) => entry.evidence_id)
-              .join(", ");
+            setTurnMaterials((current) =>
+              mergeTurnMaterials(
+                current,
+                bundle.imported.map((entry) => ({
+                  kind: "evidence" as const,
+                  id: entry.evidence_id,
+                  label: entry.zip_entry,
+                  status: "evidence" as const
+                }))
+              )
+            );
             appendAttachmentInstruction(
               t("console.attachment.bundleDraft", {
                 filename: item.file.name,
                 count: bundle.imported.length,
-                skipped: bundle.skipped.length,
-                evidenceRefs: evidenceRefs || t("console.attachment.noEvidenceRefs")
+                skipped: bundle.skipped.length
               })
             );
             messageApi.success(
@@ -1220,6 +1318,9 @@ function AIInvestigationConsole() {
                 (attachment) => attachment.attachment_id !== staged.attachment_id
               )
             ]);
+            setTurnMaterials((current) =>
+              mergeTurnMaterials(current, [attachmentTurnMaterial(staged)])
+            );
             if (!item.zipIntent) {
               setInput((current) =>
                 current.trim() ? current : t("console.attachment.defaultDraft")
@@ -1629,9 +1730,8 @@ function AIInvestigationConsole() {
           }}
           placeholder={t("console.composer.placeholder")}
         />
-        {(attachments.length > 0 ||
+        {(turnMaterials.length > 0 ||
           attachmentUploads.length > 0 ||
-          attachmentLoading ||
           attachmentError ||
           attachmentIntakeError) && (
           <div className="console-composer-attachments" aria-live="polite">
@@ -1667,15 +1767,21 @@ function AIInvestigationConsole() {
                 />
               </Suspense>
             )}
-            {attachments.length > 0 && (
-              <div className="console-attachment-authority-list">
-                <Typography.Text strong>{t("console.attachment.caseMaterials")}</Typography.Text>
-                <Space wrap size={[6, 6]}>
-                  {attachments.map((item) => (
-                    <AttachmentChip key={item.attachment_id} attachment={item} />
-                  ))}
-                </Space>
-              </div>
+            {turnMaterials.length > 0 && (
+              <Suspense
+                fallback={
+                  <Typography.Text type="secondary">
+                    {t("console.attachment.controlsLoading")}
+                  </Typography.Text>
+                }
+              >
+                <LazyConversationMaterialSurface
+                  surface="current-turn"
+                  items={turnMaterials}
+                  disabled={loading}
+                  onRemove={removeTurnMaterial}
+                />
+              </Suspense>
             )}
           </div>
         )}
@@ -2194,11 +2300,22 @@ function AIInvestigationConsole() {
               />
             )}
             {attachments.length ? (
-              <Space wrap className="console-attachment-list">
-                {attachments.map((item) => (
-                  <AttachmentChip key={item.attachment_id} attachment={item} />
-                ))}
-              </Space>
+              <Suspense
+                fallback={
+                  <Typography.Text type="secondary">
+                    {t("console.attachment.controlsLoading")}
+                  </Typography.Text>
+                }
+              >
+                <LazyConversationMaterialSurface
+                  surface="case-selector"
+                  attachments={attachments}
+                  selectedIds={turnMaterials
+                    .filter((item) => item.kind === "attachment")
+                    .map((item) => item.id)}
+                  onSelect={addAttachmentToTurn}
+                />
+              </Suspense>
             ) : (
               <Typography.Text type="secondary">
                 {t("console.attachment.empty")}
@@ -2493,67 +2610,6 @@ function AIInvestigationConsole() {
       />
     </section>
   );
-}
-
-function AttachmentChip({ attachment }: { attachment: StagedAttachment }) {
-  const { t } = useI18n();
-  const evidenceSuffix = attachment.evidence_id
-    ? ` · ${attachment.evidence_id}`
-    : "";
-  const guidance = attachmentGuidance(attachment, t);
-  return (
-    <Tag color={attachmentStatusColor(attachment.status)} title={guidance}>
-      {attachment.original_filename} · {formatBytes(attachment.size)} ·{" "}
-      {attachmentStatusLabel(attachment.status, t)}
-      {evidenceSuffix}
-    </Tag>
-  );
-}
-
-function attachmentStatusLabel(
-  status: StagedAttachment["status"],
-  t: ReturnType<typeof useI18n>["t"]
-): string {
-  return t(`console.attachment.status.${status}` as I18nKey);
-}
-
-function attachmentGuidance(
-  attachment: StagedAttachment,
-  t: ReturnType<typeof useI18n>["t"]
-): string {
-  if (attachment.status === "staged") {
-    return t("console.attachment.awaitingImport");
-  }
-  if (attachment.status === "importing") {
-    return t("console.attachment.importing");
-  }
-  if (attachment.status === "imported") {
-    return attachment.evidence_id
-      ? t("console.attachment.imported", {
-          evidenceId: attachment.evidence_id
-        })
-      : t("console.attachment.importedMissing");
-  }
-  if (attachment.status === "outcome_unknown") {
-    return t("console.attachment.unknown");
-  }
-  return attachment.error_code || t("console.attachment.invalid");
-}
-
-function attachmentStatusColor(status: StagedAttachment["status"]): string {
-  if (status === "imported") {
-    return "green";
-  }
-  if (status === "staged") {
-    return "blue";
-  }
-  if (status === "importing") {
-    return "processing";
-  }
-  if (status === "outcome_unknown") {
-    return "orange";
-  }
-  return "red";
 }
 
 function formatBytes(size: number): string {
@@ -3011,6 +3067,14 @@ function AgentTurnView({
               {t("console.turn.userMessage")}
             </Typography.Text>
             <Typography.Paragraph>{turn.user_message}</Typography.Paragraph>
+            {turn.runtime_context?.turn_materials?.refs.length ? (
+              <Suspense fallback={null}>
+                <LazyConversationMaterialSurface
+                  surface="turn-receipt"
+                  refs={turn.runtime_context.turn_materials.refs}
+                />
+              </Suspense>
+            ) : null}
           </div>
           <div
             className={`console-assistant-message ${

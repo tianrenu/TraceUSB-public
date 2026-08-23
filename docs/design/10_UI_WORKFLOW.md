@@ -232,6 +232,20 @@ queued/uploading/error；零字节、超限、重复选择与部分失败不会�
 需核对 / 不可用”，但 tooltip、Evidence ID 与服务端状态仍保持准确。普通材料成功后可生成可编辑的
 默认调查草稿；ZIP 必须显式选择安全清单、Evidence Bundle 或 YARA Ruleset，不能静默猜测。
 
+#### 1.2.2.2 Current-Turn Material Tray v1（2026-08-23）
+
+Composer现在只显示“本次消息材料”，不再显示current Case完整attachment history。普通upload/clipboard
+成功后自动关联attachment ref；Evidence Bundle成功后关联其bounded Evidence refs。用户可以“从本次消息
+移除”，该动作不删除Case文件、Evidence或Audit。完整Case材料仍在“调查详情 / 案件材料”中展示，并可把
+`staged|importing|imported`附件重新加入当前selection；`invalid|outcome_unknown`只保留审查状态。
+
+发送时最多8个有序唯一`material_refs`随Chat request提交。服务端验证current Case并持久化到Run
+`bootstrap_refs`；terminal Turn在用户消息下显示durable receipt。selection在刷新/Case切换时清空；Agent
+request未接受时保留，accepted Run结束后只清除已dispatch refs，Run期间新加入的材料保留给下一条消息。
+移动端tray使用bounded内部滚动，Composer高度不再随Case历史数量线性增长。该selection只是focal context，
+不是Evidence、confirmed fact、安全审批或独占授权边界。详细设计见
+`117_CURRENT_TURN_MATERIAL_TRAY_V1.md`。
+
 ### 1.2.3 Runtime Task lifecycle transition v1
 
 AI Console 继续使用通用 Tool Call card 展示 `task_transition`，卡片和 terminal Turn artifact 必须显示 Task ID、from/to status、reason、Evidence/Audit refs，以及 `advisory / workflow state / not confirmed fact` 边界。rejected、`outcome_unknown` 和 terminal Task 不得渲染为成功。

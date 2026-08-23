@@ -1,14 +1,20 @@
 # TraceUSB 开发路线图
 
 <!-- traceusb:runtime_tool_boundary exact=42 -->
-<!-- traceusb:latest_completed_slice id=conversation-attachment-intake-ux-v1 -->
+<!-- traceusb:latest_completed_slice id=current-turn-material-tray-v1 -->
 
 本文档用于记录 TraceUSB 的未来目标和优先级。它不是验收矩阵；已实现能力、测试证据和 release 证据以 `docs/design/22_P0_STATUS_MATRIX.md` 为准。当前位置和最近验证以 `docs/dev/CURRENT_STATE.md` 为准。
 
 ## 1. 更新时间
 
-* 更新时间：`2026-08-23 +08:00`
-* 最新完成切片：`Conversation Attachment Intake UX v1`。默认 Console 已支持clipboard file/image、普通文本
+* 更新时间：`2026-08-24 +08:00`
+* 最新完成切片：`Current-Turn Material Tray v1`。Composer 已从 current Case 完整历史材料中分离，只显示
+  最多 8 个有序唯一的本次 attachment/Evidence ref；upload/clipboard/Bundle 自动关联，remove 不删除 Case
+  authority，Case inspector 可重新加入，terminal Turn 提供 durable receipt。后端 focused=`67 passed / 1 warning`、
+  related=`136 passed / 1 warning`、full=`2735 passed / 11 skipped / 1 warning`；frontend=`166 + 4 passed`、
+  build/bundle 与 synthetic 双语双视口 Browser QA 通过。exact 42、10-step、Evidence/Audit/Case/secret boundary、
+  no-provider-file-upload 与 production `REJECT` 不变；本切片尚未 push 或运行 remote CI。
+* 前一完成切片：`Conversation Attachment Intake UX v1`。默认 Console 已支持clipboard file/image、普通文本
   paste、Drag & Drop、multiple picker、2-concurrent bounded queue、per-file failure和explicit ZIP intent；focused=
   `2 passed`、frontend=`165 passed`、case-fencing=`4 passed`、build/bundle、backend `13 + 33 passed`与synthetic
   双语双视口Browser QA通过。exact 42、10-step、SHA256/Audit/Evidence/Case boundary与no-provider-file-upload不变；

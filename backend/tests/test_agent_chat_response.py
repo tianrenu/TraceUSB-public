@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from uuid import uuid4
@@ -31,6 +32,11 @@ from app.services.cases import create_case_workspace
 from app.services.investigation_store import SQLiteRuntimeProjectionStore
 from app.services.investigation_tools import InvestigationToolRegistry
 from app.services.runtime_event_projector import RuntimeEventProjector
+from app.services.runtime_turn_materials import (
+    RUNTIME_TURN_MATERIALS_SCHEMA_VERSION,
+    RuntimeTurnMaterialContext,
+    RuntimeTurnMaterialRef,
+)
 
 
 CASE_ID = "CASE-20260718-RESPONSE"
@@ -220,6 +226,43 @@ def test_response_mapper_rejects_invalid_conversation_context_metadata(
             projector,
             conversation_context_count=1,
         )
+
+
+def test_response_mapper_projects_durable_current_turn_material_receipt(
+    tmp_path: Path,
+):
+    refs = (
+        RuntimeTurnMaterialRef("attachment", "ATT-" + "A" * 32),
+        RuntimeTurnMaterialRef("evidence", "EV-20260823-0001"),
+    )
+    canonical = json.dumps(
+        {
+            "schema_version": RUNTIME_TURN_MATERIALS_SCHEMA_VERSION,
+            "refs": [item.as_dict() for item in refs],
+        },
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    context = RuntimeTurnMaterialContext(
+        refs=refs,
+        sha256=hashlib.sha256(canonical).hexdigest(),
+    )
+    runtime, store, run, projector = _setup(
+        tmp_path,
+        bootstrap_refs=context.bootstrap_refs(),
+    )
+
+    response = _complete(runtime, store, run, projector)
+
+    assert response["runtime_context"]["turn_materials"] == {
+        "schema_version": RUNTIME_TURN_MATERIALS_SCHEMA_VERSION,
+        "count": 2,
+        "refs": [item.as_dict() for item in refs],
+        "sha256": context.sha256,
+        "advisory": True,
+        "confirmed_fact": False,
+    }
 
 
 def test_maps_durable_tool_call_to_existing_frontend_shape(tmp_path: Path):

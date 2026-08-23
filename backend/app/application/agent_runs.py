@@ -28,6 +28,9 @@ from app.services.runtime_conversation_context import (
 )
 from app.services.runtime_graph_reconciliation import reconcile_case_runtime_graph
 from app.services.runtime_failure_guidance import project_runtime_failure_guidance
+from app.services.runtime_turn_materials import (
+    resolve_runtime_turn_material_context,
+)
 from app.services.audit import append_deterministic_audit_event
 from app.services.cases import safe_case_dir
 from app.services.runtime_cancellation import (
@@ -237,19 +240,25 @@ class AgentRunApplicationService:
         case_id: str,
         user_message: str,
         conversation_context: list[dict[str, Any]] | None = None,
+        material_refs: list[dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
         resolved_context = resolve_runtime_conversation_context(
             runtime,
             case_id=case_id,
             requested_context=conversation_context,
         )
+        resolved_materials = resolve_runtime_turn_material_context(
+            runtime,
+            case_id=case_id,
+            requested_materials=material_refs,
+        )
+        bootstrap_refs = {"entrypoint": "agent_chat_async_runtime"}
+        bootstrap_refs.update(resolved_materials.bootstrap_refs())
         execution = self._execution_factory(
             runtime,
             case_id=case_id,
             user_message=user_message,
-            bootstrap_refs={
-                "entrypoint": "agent_chat_async_runtime",
-            },
+            bootstrap_refs=bootstrap_refs,
             conversation_context=resolved_context,
         )
         reservation = execution.reserve()

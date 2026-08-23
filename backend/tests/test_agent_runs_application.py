@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 from datetime import datetime, timedelta, timezone
+from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -29,6 +30,8 @@ from app.services.investigation_store import SQLiteRuntimeProjectionStore
 from app.services.runtime_graph_reconciliation import (
     RUNTIME_GRAPH_HYPOTHESIS_INVALIDATED_AUDIT,
 )
+from app.services.runtime_turn_materials import runtime_turn_material_metadata
+from app.services.staged_attachments import stage_attachment
 
 
 CASE_ID = "CASE-20260722-ASYNC-RUN"
@@ -116,6 +119,52 @@ def test_start_run_reserves_before_registering_and_returns_poll_contract(tmp_pat
         "entrypoint": "agent_chat_async_runtime",
     }
     assert factory_kwargs["conversation_context"].count == 0
+
+
+def test_start_run_resolves_material_refs_before_reservation(tmp_path: Path):
+    runtime = _runtime(tmp_path)
+    attachment = stage_attachment(
+        runtime,
+        CASE_ID,
+        "focus.log",
+        BytesIO(b"current turn material"),
+    )
+    execution = FakeExecution()
+    factory_kwargs: dict[str, object] = {}
+
+    def execution_factory(_runtime, **kwargs):
+        factory_kwargs.update(kwargs)
+        return execution
+
+    class Driver:
+        async def run(self):
+            return None
+
+    async def exercise():
+        service = AgentRunApplicationService(
+            execution_factory=execution_factory,
+            driver_factory=lambda _execution: Driver(),
+            runtime_graph_reconciler=lambda *_args, **_kwargs: {},
+        )
+        accepted = await service.start_run(
+            runtime,
+            case_id=CASE_ID,
+            user_message="分析本次材料",
+            material_refs=[
+                {"kind": "attachment", "id": attachment.attachment_id}
+            ],
+        )
+        await asyncio.sleep(0)
+        return accepted
+
+    asyncio.run(exercise())
+
+    metadata = runtime_turn_material_metadata(factory_kwargs["bootstrap_refs"])
+    assert metadata is not None
+    assert metadata["refs"] == [
+        {"kind": "attachment", "id": attachment.attachment_id}
+    ]
+    assert execution.reserve_count == 1
 
 
 def test_task_registration_failure_durably_disposes_reservation(tmp_path: Path):
