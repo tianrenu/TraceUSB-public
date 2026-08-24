@@ -1,22 +1,21 @@
 # TraceUSB 开发路线图
 
 <!-- traceusb:runtime_tool_boundary exact=42 -->
-<!-- traceusb:latest_completed_slice id=beginner-blocker-material-ready-v1 -->
+<!-- traceusb:latest_completed_slice id=beginner-end-to-end-prefreeze-acceptance-v1 -->
 
 本文档用于记录 TraceUSB 的未来目标和优先级。它不是验收矩阵；已实现能力、测试证据和 release 证据以 `docs/design/22_P0_STATUS_MATRIX.md` 为准。当前位置和最近验证以 `docs/dev/CURRENT_STATE.md` 为准。
 
 ## 1. 更新时间
 
 * 更新时间：`2026-08-24 +08:00`
-* 最新完成切片：`Beginner Blocker Material Ready v1`。exact current-Case waiting_customer blocker在
-  `turnMaterials.length > 0`时原地显示“材料已加入本次消息，但尚未核验”，双CTA收敛为唯一`回到输入框`；点击只在
-  Drawer关闭后聚焦Composer并提示尚未发送/未解除。移除全部current-turn材料后恢复补料/暂缺双路径。frontend=
-  `177 + 6 passed`、build/bundle=`pass`，Console=`498939 bytes`、Details=`3262 bytes`、largest=`498237 bytes`；
-  backend direct=`39 passed / 1 warning`。Browser覆盖collect/selected/remove、双语双视口、动态resize、focus/live notice，
-  overflow=`0`、console=`0/0`；最终focus动作前后领域计数`9/2/3/0/0/0/0`不变且POST=`0`，Mission/Task blocker保留。
-  未调用provider/Claude Code或Command，尚未push/remote CI。
-* 当前新手体验恢复点：下一步优先做beginner端到端pre-freeze acceptance审计，不继续堆叠独立CTA。Turn-only
-  `customer_input_required`没有production Tool自然生成证据前，不得用测试注入冒充真实产品路径；exact 42继续frozen。
+* 最新完成切片：`Beginner End-to-End Pre-Freeze Acceptance v1`。全新isolated synthetic home中的真实Browser已连续
+  走通First-Run → Case/授权/目标 → Composer材料 → 显式Send → Evidence-backed限定Claim → waiting_customer blocker →
+  Review/brief Report → 补料不自动Send/resume → backend重启恢复。真实pinned Runtime exact 5 Tool顺序完成；唯一Claim
+  accepted/confirmed但只确认synthetic marker，唯一Task保持waiting_customer。frontend=`177 + 6 passed`、build/bundle=
+  `pass`，backend focused/direct=`196 + 253 passed / 1 warning`，durable verifier=`22/22 pass`；双语双视口overflow=`0`、
+  console=`0/0`。没有产品代码缺陷或新增能力；未调用live MiniMax、Claude Code或Command，尚未push/remote CI。
+* 当前新手体验恢复点：beginner主路径的独立切片与同Case pre-freeze acceptance均已闭合。除非后续发现P0/P1缺陷或获得
+  明确现场闭环证据，不继续堆叠独立CTA、第43个Tool、新schema或analyzer；保持exact 42 frozen。
 * 前一完成切片：`Beginner Result Continuation v1`。latest Turn exact same-Run仍有advisory且本次selection为空时，
   next-step直接显示具体补料维度与唯一`添加材料`；材料加入message-scoped selection后改为`回到输入框`并明确只有
   显式发送才会重新核验。历史staged attachment不再假ready，而是直达Drawer Case材料选择区；审计后同时补齐

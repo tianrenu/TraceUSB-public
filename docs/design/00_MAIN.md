@@ -378,6 +378,7 @@ Markdown/DOCX/PDF Final Report 的 `Response Guidance / 处置建议` 章节。�
 * [123_BEGINNER_RESULT_CONTINUATION_V1.md](123_BEGINNER_RESULT_CONTINUATION_V1.md)：same-Run待复核结果到message-scoped补料、显式继续与历史staged材料不假ready契约
 * [124_BEGINNER_BLOCKER_CONTINUATION_V1.md](124_BEGINNER_BLOCKER_CONTINUATION_V1.md)：current-Case waiting_customer blocker近端补料/暂缺分叉、closed authority与no-auto-send/no-auto-resume契约
 * [125_BEGINNER_BLOCKER_MATERIAL_READY_V1.md](125_BEGINNER_BLOCKER_MATERIAL_READY_V1.md)：current-turn材料已选择但尚未核验状态、单一回到Composer动作与no-auto-send/no-auto-resume契约
+* [126_BEGINNER_END_TO_END_PREFREEZE_ACCEPTANCE_V1.md](126_BEGINNER_END_TO_END_PREFREEZE_ACCEPTANCE_V1.md)：First-Run到Evidence-backed结果、blocker补料与Report交付的同Case synthetic pre-freeze acceptance契约
 
 ---
 

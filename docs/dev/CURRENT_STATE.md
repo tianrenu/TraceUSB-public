@@ -1,7 +1,7 @@
 # TraceUSB 当前开发状态
 
 <!-- traceusb:runtime_tool_boundary exact=42 -->
-<!-- traceusb:latest_completed_slice id=beginner-blocker-material-ready-v1 -->
+<!-- traceusb:latest_completed_slice id=beginner-end-to-end-prefreeze-acceptance-v1 -->
 
 更新时间：`2026-08-24 +08:00`
 
@@ -23,48 +23,32 @@ Tool、新Windows Event schema或新analyzer。
 
 ## 2. 最新完成切片
 
-### Beginner Blocker Material Ready v1
+### Beginner End-to-End Pre-Freeze Acceptance v1
 
-exact current-Case Mission blocker继续只接受：
+全新isolated synthetic `TRACEUSB_HOME`中的真实Browser已连续完成：First-Run创建Case、保存授权与调查目标、Composer加入
+材料、显式Send、Evidence-backed限定Claim、waiting_customer blocker、Review/brief Report、blocker再次补料但不自动
+Send/resume，以及backend重启后的durable恢复。
 
-```text
-type=task_blocker
-severity=waiting_customer
-task_id is non-empty
-current Mission read epoch is valid
-```
-
-在该authority成立后：
-
-- `turnMaterials.length == 0`：保持`补充此项材料 / 暂时拿不到`；
-- `turnMaterials.length > 0`：原地显示`材料已加入本次消息，但尚未核验`，只保留`回到输入框`；
-- 点击只关闭Drawer，并在关闭动画完成后聚焦Composer、发布“尚未发送/未解除”的live notice；
-- 移除全部current-turn材料后立即恢复collect双路径；
-- generic blocked、waiting_authorization、unknown、cross-Case、Mission loading/error/refresh/stale继续fail closed。
-
-该状态只表示process-local、message-scoped selection；不表示材料与缺口相关、已经发送、已经核验、形成Evidence或解除
-blocker。实现不新增API、DB、Runtime Tool、审批Gate，不调用Chat/provider/Command，不修改Mission/Task。
-
-验证证据：
-
-- frontend UI-state=`177 passed`，Case fencing=`6 passed`；
-- TypeScript/Vite build和bundle Gate通过：Console=`498939 bytes`、Details=`3262 bytes`、largest vendor=
-  `498237 bytes`，limit=`500000 bytes`；
-- backend staged attachment + Mission + exact-42 + docs direct gate=`39 passed / 1 warning`；
-- Browser：collect/selected/remove恢复、zh-CN/en-US × desktop/390×844、动态resize、焦点和live notice通过，
-  horizontal overflow=`0`，browser console error/warning=`0/0`；
-- 最终`回到输入框`动作前后Audit/Task/Attachment/Run/ToolCall/Evidence/Command=
-  `9/2/3/0/0/0/0`不变，动作POST=`0`，Mission仍blocked且Task仍waiting_customer；
-- fixture setup只有两次existing`POST /api/agent/attachments`，未点击Send/Enter。
+- pinned Runtime通过existing closed test provider真实执行exact 5 Tool；Run completed、history integrity pass；
+- source/Attachment/Evidence SHA256一致；唯一accepted confirmed Claim只确认synthetic marker并保留no-attribution/
+  no-compromise/no-host-safety limitation；唯一Task仍waiting_customer；
+- accepted Claim只触发existing deterministic verified-Claim Graph projection（2 nodes / 1 Evidence edge），没有显式Graph
+  Tool或无Evidence mutation；
+- Review JSON/Markdown、brief Report与terminal Artifact路径/hash均通过；重启后Turn/Finding/blocker/Report恢复；
+- 第二份Attachment保持staged；`回到输入框`前后全部领域计数不变，未自动Send或resume；
+- zh-CN/en-US × desktop/390×844、overflow=`0`、console=`0/0`；frontend=`177 + 6 passed`、build/bundle=`pass`，
+  backend focused/direct=`196 + 253 passed / 1 warning`，durable verifier=`22/22 pass`；exact 42、docs、compileall、
+  diff check通过。
 
 Browser证据：
 
 ```text
-build/browser-qa/beginner-blocker-material-ready-20260824T154128/browser-qa.json
-SHA256=DFBCA57A4FA76DB5ECA11AEE8B679EF466FE5995201080524199872E82726773
+build/browser-qa/beginner-e2e-prefreeze-20260824T164339/browser-qa.json
+SHA256=779B89D41BB982D46B17EB807EFC323DA21B9B8F70F6FD8CFE13D82F6E5FF530
 ```
 
-本切片只证明source/local synthetic UX；未调用MiniMax/provider、Claude Code或Command，未push、运行remote CI或merge。
+本切片没有产品代码缺陷或新增功能。它只证明source/local synthetic pre-freeze路径；未调用live MiniMax、Claude Code或
+Command，未push、运行remote CI或merge。
 
 ## 3. 当前产品闭环
 
@@ -105,7 +89,7 @@ Internal functional completion不等于全部外部Gate完成。
 ```text
 repository=D:\Projects\TraceUSB-public
 branch=codex/beginner-guided-investigation-v1
-slice_base=44ed139
+slice_base=0f82eb1
 latest_local_validation=source/local synthetic
 push=false
 remote_ci_for_this_slice=false
@@ -124,9 +108,8 @@ Get-Content docs/dev/TASK_PROGRESS.md
 
 ## 7. 下一恢复点
 
-1. 当前切片提交后，优先做一次beginner端到端pre-freeze acceptance审计，而不是继续堆叠新功能；覆盖First-Run →
-   添加材料 → 显式发送 → Evidence-backed结果 → blocker补料 → 报告/交付，但不得用synthetic结果冒充真实客户成功。
-2. 若没有新的P0/P1缺陷或现场闭环证据，保持exact 42 frozen，不创建第43个Tool。
+1. 提交并push当前pre-freeze acceptance证据，等待远端CI terminal success；本地green不能冒充remote pass。
+2. 若没有新的P0/P1缺陷或现场闭环证据，保持exact 42 frozen，不创建第43个Tool或开放式增加能力。
 3. physical cross-host、真实客户、code signing/public binary继续等待对应外部资源和单独授权。
 
 ## 8. 停止与声明规则

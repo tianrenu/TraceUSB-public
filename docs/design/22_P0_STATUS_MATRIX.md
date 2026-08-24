@@ -17,6 +17,38 @@
 本节保留 P0 release baseline 验证快照。P0 release-candidate 之后的 P1 增量切片和 release-level checkpoint 记录在后续 `2.x` 小节；最新恢复入口见 `docs/dev/CURRENT_STATE.md`，未来目标见 `docs/dev/ROADMAP.md`。
 2026-07-26 当前阶段表述为：P1 feature-rich release-candidate 已有本机、simulated media、真实F: SSD同主机，以及Windows 10 VMware Guest virtual-host / cross-OS-instance evidence；不同物理电脑的cross-host handoff仍需外部执行证据，不能由VM验证替代。
 
+### 2.0.39 Beginner End-to-End Pre-Freeze Acceptance v1（2026-08-24，source/local synthetic PASS）
+
+在全新isolated synthetic `TRACEUSB_HOME`中，真实Browser连续完成First-Run创建Case、保存操作员/授权依据/目标范围/
+调查目标、Composer加入repository-owned synthetic材料、显式Send、Evidence-backed限定判断、waiting_customer blocker、
+Investigation Review与brief Final Report Draft、blocker近端第二次补料不自动Send/resume，以及backend重启后的durable恢复。
+
+显式Turn只使用existing `traceusb.test_codex_provider_script.v1`，但真实经过pinned Runtime、Responses translation、
+Gateway、HTTP MCP、Evidence Gate、Audit与durable writers。exact Tool顺序为`evidence_import_staged → claim_propose →
+task_create → investigation_review_generate → final_report_draft_generate`；Run completed且history integrity pass。
+source/Attachment/Evidence 158-byte SHA256统一为
+`7E923ED638792E3997106A245A5654079A4AEA364B07B0C84E2478E8EA32D493`。唯一accepted confirmed Claim只确认
+`TRACEUSB_E2E_LOGIN_FAILURE` synthetic marker并保留no-attribution/no-compromise/no-host-safety limitation；唯一Task仍为
+`waiting_customer`。Review JSON/Markdown与brief report hash全部复核通过。
+
+accepted confirmed Claim按existing deterministic verified-Claim projector形成2 Graph nodes与1条
+`evidence_supports_hypothesis` edge；没有显式`graph_hypothesis_commit`或无Evidence Graph mutation。第二份140-byte
+Attachment保持`staged`；blocker卡显示“已加入但尚未核验”，`回到输入框`只聚焦Composer并发布未发送live notice，前后
+Audit/Attachment/Run/ToolCall/Evidence/Task/Command等全部领域计数不变。
+
+Browser覆盖zh-CN/en-US × desktop/390×844，Review/Report真实展开，重启后Turn/Finding/blocker/Report恢复，未发送的
+current-turn selection清空并恢复collect动作；horizontal overflow=`0`、console error/warning=`0/0`。frontend UI-state=
+`177 passed`、Case fencing=`6 passed`、build/bundle Gate通过，Console=`498939 bytes`、largest vendor=
+`498237 bytes < 500000`。backend focused=`196 passed / 1 warning`、direct regression=`253 passed / 1 warning`；exact 42、
+docs governance、compileall与diff check通过。durable verifier=`22/22 pass`；证据=
+`build/browser-qa/beginner-e2e-prefreeze-20260824T164339/browser-qa.json`，SHA256=
+`779B89D41BB982D46B17EB807EFC323DA21B9B8F70F6FD8CFE13D82F6E5FF530`，QA PID/port已清理。
+
+intermediate Runtime backend此前被强制停止，redirected access log没有flush第二次Attachment POST行；两次staging由exact
+2条DB记录与2条`agent.attachment.staged` Audit证明，唯一Chat POST、唯一Run及no second send由HTTP/DB共同证明。本切片
+未调用live MiniMax、Claude Code或Command；不构成真实客户、physical cross-host、code signing、public binary或release
+acceptance。详细契约见`docs/design/126_BEGINNER_END_TO_END_PREFREEZE_ACCEPTANCE_V1.md`。
+
 ### 2.0.38 Beginner Blocker Material Ready v1（2026-08-24，source/local synthetic PASS）
 
 exact current-Case `task_blocker + waiting_customer + task_id`继续复用设计124的Mission read epoch与Case fence；在其成立后，
