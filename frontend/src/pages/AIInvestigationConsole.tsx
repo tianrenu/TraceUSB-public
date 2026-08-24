@@ -407,6 +407,15 @@ function AIInvestigationConsole() {
     beginnerStartMode,
     nextStepModel.state
   );
+  const conversationFirst = Boolean(
+    turns.length > 0 ||
+      activeRun ||
+      loading ||
+      pendingActionApprovals.length > 0 ||
+      pendingConfirmations.length > 0
+  );
+  const nextStepOwnsMaterialAction =
+    !showBeginnerStart && nextStepModel.action.kind === "add_materials";
 
   const refreshMission = async (
     generation = requestGeneration.current,
@@ -2390,6 +2399,7 @@ function AIInvestigationConsole() {
       className="page-section investigation-console"
       id="ai-investigation-console"
       data-beginner-start={showBeginnerStart}
+      data-conversation-first={conversationFirst ? "true" : "false"}
     >
       {messageContextHolder}
       <div className="console-chat-header console-chat-toolbar">
@@ -2440,6 +2450,7 @@ function AIInvestigationConsole() {
       <InvestigationNextStepStrip
         model={nextStepModel}
         onAction={handleNextStepAction}
+        hideAction={showBeginnerStart && nextStepModel.action.kind === "add_materials"}
       />
 
       <div
@@ -2600,12 +2611,14 @@ function AIInvestigationConsole() {
                 event.target.value = "";
               }}
             />
-            <Button
-              icon={<UploadOutlined />}
-              onClick={() => attachmentInputRef.current?.click()}
-            >
-              {t("console.chat.attachmentButton")}
-            </Button>
+            {!nextStepOwnsMaterialAction && (
+              <Button
+                icon={<UploadOutlined />}
+                onClick={() => attachmentInputRef.current?.click()}
+              >
+                {t("console.chat.attachmentButton")}
+              </Button>
+            )}
             <Button
               type="primary"
               icon={<SendOutlined />}
@@ -2641,7 +2654,7 @@ function AIInvestigationConsole() {
           aria-label={t("console.workbench.runStream")}
           tabIndex={-1}
         >
-          {(latestTurn || activeRun || loading) && (
+          {(activeRun || loading) && (
             <div className="console-workbench-heading console-run-heading">
               <Typography.Text type="secondary">
                 {loading
@@ -2749,7 +2762,6 @@ function AIInvestigationConsole() {
                         investigationObjective={durableInvestigationObjective}
                         materialState={beginnerMaterialState}
                         onUseObjective={placeInComposer}
-                        onAddMaterials={() => attachmentInputRef.current?.click()}
                         onUsePrompt={placeInComposer}
                       />
                     </Suspense>

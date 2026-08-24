@@ -17,6 +17,29 @@
 本节保留 P0 release baseline 验证快照。P0 release-candidate 之后的 P1 增量切片和 release-level checkpoint 记录在后续 `2.x` 小节；最新恢复入口见 `docs/dev/CURRENT_STATE.md`，未来目标见 `docs/dev/ROADMAP.md`。
 2026-07-26 当前阶段表述为：P1 feature-rich release-candidate 已有本机、simulated media、真实F: SSD同主机，以及Windows 10 VMware Guest virtual-host / cross-OS-instance evidence；不同物理电脑的cross-host handoff仍需外部执行证据，不能由VM验证替代。
 
+### 2.0.34 Beginner First Result Understanding v1（2026-08-24，source/local synthetic PASS）
+
+AI Investigation Console现在按current durable state动态切换布局：无Turn保持Composer-first；有Turn、active Run、
+loading或pending operator decision时，结果/决定先于Composer，且Composer退出sticky不覆盖结果。空态只保留
+Composer材料入口；非空态若next-step已提供`add_materials`，Composer不重复CTA。latest Turn使用pure presentation
+projector从confirmed/Evidence/blocker/Artifact fields生成普通语言，不解析narrative、不渲染backend raw suggestion。
+
+closed `customer_input_required`映射为“需要补充材料”；unknown blocker fail closed为通用说明。0 Evidence显示
+“尚未引用可核验材料”，Artifact只显示“本轮记录已保存”，fixed follow-up只填Composer、不自动发送。raw code、
+raw suggestion和完整Tool/Artifact/Run authority继续保留在显式技术详情，exact 42、Case fencing、Evidence Gate、
+Audit、secret boundary、single-writer与Full-Access Prototype不变。
+
+frontend UI-state=`175 passed`、case-fencing=`6 passed`、build/bundle通过；Console=`488444 bytes`、largest vendor=
+`498237 bytes`、Timeline=`16189 bytes`。backend direct regression=`43 passed / 1 warning`。Browser completed Turn与
+empty state覆盖zh-CN/en-US、1280x720/390x844：assistant top为zh=`447/570px`、en=`463/673px`，每状态材料CTA=
+`1`、no horizontal overflow、raw internal copy默认不可见；follow-up后Audit/Run/ToolCall/Evidence/Command保持
+`3/1/1/0/0`，fresh console=`0/0`。ignored evidence=`build/browser-qa/beginner-first-result-understanding-final-
+20260824T023340Z/browser-qa.json`。
+
+未调用MiniMax/provider、Claude Code，未执行Command/上传/领域mutation；未push/remote CI/merge，不形成真实客户、
+physical cross-host、code signing、public binary或release acceptance。详细契约见
+`docs/design/121_BEGINNER_FIRST_RESULT_UNDERSTANDING_V1.md`。
+
 ### 2.0.33 Beginner Recovery and Trust Language v1（2026-08-24，source/local synthetic PASS）
 
 AI Investigation Console与First-Run默认使用普通语言表达AI建议、结论依据与Action Policy，但明确保留

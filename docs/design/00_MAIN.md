@@ -373,6 +373,7 @@ Markdown/DOCX/PDF Final Report 的 `Response Guidance / 处置建议` 章节。�
 * [118_BEGINNER_GUIDED_INVESTIGATION_START_V1.md](118_BEGINNER_GUIDED_INVESTIGATION_START_V1.md)：First-Run调查目标可靠交接、三步普通语言起步面板、无自动发送与空态Composer不遮挡契约
 * [119_INVESTIGATION_NEXT_STEP_STRIP_V1.md](119_INVESTIGATION_NEXT_STEP_STRIP_V1.md)：默认可见current phase与唯一下一步、single CTA、Case/Run authority fencing、稳定live region与no-auto-action契约
 * [120_BEGINNER_RECOVERY_AND_TRUST_LANGUAGE_V1.md](120_BEGINNER_RECOVERY_AND_TRUST_LANGUAGE_V1.md)：新手可信语言、closed read diagnostics、First-Run fail-closed恢复、定向blocker详情与技术信息渐进披露契约
+* [121_BEGINNER_FIRST_RESULT_UNDERSTANDING_V1.md](121_BEGINNER_FIRST_RESULT_UNDERSTANDING_V1.md)：首个有效Turn的conversation-first布局、field-derived人话投影、single材料CTA与no-auto-send追问契约
 
 ---
 

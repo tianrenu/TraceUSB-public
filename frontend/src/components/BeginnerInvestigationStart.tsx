@@ -4,7 +4,6 @@ import {
   EditOutlined,
   LoadingOutlined,
   SendOutlined,
-  UploadOutlined,
   WarningOutlined
 } from "@ant-design/icons";
 import { Button, Tag, Typography } from "antd";
@@ -16,7 +15,6 @@ interface BeginnerInvestigationStartProps {
   investigationObjective: string;
   materialState: BeginnerMaterialState;
   onUseObjective: (objective: string) => void;
-  onAddMaterials: () => void;
   onUsePrompt: (prompt: string) => void;
 }
 
@@ -51,7 +49,6 @@ export default function BeginnerInvestigationStart({
   investigationObjective,
   materialState,
   onUseObjective,
-  onAddMaterials,
   onUsePrompt
 }: BeginnerInvestigationStartProps) {
   const { t } = useI18n();
@@ -154,8 +151,8 @@ export default function BeginnerInvestigationStart({
         </li>
       </ol>
 
-      <div className="console-beginner-actions">
-        {objective ? (
+      {objective ? (
+        <div className="console-beginner-actions">
           <Button
             type="primary"
             icon={<EditOutlined />}
@@ -163,11 +160,8 @@ export default function BeginnerInvestigationStart({
           >
             {t("console.beginner.useObjective")}
           </Button>
-        ) : null}
-        <Button icon={<UploadOutlined />} onClick={onAddMaterials}>
-          {t("console.chat.attachmentButton")}
-        </Button>
-      </div>
+        </div>
+      ) : null}
 
       <div className="console-beginner-prompts">
         <Typography.Text strong>{t("console.chat.examplesTitle")}</Typography.Text>

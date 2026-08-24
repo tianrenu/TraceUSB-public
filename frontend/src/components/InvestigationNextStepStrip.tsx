@@ -17,6 +17,7 @@ import type {
 interface InvestigationNextStepStripProps {
   model: InvestigationNextStepModel;
   onAction: (action: InvestigationNextStepAction) => void;
+  hideAction?: boolean;
 }
 
 const PHASE_KEYS: Record<InvestigationPhase, I18nKey> = {
@@ -84,7 +85,8 @@ function StatusIcon({ model }: { model: InvestigationNextStepModel }) {
 
 export default function InvestigationNextStepStrip({
   model,
-  onAction
+  onAction,
+  hideAction = false
 }: InvestigationNextStepStripProps) {
   const { t } = useI18n();
   const statusRef = useRef<HTMLDivElement>(null);
@@ -115,7 +117,7 @@ export default function InvestigationNextStepStrip({
         <Typography.Text strong>{t("console.nextStep.title")}</Typography.Text>
         <Typography.Paragraph>{t(STATE_KEYS[model.state])}</Typography.Paragraph>
       </div>
-      {model.action.kind !== "none" ? (
+      {!hideAction && model.action.kind !== "none" ? (
         <Button
           className="console-next-step-action"
           type="primary"

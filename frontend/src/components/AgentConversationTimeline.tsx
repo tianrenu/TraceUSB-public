@@ -23,6 +23,7 @@ import AgentActivityGroup from "./AgentActivityGroup";
 import RuntimeFailureGuidance from "./RuntimeFailureGuidance";
 import SafeReadErrorNotice from "./SafeReadErrorNotice";
 import SafeMarkdown from "./SafeMarkdown";
+import { deriveBeginnerTurnPresentation } from "./beginnerTurnPresentation";
 
 type ActiveRun = AgentRunAccepted | AgentRunStatus;
 
@@ -152,7 +153,9 @@ export default function AgentConversationTimeline({
         <div>
           <Typography.Text className="section-kicker">{t("console.timeline.eyebrow")}</Typography.Text>
           <Typography.Title level={4}>{t("console.timeline.title")}</Typography.Title>
-          <Typography.Text type="secondary">{t("console.timeline.description")}</Typography.Text>
+          <Typography.Text type="secondary" className="console-timeline-description">
+            {t("console.timeline.description")}
+          </Typography.Text>
         </div>
         {historySummary && (
           <Tag color={historySummary.history_integrity_status === "degraded" ? "gold" : "blue"}>
@@ -247,7 +250,8 @@ export default function AgentConversationTimeline({
         <div className="console-timeline-list">
           {chronologicalTurns.map((turn) => {
             const isLatest = turn.turn_id === latestTurnId;
-            const primaryTurnArtifact = turn.terminal_artifact ?? turn.turn_artifact;
+            const presentation = deriveBeginnerTurnPresentation(turn);
+            const beginnerConfirmed = presentation.trust === "confirmed";
             return (
               <article
                 className={`console-timeline-turn ${isLatest ? "is-latest" : ""}`}
@@ -261,7 +265,7 @@ export default function AgentConversationTimeline({
                 </div>
                 <div
                   className={`console-assistant-message ${
-                    turn.confirmed_fact ? "semantic-confirmed" : "semantic-advisory"
+                    beginnerConfirmed ? "semantic-confirmed" : "semantic-advisory"
                   }`}
                 >
                   <Space wrap size={6} className="console-timeline-message-heading">
@@ -283,56 +287,74 @@ export default function AgentConversationTimeline({
                   />
                   <Space wrap className="console-turn-summary">
                     <Tag
-                      color={turn.confirmed_fact ? "green" : "purple"}
+                      color={beginnerConfirmed ? "green" : "purple"}
                       className="console-turn-trust-label"
                     >
-                      {turn.confirmed_fact
+                      {beginnerConfirmed
                         ? t("console.chat.evidenceConfirmed")
                         : t("console.chat.advisory")}
                     </Tag>
                     <Tag color="cyan">
                       {t("console.chat.toolsSummary", { count: turn.tool_calls.length })}
                     </Tag>
-                    <Tag color="blue">
-                      {t("console.chat.evidenceSummary", { count: turn.evidence_refs.length })}
+                    <Tag color={presentation.evidenceCount > 0 ? "blue" : "default"}>
+                      {presentation.evidenceCount > 0
+                        ? t("console.turnPresentation.evidenceCount", {
+                            count: presentation.evidenceCount
+                          })
+                        : t("console.turnPresentation.evidenceNone")}
                     </Tag>
-                    {primaryTurnArtifact?.rel_path && (
+                    {presentation.recordSaved && (
                       <Tag color="geekblue">{t("console.timeline.artifactReady")}</Tag>
                     )}
-                    {turn.blockers.length > 0 && (
+                    {presentation.blockerCount > 0 && (
                       <Tag color="gold">
-                        {t("console.timeline.blockerCount", { count: turn.blockers.length })}
+                        {t("console.turnPresentation.blockerCount", {
+                          count: presentation.blockerCount
+                        })}
                       </Tag>
                     )}
                   </Space>
 
-                  {isLatest && turn.blockers.length > 0 && (
+                  {isLatest && presentation.blockerCount > 0 && (
                     <div className="console-timeline-latest-guidance console-turn-blockers">
-                      <Typography.Text strong>{t("console.turn.blockers")}</Typography.Text>
+                      <Typography.Text strong>
+                        {t("console.turnPresentation.blockersTitle")}
+                      </Typography.Text>
                       <List
                         size="small"
-                        dataSource={turn.blockers}
+                        dataSource={presentation.blockers}
                         renderItem={(item) => (
-                          <List.Item>
+                          <List.Item key={`${item.titleKey}-${item.sourceIndex}`}>
                             <Alert
                               type="warning"
                               showIcon
                               className="full-width"
-                              message={item.title}
-                              description={item.message}
+                              message={t(item.titleKey)}
+                              description={
+                                item.useSourceMessage &&
+                                turn.blockers[item.sourceIndex]?.message.trim()
+                                  ? turn.blockers[item.sourceIndex].message
+                                  : t(item.descriptionKey)
+                              }
                             />
                           </List.Item>
                         )}
                       />
                     </div>
                   )}
-                  {isLatest && turn.next_suggestions.length > 0 && (
+                  {isLatest && presentation.followUpKeys.length > 0 && (
                     <div className="console-timeline-latest-guidance console-turn-suggestions">
-                      <Typography.Text strong>{t("console.turn.suggestions")}</Typography.Text>
+                      <Typography.Text strong>
+                        {t("console.turnPresentation.followUpsTitle")}
+                      </Typography.Text>
                       <Space wrap>
-                        {turn.next_suggestions.map((suggestion) => (
-                          <Button key={suggestion} onClick={() => onSuggestion(suggestion)}>
-                            {suggestion}
+                        {presentation.followUpKeys.map((suggestionKey) => (
+                          <Button
+                            key={suggestionKey}
+                            onClick={() => onSuggestion(t(suggestionKey))}
+                          >
+                            {t(suggestionKey)}
                           </Button>
                         ))}
                       </Space>

@@ -294,8 +294,8 @@ const zhCN = {
   "console.timeline.truncatedDescription":
     "当前展示最近 {count} 个有效 Turn；当前案件总计 {total} 个 Run。完整记录仍保留在案件中。",
   "console.timeline.latest": "当前",
-  "console.timeline.artifactReady": "已有交付记录",
-  "console.timeline.blockerCount": "阻塞 {count}",
+  "console.timeline.artifactReady": "本轮记录已保存",
+  "console.timeline.blockerCount": "还缺 {count} 项信息",
   "console.timeline.openDetails": "查看本轮详情",
   "console.timeline.activeTitle": "调查仍在运行",
   "console.timeline.status.active": "运行中",
@@ -1068,6 +1068,25 @@ const zhCN = {
   "console.turn.blockers": "阻塞项",
   "console.turn.blockersEmpty": "暂无blocker",
   "console.turn.suggestions": "下一步建议",
+  "console.turnPresentation.evidenceNone": "尚未引用可核验材料",
+  "console.turnPresentation.evidenceCount": "引用 {count} 条可核验材料",
+  "console.turnPresentation.blockerCount": "还缺 {count} 项信息",
+  "console.turnPresentation.blockersTitle": "还缺什么",
+  "console.turnPresentation.blocker.customerInput": "需要补充材料",
+  "console.turnPresentation.blocker.customerInputDescription":
+    "请补充当前调查所需的原始材料；补充后仍需重新核验。",
+  "console.turnPresentation.blocker.unknown": "调查暂时无法继续",
+  "console.turnPresentation.blocker.unknownDescription":
+    "当前记录没有提供可安全展示的具体原因，请打开本轮详情核对。",
+  "console.turnPresentation.followUpsTitle": "下一句可以这样问",
+  "console.turnPresentation.followUp.missingMaterials":
+    "请把当前缺少的材料按优先级列出，并说明从哪里获取。",
+  "console.turnPresentation.followUp.knownUnknown":
+    "请分别说明目前知道什么、不能确认什么，以及最优先的下一步。",
+  "console.turnPresentation.followUp.explainEvidence":
+    "请用普通语言说明每条结论分别由哪些材料支持。",
+  "console.turnPresentation.followUp.nextPriority":
+    "请告诉我现在最优先验证的一件事，以及需要什么材料。",
   "console.runtime.title": "Runtime Agent Run",
   "console.runtime.compactTitle": "调查状态",
   "console.runtime.runId": "Run ID",
@@ -2793,8 +2812,8 @@ const enUS: Record<I18nKey, string> = {
   "console.timeline.truncatedDescription":
     "Showing the most recent {count} valid turn(s); {total} Run(s) exist in the current Case. Full authority remains in the Case.",
   "console.timeline.latest": "Current",
-  "console.timeline.artifactReady": "Delivery record available",
-  "console.timeline.blockerCount": "{count} blocker(s)",
+  "console.timeline.artifactReady": "Turn record saved",
+  "console.timeline.blockerCount": "{count} item(s) still needed",
   "console.timeline.openDetails": "View turn details",
   "console.timeline.activeTitle": "Investigation is still running",
   "console.timeline.status.active": "Active",
@@ -3595,6 +3614,25 @@ const enUS: Record<I18nKey, string> = {
   "console.turn.blockers": "Blockers",
   "console.turn.blockersEmpty": "No blocker",
   "console.turn.suggestions": "Next suggestions",
+  "console.turnPresentation.evidenceNone": "No verifiable material is cited yet",
+  "console.turnPresentation.evidenceCount": "Cites {count} verifiable material item(s)",
+  "console.turnPresentation.blockerCount": "{count} information item(s) still needed",
+  "console.turnPresentation.blockersTitle": "What is still needed",
+  "console.turnPresentation.blocker.customerInput": "More material is needed",
+  "console.turnPresentation.blocker.customerInputDescription":
+    "Add the original material needed for this investigation. It must still be verified after import.",
+  "console.turnPresentation.blocker.unknown": "The investigation cannot continue yet",
+  "console.turnPresentation.blocker.unknownDescription":
+    "The current record has no specific reason that can be shown safely. Open turn details to review it.",
+  "console.turnPresentation.followUpsTitle": "A useful next question",
+  "console.turnPresentation.followUp.missingMaterials":
+    "List the missing materials by priority and tell me where to obtain each one.",
+  "console.turnPresentation.followUp.knownUnknown":
+    "Separate what is known from what cannot be confirmed, then give me the highest-priority next step.",
+  "console.turnPresentation.followUp.explainEvidence":
+    "Explain in plain language which material supports each conclusion.",
+  "console.turnPresentation.followUp.nextPriority":
+    "Tell me the single highest-priority check now and what material it requires.",
   "console.runtime.title": "Runtime Agent Run",
   "console.runtime.compactTitle": "Investigation status",
   "console.runtime.runId": "Run ID",

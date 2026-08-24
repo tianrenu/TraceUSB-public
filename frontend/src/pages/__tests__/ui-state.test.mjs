@@ -47,6 +47,9 @@ const actionPolicyPresentationPolicy = await loadTypeScriptPolicy(
 const recoveryPresentationPolicy = await loadTypeScriptPolicy(
   "components/recoveryPresentation.ts"
 );
+const beginnerTurnPresentationPolicy = await loadTypeScriptPolicy(
+  "components/beginnerTurnPresentation.ts"
+);
 
 function rgbFromHex(hex) {
   const value = hex.replace("#", "");
@@ -2929,8 +2932,8 @@ test("Durable conversation timeline keeps terminal authority and newest-first co
   assert.match(timelineSource, /result_status === "invalid"/);
   assert.match(timelineSource, /!activeRun\s*&&\s*activeHistoryRuns/);
   assert.match(timelineSource, /result_status/);
-  assert.match(timelineSource, /isLatest && turn\.next_suggestions\.length > 0/);
-  assert.match(timelineSource, /onSuggestion\(suggestion\)/);
+  assert.match(timelineSource, /isLatest && presentation\.followUpKeys\.length > 0/);
+  assert.match(timelineSource, /onSuggestion\(t\(suggestionKey\)\)/);
   assert.match(timelineSource, /onSelectTurn\(turn\.turn_id\)/);
   assert.match(timelineSource, /historySummary\?\.truncated/);
   assert.match(timelineSource, /historyError/);
@@ -3206,7 +3209,11 @@ test("Beginner investigation start preserves the durable objective and uses exis
   assert.match(consoleSource, /investigationObjective=\{durableInvestigationObjective\}/);
   assert.match(consoleSource, /materialState=\{beginnerMaterialState\}/);
   assert.doesNotMatch(consoleSource, /materialCount=\{attachments\.length\}/);
-  assert.match(consoleSource, /onAddMaterials=\{\(\) => attachmentInputRef\.current\?\.click\(\)\}/);
+  assert.doesNotMatch(beginnerSource, /onAddMaterials|console\.chat\.attachmentButton/);
+  assert.match(
+    consoleSource,
+    /hideAction=\{showBeginnerStart && nextStepModel\.action\.kind === "add_materials"\}/
+  );
   assert.match(consoleSource, /data-beginner-start=\{showBeginnerStart\}/);
   assert.match(consoleSource, /shouldShowBeginnerStart\([\s\S]*?beginnerStartMode,[\s\S]*?nextStepModel\.state/);
   assert.doesNotMatch(consoleSource, /<LazyBeginnerInvestigationStart[\s\S]{0,1000}submit\(/);
@@ -3800,6 +3807,114 @@ test("beginner recovery presentation hides raw errors and explains action policy
     "read_case_identity_mismatch"
   );
   assert.equal(safeReadDiagnostic("provider secret=must-not-leak"), "read_failed");
+});
+
+test("beginner Turn presentation is field-derived, fail-closed, and never consumes raw suggestions", () => {
+  const { deriveBeginnerTurnPresentation } = beginnerTurnPresentationPolicy;
+  const source = readSource("components/beginnerTurnPresentation.ts");
+  const timelineSource = readSource("components/AgentConversationTimeline.tsx");
+  const consoleSource = readPageSource("AIInvestigationConsole.tsx");
+  const beginnerSource = readSource("components/BeginnerInvestigationStart.tsx");
+  const catalog = readSource("i18n/catalog.ts");
+  const styles = readSource("styles.css");
+
+  assert.deepEqual(
+    deriveBeginnerTurnPresentation({
+      confirmed_fact: false,
+      evidence_refs: [],
+      blockers: []
+    }),
+    {
+      trust: "advisory",
+      evidenceCount: 0,
+      blockerCount: 0,
+      blockers: [],
+      followUpKeys: [
+        "console.turnPresentation.followUp.missingMaterials",
+        "console.turnPresentation.followUp.knownUnknown"
+      ],
+      recordSaved: false
+    }
+  );
+  assert.deepEqual(
+    deriveBeginnerTurnPresentation({
+      confirmed_fact: true,
+      evidence_refs: ["EV-1"],
+      blockers: [],
+      terminal_artifact: { rel_path: "artifacts/turn.json" }
+    }),
+    {
+      trust: "confirmed",
+      evidenceCount: 1,
+      blockerCount: 0,
+      blockers: [],
+      followUpKeys: [
+        "console.turnPresentation.followUp.explainEvidence",
+        "console.turnPresentation.followUp.nextPriority"
+      ],
+      recordSaved: true
+    }
+  );
+  assert.equal(
+    deriveBeginnerTurnPresentation({
+      confirmed_fact: true,
+      evidence_refs: [],
+      blockers: []
+    }).trust,
+    "advisory"
+  );
+  const blockers = deriveBeginnerTurnPresentation({
+    confirmed_fact: false,
+    evidence_refs: [],
+    blockers: [
+      { blocker_id: "BLOCKER-1", title: "customer_input_required" },
+      { blocker_id: "future_internal_code" }
+    ]
+  }).blockers;
+  assert.deepEqual(blockers[0], {
+    sourceIndex: 0,
+    titleKey: "console.turnPresentation.blocker.customerInput",
+    descriptionKey: "console.turnPresentation.blocker.customerInputDescription",
+    useSourceMessage: true
+  });
+  assert.deepEqual(blockers[1], {
+    sourceIndex: 1,
+    titleKey: "console.turnPresentation.blocker.unknown",
+    descriptionKey: "console.turnPresentation.blocker.unknownDescription",
+    useSourceMessage: false
+  });
+
+  assert.doesNotMatch(source, /next_suggestions|assistant_message|tool_calls/);
+  assert.doesNotMatch(timelineSource, /turn\.next_suggestions/);
+  assert.match(timelineSource, /deriveBeginnerTurnPresentation\(turn\)/);
+  assert.match(timelineSource, /onSuggestion\(t\(suggestionKey\)\)/);
+  assert.doesNotMatch(timelineSource, /onSuggestion\([\s\S]{0,80}submit\(/);
+  assert.match(consoleSource, /data-conversation-first=\{conversationFirst \? "true" : "false"\}/);
+  assert.match(
+    consoleSource,
+    /turns\.length > 0 \|\|[\s\S]{0,80}?activeRun \|\|[\s\S]{0,80}?loading \|\|[\s\S]{0,120}?pendingActionApprovals\.length > 0 \|\|[\s\S]{0,120}?pendingConfirmations\.length > 0/
+  );
+  assert.match(consoleSource, /!nextStepOwnsMaterialAction && \(/);
+  assert.doesNotMatch(beginnerSource, /onAddMaterials|attachmentButton/);
+  assert.match(
+    styles,
+    /data-conversation-first="true"\] \.console-workbench-grid\s*\{\s*order:\s*4;/
+  );
+  assert.match(
+    styles,
+    /data-conversation-first="true"\] \.console-composer\s*\{\s*order:\s*5;[\s\S]*?position:\s*static;[\s\S]*?bottom:\s*auto;/
+  );
+  assert.match(styles, /data-conversation-first="true"[\s\S]{0,180}console-timeline-description[\s\S]{0,60}display:\s*none/);
+  assert.match(
+    styles,
+    /@media \(max-width: 760px\)[\s\S]*?data-conversation-first="true"\] \.console-timeline-heading\s*\{\s*display:\s*none;/
+  );
+  assert.match(catalog, /"console\.timeline\.artifactReady": "本轮记录已保存"/);
+  assert.match(catalog, /"console\.timeline\.artifactReady": "Turn record saved"/);
+  assert.match(catalog, /尚未引用可核验材料/);
+  assert.match(catalog, /No verifiable material is cited yet/);
+  assert.match(catalog, /下一句可以这样问/);
+  assert.match(catalog, /A useful next question/);
 });
 
 test("investigation next-step strip stays single-action, bilingual, and side-effect free", () => {

@@ -1,4 +1,29 @@
-<!-- traceusb:latest_completed_slice id=beginner-recovery-and-trust-language-v1 -->
+<!-- traceusb:latest_completed_slice id=beginner-first-result-understanding-v1 -->
+
+## 2026-08-24 Beginner First Result Understanding v1（completed source/local synthetic）
+
+AI Investigation Console已关闭首个有效Turn落在Composer之后的主要新手缺陷。无Turn继续Composer-first；有Turn、
+active Run、loading或pending operator decision时先显示结果/决定，Composer位于结果之后并退出sticky。空态只保留
+Composer的ChatGPT-like材料入口；非空态若next-step已有`add_materials`，Composer不重复同一CTA。
+
+latest Turn默认面使用pure field-derived projector：0 Evidence显示“尚未引用可核验材料”，Artifact显示“本轮记录
+已保存”，blocker count显示“还缺N项信息”。closed `customer_input_required`映射为“需要补充材料”，unknown code
+fail closed；backend raw `next_suggestions`不再进入默认面，fixed双语追问只填Composer、不自动发送。raw code、raw
+suggestion和完整Tool/Artifact/Run authority仍可在显式技术详情中复核。
+
+验证：frontend UI-state=`175 passed`、case-fencing=`6 passed`、build/bundle=`pass`，Console=`488444 bytes`、
+largest vendor=`498237 bytes`、Timeline=`16189 bytes`；backend direct=`43 passed / 1 warning`。Browser completed
+Turn与empty state覆盖zh-CN/en-US、1280x720/390x844；assistant top由基线约`680/954px`收敛为zh=`447/570px`、
+en=`463/673px`，每状态材料CTA=`1`、no horizontal overflow、fresh console=`0/0`。follow-up前后
+Audit/Run/ToolCall/Evidence/Command=`3/1/1/0/0`不变。ignored evidence=`build/browser-qa/
+beginner-first-result-understanding-final-20260824T023340Z/browser-qa.json`。
+
+本切片未调用MiniMax/provider、Claude Code，未执行Command/上传/领域mutation，尚未push/remote CI/merge；只证明
+source/local synthetic UX，不代表所有简单调查、真实客户、physical cross-host、code signing、public binary或
+release acceptance。主Backend已恢复`CASE-20260824-BEGINNER-HARDEN`。下一轮优先用包含至少1条synthetic
+Evidence的completed Turn验证“依据—结论—下一步”闭环，不新增第43个Tool。
+
+---
 
 ## 2026-08-24 Beginner Recovery and Trust Language v1（completed source/local synthetic）
 

@@ -4817,6 +4817,22 @@ body {
   padding: 18px;
 }
 
+.investigation-console[data-conversation-first="true"] .console-workbench-grid {
+  order: 4;
+}
+
+.investigation-console[data-conversation-first="true"] .console-composer {
+  order: 5;
+  position: static;
+  bottom: auto;
+}
+
+.investigation-console[data-conversation-first="true"]
+  .console-timeline-heading
+  .console-timeline-description {
+  display: none;
+}
+
 .console-drawer-target-notice {
   margin-bottom: 14px;
   scroll-margin-top: 12px;
@@ -4969,6 +4985,10 @@ body {
 }
 
 @media (max-width: 760px) {
+  .investigation-console[data-conversation-first="true"] .console-timeline-heading {
+    display: none;
+  }
+
   .console-chat-header {
     align-items: stretch;
     flex-direction: column;
