@@ -40,7 +40,10 @@ const STATE_KEYS: Record<InvestigationNextStepState, I18nKey> = {
   material_processing: "console.nextStep.state.materialProcessing",
   add_materials: "console.nextStep.state.addMaterials",
   start_with_materials: "console.nextStep.state.startWithMaterials",
+  select_case_material: "console.nextStep.state.selectCaseMaterial",
   start_with_evidence: "console.nextStep.state.startWithEvidence",
+  verify_pending_findings: "console.nextStep.state.verifyPendingFindings",
+  continue_with_materials: "console.nextStep.state.continueWithMaterials",
   blocked: "console.nextStep.state.blocked",
   delivery_review: "console.nextStep.state.deliveryReview",
   continue_investigation: "console.nextStep.state.continueInvestigation"
@@ -62,6 +65,7 @@ const DETAILS_ACTION_KEYS: Record<
   authority: "console.nextStep.action.openAuthority",
   decision: "console.nextStep.action.openDecision",
   blocker: "console.nextStep.action.openBlocker",
+  materials: "console.nextStep.action.openMaterials",
   delivery: "console.nextStep.action.openDelivery"
 };
 

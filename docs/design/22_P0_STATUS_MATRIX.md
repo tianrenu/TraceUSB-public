@@ -17,6 +17,42 @@
 本节保留 P0 release baseline 验证快照。P0 release-candidate 之后的 P1 增量切片和 release-level checkpoint 记录在后续 `2.x` 小节；最新恢复入口见 `docs/dev/CURRENT_STATE.md`，未来目标见 `docs/dev/ROADMAP.md`。
 2026-07-26 当前阶段表述为：P1 feature-rich release-candidate 已有本机、simulated media、真实F: SSD同主机，以及Windows 10 VMware Guest virtual-host / cross-OS-instance evidence；不同物理电脑的cross-host handoff仍需外部执行证据，不能由VM验证替代。
 
+### 2.0.36 Beginner Result Continuation v1（2026-08-24，source/local synthetic PASS）
+
+AI Investigation Console把Evidence-backed正常结果后的same-Run advisory与message-scoped material selection接入既有
+next-step projector。没有本次材料时，默认下一步直接说明需要补充同一时间、账号、主机或网络目标相关的日志、告警
+或截图，唯一CTA打开existing file picker；材料加入本次消息后改为`focus_composer`，明确只有显式发送后AI才会重新
+核验。投影只消费already Case/Run-fenced `deriveBeginnerEvidenceResult()` boolean，不解析assistant narrative、raw
+suggestion或Tool结果。相关latest Turn存在时，Findings loading/error也进入fail-closed next-step；refresh复用既有
+read-epoch fence重读Findings。
+
+Case中未选择的历史staged attachment不再触发`start_with_materials`假ready，而是进入`select_case_material`；typed
+`materials` target打开existing详情、展开技术工作台并把焦点/滚动直接带到Case材料选择区。选择只改变ephemeral
+turn selection，不自动导入Evidence、解除advisory/blocker、发送Chat、创建Run/Claim/Task/Command或confirmed fact。
+既有Case mismatch、read failure、degraded/invalid、outcome unknown、decision、active Run、processing与blocker优先级
+保持；blocker早于新增presentation input validation，非法count不能覆盖真实blocker。historical-staged材料入口由
+next-step独占，fresh/no-Turn staged仍保留三步新手起步面。
+
+frontend UI-state=`176 passed`、case-fencing=`6 passed`、TypeScript/Vite build与bundle Gate通过，Console=
+`494198 bytes`、Timeline=`18810 bytes`、largest vendor=`498237 bytes`；backend staged attachment/turn materials direct=
+`16 passed / 1 warning`、Runtime config=`10 passed`、exact 42-tool wire schema=`1 passed`。compileall、docs governance与
+diff check通过。
+
+Browser在最终Console chunk（`494198 bytes`，SHA256=`979A5AB33D4BF969D8E477BCA9F9791FB225BB8F7662FB893ACF502530866A72`）
+上使用复制的provider-free fixture。无staged、historical-staged、fresh/no-Turn staged、selected四态各覆盖
+zh-CN/en-US × 1280×720/390×844：matrix=`16/16`、focus=`4/4`、6个tab console=`0/0`、无横向溢出；CTA分别
+严格为`添加材料 / Add material`、`选择已有材料 / Choose existing material`、`回到输入框 / Return to input`。
+两个隔离fixture各staged同一tracked `15_linux_auth.log`，只有existing attachment POST；结果DB
+Audit/Run/ToolCall/Evidence/Command/Attachment=`6/1/3/1/0/0 → 7/1/3/1/0/1`，no-Turn=`2/0/0/0/0/0 →
+3/0/0/0/0/1`，Chat/Command POST=`0/0`。source/staged均为434 bytes且SHA256=
+`CF21A3378E8398187537E80EC30DA4AC9452BBBFEB10BC2E3E426F058A88AF61`；选择不写DB。ignored evidence=
+`build/browser-qa/beginner-result-continuation-current-final-20260824T124430/browser-qa.json`，SHA256=
+`B8F281F47A54C9D4CE5710F5F85B23E4209D29928188FB7D6F820A8C7F86F419`，verifier=`17/17 pass`，QA进程/端口已清理。
+
+本切片未点击Send/Enter，未调用MiniMax/provider或Claude Code，未执行Command、创建Evidence/Run/Claim或push/remote
+CI/merge；不形成真实客户、physical cross-host、code signing、public binary或release acceptance。详细契约见
+`docs/design/123_BEGINNER_RESULT_CONTINUATION_V1.md`。
+
 ### 2.0.35 Beginner Evidence-Backed Result Summary v1（2026-08-24，source/local synthetic PASS）
 
 AI Investigation Console现在把latest Turn与current-Case Findings按exact Run authority关联：只有

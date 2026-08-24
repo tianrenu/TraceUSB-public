@@ -1,4 +1,33 @@
-<!-- traceusb:latest_completed_slice id=beginner-evidence-backed-result-summary-v1 -->
+<!-- traceusb:latest_completed_slice id=beginner-result-continuation-v1 -->
+
+## 2026-08-24 Beginner Result Continuation v1（completed source/local synthetic）
+
+Evidence-backed正常结果后的下一步已从泛化“查看详情”收敛为可直接补料的单一路径。Console只复用latest Turn
+current-Case exact same-Run合法advisory projection，不解析narrative/raw suggestion；没有本次材料时显示具体材料类别与
+唯一`添加材料`，已有message-scoped selection后改为`回到输入框`，明确只有显式发送后AI才会重新核验，上传/选择
+本身不解除advisory、blocker或形成confirmed fact。
+
+历史staged attachment不再被误写为本次消息ready；新`select_case_material`状态用typed `materials` target直接打开
+existing Drawer、聚焦并滚动到Case材料区。选择现有材料只改变ephemeral turn selection；既有Case mismatch、read
+failure、degraded/invalid、outcome unknown、decision、active Run、processing与blocker优先级保持。提交前审计补齐
+相关Turn的Findings loading/error fail-closed与refresh重读，确保非法presentation count不能覆盖blocker，并修复了
+historical-staged竞争材料CTA和fresh/no-Turn新手面板退化。
+
+验证：frontend UI-state=`176 passed`、case-fencing=`6 passed`、build/bundle=`pass`，Console=`494198 bytes`、
+Timeline=`18810 bytes`、largest vendor=`498237 bytes`；backend staged attachment/turn materials direct=`16 passed /
+1 warning`，Runtime config=`10 passed`、exact 42-tool wire schema=`1 passed`。最终Browser把无staged、historical-staged、
+fresh/no-Turn staged、selected四态各做zh-CN/en-US × 1280×720/390×844：matrix=`16/16`、focus=`4/4`、
+6 tab console=`0/0`、无overflow。两个隔离fixture各只有1次existing attachment POST，结果DB
+`6/1/3/1/0/0 → 7/1/3/1/0/1`，no-Turn DB=`2/0/0/0/0/0 → 3/0/0/0/0/1`，Chat/Command POST=`0/0`。
+ignored evidence=`build/browser-qa/beginner-result-continuation-current-final-20260824T124430/browser-qa.json`，SHA256=
+`B8F281F47A54C9D4CE5710F5F85B23E4209D29928188FB7D6F820A8C7F86F419`，verifier=`17/17 pass`。compileall、
+docs governance与diff check通过。
+
+本切片未点击Send/Enter，未调用MiniMax/provider或Claude Code，未执行Command、创建Evidence/Run/Claim或push/remote
+CI/merge；只证明source/local synthetic UX。下一轮优先审计真实`customer_input_required`/Mission blocker能否原地
+“补充此项材料”或安全说明“暂时拿不到”，继续保持exact 42与全部Evidence/Case/Audit/secret边界。
+
+---
 
 ## 2026-08-24 Beginner Evidence-Backed Result Summary v1（completed source/local synthetic）
 

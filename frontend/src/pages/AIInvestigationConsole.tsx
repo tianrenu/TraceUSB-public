@@ -54,7 +54,10 @@ import {
   type StagedAttachment
 } from "../api/client";
 import ArtifactViewerDrawer from "../components/ArtifactViewerDrawer";
-import type { BeginnerEvidenceMetadata } from "../components/beginnerEvidenceResult";
+import {
+  deriveBeginnerEvidenceResult,
+  type BeginnerEvidenceMetadata
+} from "../components/beginnerEvidenceResult";
 import {
   deriveBeginnerMaterialState,
   deriveBeginnerStartMode,
@@ -324,6 +327,7 @@ function AIInvestigationConsole() {
   const objectivePrefillCaseRef = useRef<string | null>(null);
   const runStreamRef = useRef<HTMLElement | null>(null);
   const detailsTargetRef = useRef<HTMLDivElement | null>(null);
+  const detailsMaterialsRef = useRef<HTMLDivElement | null>(null);
   const historyLoadGeneration = useRef(0);
   const historyReadyGenerationRef = useRef(0);
   const historyReadyCaseRef = useRef<string | null>(null);
@@ -389,6 +393,16 @@ function AIInvestigationConsole() {
     attachmentIntakePending,
     turnMaterials
   });
+  const latestEvidenceResult = deriveBeginnerEvidenceResult({
+    caseId,
+    turnCaseId: latestTurn?.case_id ?? "",
+    runId: latestTurn?.runtime_context?.run_id,
+    findings,
+    evidence: findingEvidenceMetadata
+  });
+  const sameRunFindingAuthorityRequired = Boolean(
+    latestTurn?.case_id === caseId && latestTurn.runtime_context?.run_id
+  );
   const nextStepModel = deriveInvestigationNextStep({
     caseId,
     refreshing: nextStepRefreshing,
@@ -404,6 +418,11 @@ function AIInvestigationConsole() {
     attachmentLoading,
     attachmentError: Boolean(attachmentError),
     attachmentIntakePending,
+    findingsLoading: sameRunFindingAuthorityRequired && findingsLoading,
+    findingsError: sameRunFindingAuthorityRequired && Boolean(findingsError),
+    hasSameRunAdvisoryFinding:
+      latestEvidenceResult.advisory.length + latestEvidenceResult.advisoryOverflow > 0,
+    selectedTurnMaterialCount: turnMaterials.length,
     pendingConfirmationCount: pendingConfirmations.length,
     confirmationAuthorityState,
     pendingApprovalCount: pendingActionApprovals.length,
@@ -421,7 +440,9 @@ function AIInvestigationConsole() {
       pendingConfirmations.length > 0
   );
   const nextStepOwnsMaterialAction =
-    !showBeginnerStart && nextStepModel.action.kind === "add_materials";
+    (!showBeginnerStart && nextStepModel.action.kind === "add_materials") ||
+    (nextStepModel.action.kind === "open_details" &&
+      nextStepModel.action.target === "materials");
 
   const refreshMission = async (
     generation = requestGeneration.current,
@@ -850,10 +871,12 @@ function AIInvestigationConsole() {
         attachmentToken,
         attachmentReadGeneration.current
       );
+      const findingsRequest = refreshFindings(generation, targetCaseId);
       const results = await Promise.allSettled([
         missionRequest,
         historyRequest,
-        attachmentRequest
+        attachmentRequest,
+        findingsRequest
       ]);
       if (
         nextStepRefreshGeneration.current !== refreshToken ||
@@ -1097,7 +1120,10 @@ function AIInvestigationConsole() {
   const openTaskDrawer = (target: InvestigationDetailsTarget = "overview") => {
     setDetailsTarget(target);
     setDrawerTechnicalOpen(
-      target === "overview" || target === "decision" || target === "delivery"
+      target === "overview" ||
+        target === "decision" ||
+        target === "materials" ||
+        target === "delivery"
     );
     setTaskDrawerOpen(true);
   };
@@ -2814,12 +2840,18 @@ function AIInvestigationConsole() {
           open={taskDrawerOpen}
           onClose={() => setTaskDrawerOpen(false)}
           afterOpenChange={(open) => {
-            if (!open || detailsTarget === "overview") {
+            if (!open) {
               return;
             }
             window.requestAnimationFrame(() => {
-              detailsTargetRef.current?.focus({ preventScroll: true });
-              detailsTargetRef.current?.scrollIntoView({
+              const target =
+                detailsTarget === "materials"
+                  ? detailsMaterialsRef.current
+                  : detailsTarget === "overview"
+                    ? null
+                    : detailsTargetRef.current;
+              target?.focus({ preventScroll: true });
+              target?.scrollIntoView({
                 behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
                   ? "auto"
                   : "smooth",
@@ -3201,7 +3233,13 @@ function AIInvestigationConsole() {
             )}
           </div>
 
-          <div className="panel console-rail-panel semantic-evidence">
+          <div
+            ref={detailsMaterialsRef}
+            className="panel console-rail-panel semantic-evidence"
+            role="region"
+            aria-label={t("console.attachment.title")}
+            tabIndex={-1}
+          >
             <div className="console-rail-panel-heading">
               <div>
                 <Typography.Title level={5}>{t("console.attachment.title")}</Typography.Title>

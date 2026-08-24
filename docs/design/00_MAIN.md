@@ -375,6 +375,7 @@ Markdown/DOCX/PDF Final Report 的 `Response Guidance / 处置建议` 章节。�
 * [120_BEGINNER_RECOVERY_AND_TRUST_LANGUAGE_V1.md](120_BEGINNER_RECOVERY_AND_TRUST_LANGUAGE_V1.md)：新手可信语言、closed read diagnostics、First-Run fail-closed恢复、定向blocker详情与技术信息渐进披露契约
 * [121_BEGINNER_FIRST_RESULT_UNDERSTANDING_V1.md](121_BEGINNER_FIRST_RESULT_UNDERSTANDING_V1.md)：首个有效Turn的conversation-first布局、field-derived人话投影、single材料CTA与no-auto-send追问契约
 * [122_BEGINNER_EVIDENCE_BACKED_RESULT_SUMMARY_V1.md](122_BEGINNER_EVIDENCE_BACKED_RESULT_SUMMARY_V1.md)：latest Turn同Run item-level confirmed/advisory分栏、Evidence filename人话追溯与Turn narrative不升级契约
+* [123_BEGINNER_RESULT_CONTINUATION_V1.md](123_BEGINNER_RESULT_CONTINUATION_V1.md)：same-Run待复核结果到message-scoped补料、显式继续与历史staged材料不假ready契约
 
 ---
 

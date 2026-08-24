@@ -251,9 +251,16 @@ const zhCN = {
   "console.nextStep.state.materialProcessing": "材料正在上传或等待你选择压缩包用途，完成后再发送。",
   "console.nextStep.state.addMaterials":
     "当前还没有可追溯材料。可以先添加截图或日志，也可以直接在输入框描述事件。",
-  "console.nextStep.state.startWithMaterials": "材料已放入案件；现在告诉 AI 你想确认什么。",
+  "console.nextStep.state.startWithMaterials":
+    "材料已加入本次消息。只有显式发送后，AI 才会开始核验。",
+  "console.nextStep.state.selectCaseMaterial":
+    "案件里有已上传但尚未加入本次消息的材料。打开详情，选择要让 AI 继续查看的材料。",
   "console.nextStep.state.startWithEvidence":
     "案件已有可追溯材料，但还没有开始调查；请描述想确认的问题。",
+  "console.nextStep.state.verifyPendingFindings":
+    "本轮仍有待确认判断。请补充能核对同一时间、账号、主机或网络目标的日志、告警或截图。",
+  "console.nextStep.state.continueWithMaterials":
+    "补充材料已加入本次消息。显式发送后 AI 才会重新核验；当前待确认判断不会因上传自动变成事实。",
   "console.nextStep.state.blocked": "调查正在等待补充信息、授权或人工决定，请先查看阻塞原因。",
   "console.nextStep.state.deliveryReview": "已进入结果交付阶段，请先复核结论与报告状态。",
   "console.nextStep.state.continueInvestigation": "可以继续让 AI 关联现有材料，并解释一个明确的下一步。",
@@ -262,6 +269,7 @@ const zhCN = {
   "console.nextStep.action.openAuthority": "查看无法核实的原因",
   "console.nextStep.action.openDecision": "处理待确认事项",
   "console.nextStep.action.openBlocker": "查看缺少什么",
+  "console.nextStep.action.openMaterials": "选择已有材料",
   "console.nextStep.action.openDelivery": "检查结论与报告",
   "console.nextStep.action.openRun": "查看本次进度",
   "console.nextStep.action.addMaterials": "添加材料",
@@ -2781,9 +2789,16 @@ const enUS: Record<I18nKey, string> = {
   "console.nextStep.state.materialProcessing": "Material is uploading or waiting for an archive purpose. Let it finish before sending.",
   "console.nextStep.state.addMaterials":
     "No traceable material is visible yet. Add a screenshot or log, or describe the incident in the input first.",
-  "console.nextStep.state.startWithMaterials": "Material is in the Case. Now tell AI what you want to confirm.",
+  "console.nextStep.state.startWithMaterials":
+    "Material is attached to this message. AI will start verification only after you explicitly send it.",
+  "console.nextStep.state.selectCaseMaterial":
+    "The Case has uploaded material that is not attached to this message. Open details and choose what AI should review next.",
   "console.nextStep.state.startWithEvidence":
     "The Case has traceable material but no investigation yet. Describe the question you want to confirm.",
+  "console.nextStep.state.verifyPendingFindings":
+    "This turn still has an unconfirmed finding. Add a log, alert, or screenshot tied to the same time, account, host, or network target.",
+  "console.nextStep.state.continueWithMaterials":
+    "The additional material is attached to this message. AI will re-check only after you explicitly send it; uploading alone does not confirm the finding.",
   "console.nextStep.state.blocked": "The investigation is waiting for information, authorization, or a human decision. Review the blocker first.",
   "console.nextStep.state.deliveryReview": "The investigation has reached delivery. Review conclusions and report status first.",
   "console.nextStep.state.continueInvestigation": "Continue with AI to correlate the current material and explain one clear next step.",
@@ -2792,6 +2807,7 @@ const enUS: Record<I18nKey, string> = {
   "console.nextStep.action.openAuthority": "See why records cannot be verified",
   "console.nextStep.action.openDecision": "Handle the pending decision",
   "console.nextStep.action.openBlocker": "See what is missing",
+  "console.nextStep.action.openMaterials": "Choose existing material",
   "console.nextStep.action.openDelivery": "Check conclusions and report",
   "console.nextStep.action.openRun": "View this progress",
   "console.nextStep.action.addMaterials": "Add material",

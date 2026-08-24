@@ -1,14 +1,25 @@
 # TraceUSB 开发路线图
 
 <!-- traceusb:runtime_tool_boundary exact=42 -->
-<!-- traceusb:latest_completed_slice id=beginner-evidence-backed-result-summary-v1 -->
+<!-- traceusb:latest_completed_slice id=beginner-result-continuation-v1 -->
 
 本文档用于记录 TraceUSB 的未来目标和优先级。它不是验收矩阵；已实现能力、测试证据和 release 证据以 `docs/design/22_P0_STATUS_MATRIX.md` 为准。当前位置和最近验证以 `docs/dev/CURRENT_STATE.md` 为准。
 
 ## 1. 更新时间
 
 * 更新时间：`2026-08-24 +08:00`
-* 最新完成切片：`Beginner Evidence-Backed Result Summary v1`。latest Turn默认面只关联current-Case exact same-Run
+* 最新完成切片：`Beginner Result Continuation v1`。latest Turn exact same-Run仍有advisory且本次selection为空时，
+  next-step直接显示具体补料维度与唯一`添加材料`；材料加入message-scoped selection后改为`回到输入框`并明确只有
+  显式发送才会重新核验。历史staged attachment不再假ready，而是直达Drawer Case材料选择区；审计后同时补齐
+  Findings读取fail-closed、blocker优先、单材料入口与fresh/no-Turn三步面。frontend=`176 + 6 passed`、build/bundle=
+  `pass`，Console=`494198 bytes`、Timeline=`18810 bytes`、largest=`498237 bytes`；backend direct=`16 passed / 1 warning`，
+  Runtime config/exact 42=`10 + 1 passed`。四态双语双视口Browser matrix=`16/16`、focus=`4/4`、console=`0/0`、无
+  overflow；两次隔离fixture staging均只使Audit/Attachment各+1，Run/ToolCall/Evidence/Command不变，Chat/Command
+  POST=`0/0`。未调用provider/Claude Code，尚未push/remote CI。
+* 当前新手体验恢复点：构造并审计真实`customer_input_required`/Mission blocker，验证用户能否在blocker/result附近
+  直接补充所需材料，或选择“暂时拿不到”并保留限制后继续；随后独立评估把显式粘贴文字保存为Evidence。不得自动
+  解除blocker、发送Chat或新增第43个Tool。
+* 前一完成切片：`Beginner Evidence-Backed Result Summary v1`。latest Turn默认面只关联current-Case exact same-Run
   item-level Findings，并把confirmed/advisory分成“材料支持的判断 / 还不能确认”；Turn narrative继续advisory。
   Evidence filename复用existing Case Evidence read API；item Case错配、读取失败或未解析ref时confirmed fail closed，
   missing/path-like/duplicate filename回退普通材料；默认不显示opaque ID、
@@ -16,9 +27,6 @@
   `490278 bytes`、Timeline=`20126 bytes`、largest=`498237 bytes`；backend=`44 passed / 1 warning`。双语双视口
   Browser直接看到`1 confirmed + 1 advisory + bulletin.txt`、无overflow、fresh console=`0/0`，前后
   Audit/Run/ToolCall/Evidence/Command/Attachment=`6/1/3/1/0/0`不变。未调用provider/Claude Code，尚未push/remote CI。
-* 当前新手体验恢复点：继续用真实Browser审计Evidence-backed正常结果后的行动闭环，优先验证“下一步是否足够具体、
-  用户能否直接补充所需材料并继续”，避免重复CTA或要求理解内部Tool/Claim术语。继续保持no-auto-send、
-  no-auto-Command、Evidence Gate、Case fencing、exact 42与Turn narrative advisory边界。
 * 前一完成切片：`Beginner First Result Understanding v1`。无Turn保持Composer-first，有Turn/active Run/loading/
   pending decision切换为result-first且Composer不再覆盖；0 Evidence、Turn record与blocker使用普通语言，closed
   blocker code映射，backend raw suggestion退出默认面，fixed追问只填不发送。空态和completed状态均只有1个当前

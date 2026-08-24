@@ -64,6 +64,7 @@ export function deriveBeginnerStartMode({
 
 const BEGINNER_START_NEXT_STEP_STATES = new Set([
   "add_materials",
+  "select_case_material",
   "start_with_materials",
   "start_with_evidence"
 ]);

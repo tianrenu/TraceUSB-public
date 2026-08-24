@@ -12,7 +12,13 @@ export type InvestigationNextStepAction =
   | { kind: "refresh" }
   | {
       kind: "open_details";
-      target: "overview" | "authority" | "decision" | "blocker" | "delivery";
+      target:
+        | "overview"
+        | "authority"
+        | "decision"
+        | "blocker"
+        | "materials"
+        | "delivery";
     }
   | { kind: "open_run"; runId: string }
   | { kind: "add_materials" }
@@ -28,7 +34,10 @@ export type InvestigationNextStepState =
   | "material_processing"
   | "add_materials"
   | "start_with_materials"
+  | "select_case_material"
   | "start_with_evidence"
+  | "verify_pending_findings"
+  | "continue_with_materials"
   | "blocked"
   | "delivery_review"
   | "continue_investigation";
@@ -115,6 +124,10 @@ export interface InvestigationNextStepInput {
   attachmentLoading: boolean;
   attachmentError: boolean;
   attachmentIntakePending: boolean;
+  findingsLoading: boolean;
+  findingsError: boolean;
+  hasSameRunAdvisoryFinding: boolean;
+  selectedTurnMaterialCount: number;
   pendingConfirmationCount: number;
   confirmationAuthorityState: "loading" | "available" | "degraded";
   pendingApprovalCount: number;
@@ -185,6 +198,10 @@ export function deriveInvestigationNextStep({
   attachmentLoading,
   attachmentError,
   attachmentIntakePending,
+  findingsLoading,
+  findingsError,
+  hasSameRunAdvisoryFinding,
+  selectedTurnMaterialCount,
   pendingConfirmationCount,
   confirmationAuthorityState,
   pendingApprovalCount,
@@ -212,6 +229,7 @@ export function deriveInvestigationNextStep({
     missionLoading ||
     historyLoading ||
     attachmentLoading ||
+    findingsLoading ||
     !historyReady ||
     confirmationAuthorityState === "loading" ||
     approvalAuthorityState === "loading"
@@ -219,7 +237,14 @@ export function deriveInvestigationNextStep({
     return nextStep("loading", "loading", "neutral", { kind: "none" });
   }
 
-  if (missionError || historyError || attachmentError || !mission || !history) {
+  if (
+    missionError ||
+    historyError ||
+    attachmentError ||
+    findingsError ||
+    !mission ||
+    !history
+  ) {
     return nextStep(
       "unavailable",
       "projection_unavailable",
@@ -335,6 +360,20 @@ export function deriveInvestigationNextStep({
     });
   }
 
+  if (
+    typeof hasSameRunAdvisoryFinding !== "boolean" ||
+    !Number.isInteger(selectedTurnMaterialCount) ||
+    selectedTurnMaterialCount < 0 ||
+    selectedTurnMaterialCount > 8
+  ) {
+    return nextStep(
+      "unavailable",
+      "projection_unavailable",
+      "warning",
+      { kind: "refresh" }
+    );
+  }
+
   const evidenceCount = Math.max(0, mission.coverage.evidence_count);
   const hasImportedEvidence = attachments.some(
     (attachment) =>
@@ -352,9 +391,28 @@ export function deriveInvestigationNextStep({
   const hasStagedMaterial = attachments.some(
     (attachment) => attachment.status === "staged"
   );
-  if (hasStagedMaterial) {
+  if (selectedTurnMaterialCount > 0 && hasSameRunAdvisoryFinding) {
+    return nextStep(phase, "continue_with_materials", "info", {
+      kind: "focus_composer"
+    });
+  }
+
+  if (selectedTurnMaterialCount > 0) {
     return nextStep(phase, "start_with_materials", "info", {
       kind: "focus_composer"
+    });
+  }
+
+  if (hasStagedMaterial) {
+    return nextStep(phase, "select_case_material", "info", {
+      kind: "open_details",
+      target: "materials"
+    });
+  }
+
+  if (hasSameRunAdvisoryFinding) {
+    return nextStep(phase, "verify_pending_findings", "info", {
+      kind: "add_materials"
     });
   }
 

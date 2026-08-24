@@ -7,6 +7,7 @@ export type InvestigationDetailsTarget =
   | "authority"
   | "decision"
   | "blocker"
+  | "materials"
   | "delivery";
 
 interface InvestigationDetailsTargetNoticeProps {
@@ -23,7 +24,7 @@ export default function InvestigationDetailsTargetNotice({
   refreshing
 }: InvestigationDetailsTargetNoticeProps) {
   const { t } = useI18n();
-  if (target === "overview") {
+  if (target === "overview" || target === "materials") {
     return null;
   }
   if (target === "blocker") {
