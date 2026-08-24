@@ -49,6 +49,11 @@ intermediate Runtime backend此前被强制停止，redirected access log没有f
 未调用live MiniMax、Claude Code或Command；不构成真实客户、physical cross-host、code signing、public binary或release
 acceptance。详细契约见`docs/design/126_BEGINNER_END_TO_END_PREFREEZE_ACCEPTANCE_V1.md`。
 
+Public PR `#5`（`https://github.com/tianrenu/TraceUSB-public/pull/5`）的source-ci run `32711830517`三job全绿：
+source-audit与frontend通过，backend full=`2736 passed / 10 skipped / 1 warning`，docs governance=`pass`。PR状态为
+`MERGEABLE/CLEAN`后以merge commit `b0fbebbc4f5bf94c24dcc8d84425cfa4284b877e`进入public `main`。该远端source Gate
+不扩大上述synthetic/physical/code-signing/release边界；current main HEAD的后续source-ci终态以GitHub Actions为准。
+
 ### 2.0.38 Beginner Blocker Material Ready v1（2026-08-24，source/local synthetic PASS）
 
 exact current-Case `task_blocker + waiting_customer + task_id`继续复用设计124的Mission read epoch与Case fence；在其成立后，

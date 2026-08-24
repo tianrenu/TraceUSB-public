@@ -13,7 +13,9 @@
   Review/brief Report → 补料不自动Send/resume → backend重启恢复。真实pinned Runtime exact 5 Tool顺序完成；唯一Claim
   accepted/confirmed但只确认synthetic marker，唯一Task保持waiting_customer。frontend=`177 + 6 passed`、build/bundle=
   `pass`，backend focused/direct=`196 + 253 passed / 1 warning`，durable verifier=`22/22 pass`；双语双视口overflow=`0`、
-  console=`0/0`。没有产品代码缺陷或新增能力；未调用live MiniMax、Claude Code或Command，尚未push/remote CI。
+  console=`0/0`。没有产品代码缺陷或新增能力；未调用live MiniMax、Claude Code或Command。Public PR `#5` run
+  `32711830517`三job全绿（backend=`2736 passed / 10 skipped / 1 warning`），已merge为public main
+  `b0fbebbc4f5bf94c24dcc8d84425cfa4284b877e`；current main HEAD的source-ci终态继续以GitHub Actions为准。
 * 当前新手体验恢复点：beginner主路径的独立切片与同Case pre-freeze acceptance均已闭合。除非后续发现P0/P1缺陷或获得
   明确现场闭环证据，不继续堆叠独立CTA、第43个Tool、新schema或analyzer；保持exact 42 frozen。
 * 前一完成切片：`Beginner Result Continuation v1`。latest Turn exact same-Run仍有advisory且本次selection为空时，

@@ -45,5 +45,7 @@ base：0f82eb1
 - backend focused=`196 passed / 1 warning`、direct regression=`253 passed / 1 warning`；exact 42、docs governance、
   compileall与diff check通过。warning为既有Starlette/httpx deprecation warning。
 - `22_P0_STATUS_MATRIX.md`、`CURRENT_STATE.md`与`ROADMAP.md`已同步；没有产品代码需要修复。
-- 下一步：本地提交、push当前分支并等待远端CI terminal success；若无P0/P1缺陷或新的现场闭环证据，不继续新增
-  CTA、第43个Tool、新schema或analyzer。
+- Public PR `#5` run `32711830517`三job全绿，backend full=`2736 passed / 10 skipped / 1 warning`，docs
+  governance=`pass`；PR已merge为public main `b0fbebbc4f5bf94c24dcc8d84425cfa4284b877e`。
+- current main HEAD的source-ci终态以GitHub Actions为实时authority；接手必须核对该Gate，本文件不把旧PR run冒充
+  current main pass。若无P0/P1缺陷或新的现场闭环证据，不继续新增CTA、第43个Tool、新schema或analyzer。

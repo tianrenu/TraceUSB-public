@@ -48,7 +48,9 @@ SHA256=779B89D41BB982D46B17EB807EFC323DA21B9B8F70F6FD8CFE13D82F6E5FF530
 ```
 
 本切片没有产品代码缺陷或新增功能。它只证明source/local synthetic pre-freeze路径；未调用live MiniMax、Claude Code或
-Command，未push、运行remote CI或merge。
+Command。Public PR `#5`的source-ci run `32711830517`三job全绿（backend=`2736 passed / 10 skipped / 1 warning`）并已
+merge为public main commit `b0fbebbc4f5bf94c24dcc8d84425cfa4284b877e`；这仍不构成真实客户、physical cross-host、
+code signing、public binary或release acceptance。
 
 ## 3. 当前产品闭环
 
@@ -88,12 +90,14 @@ Internal functional completion不等于全部外部Gate完成。
 
 ```text
 repository=D:\Projects\TraceUSB-public
-branch=codex/beginner-guided-investigation-v1
-slice_base=0f82eb1
+branch=main
+slice_base=2d11b8d
 latest_local_validation=source/local synthetic
-push=false
-remote_ci_for_this_slice=false
-merge=false
+feature_head=dc38cd9
+pull_request=5 merged
+pull_request_source_ci=32711830517 success
+merge_commit=b0fbebbc4f5bf94c24dcc8d84425cfa4284b877e
+current_main_source_ci=verify live in GitHub Actions; do not infer from this snapshot
 ```
 
 接手时先执行：
@@ -108,7 +112,8 @@ Get-Content docs/dev/TASK_PROGRESS.md
 
 ## 7. 下一恢复点
 
-1. 提交并push当前pre-freeze acceptance证据，等待远端CI terminal success；本地green不能冒充remote pass。
+1. 接手先核对current public main HEAD与对应source-ci terminal状态；若未terminal success，继续等待或修复，不能用PR
+   run或本地green替代current main Gate。
 2. 若没有新的P0/P1缺陷或现场闭环证据，保持exact 42 frozen，不创建第43个Tool或开放式增加能力。
 3. physical cross-host、真实客户、code signing/public binary继续等待对应外部资源和单独授权。
 
