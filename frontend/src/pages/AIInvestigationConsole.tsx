@@ -1222,6 +1222,15 @@ function AIInvestigationConsole() {
     setTaskDrawerOpen(false);
   };
 
+  const focusCurrentBlockerComposer = (taskId: string) => {
+    if (!currentMaterialBlocker(taskId) || turnMaterials.length === 0) {
+      return;
+    }
+    focusComposerAfterDrawerCloseRef.current =
+      "console.detailsTarget.blockerMaterialsReadyPrepared";
+    setTaskDrawerOpen(false);
+  };
+
   const handleNextStepAction = (action: InvestigationNextStepAction) => {
     const targetCaseId = caseId;
     if (!targetCaseId || activeCaseRef.current !== targetCaseId) {
@@ -2978,8 +2987,10 @@ function AIInvestigationConsole() {
                   }
                   onRefresh={() => void refreshNextStepProjections()}
                   refreshing={nextStepRefreshing}
+                  selectedTurnMaterialCount={turnMaterials.length}
                   onAddBlockerMaterials={addCurrentBlockerMaterials}
                   onDeferBlockerMaterials={deferCurrentBlockerMaterials}
+                  onFocusBlockerComposer={focusCurrentBlockerComposer}
                 />
               </Suspense>
             </div>

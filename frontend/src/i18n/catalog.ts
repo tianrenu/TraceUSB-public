@@ -395,6 +395,12 @@ const zhCN = {
     "这项材料暂时拿不到。请保留当前 blocker，不要把它视为已解决；先继续不依赖这项材料的检查，并说明这会限制哪些结论。",
   "console.detailsTarget.blockerDeferPrepared":
     "暂时拿不到的说明已在输入框中，尚未发送。",
+  "console.detailsTarget.blockerMaterialsReady":
+    "材料已加入本次消息，但尚未核验",
+  "console.detailsTarget.blockerMaterialsReadyDescription":
+    "这些材料仍需由你明确发送给 AI；发送前，当前 blocker 会继续保留。",
+  "console.detailsTarget.blockerMaterialsReadyPrepared":
+    "已回到输入框。材料尚未发送，当前 blocker 仍未解除。",
   "console.detailsTarget.blockerDraftFull":
     "输入框已满，说明尚未加入。请先缩短草稿，再重试此操作。",
   "console.detailsTarget.blockerUnavailableTitle": "暂时看不到具体缺口",
@@ -2947,6 +2953,12 @@ const enUS: Record<I18nKey, string> = {
     "I cannot get this material right now. Keep the current blocker and do not treat it as resolved. Continue checks that do not depend on this material, and explain which conclusions remain limited.",
   "console.detailsTarget.blockerDeferPrepared":
     "The unavailable-material note is in the composer and has not been sent.",
+  "console.detailsTarget.blockerMaterialsReady":
+    "Material is in this message but has not been verified",
+  "console.detailsTarget.blockerMaterialsReadyDescription":
+    "You still need to explicitly send this material to AI. Until then, the current blocker remains in place.",
+  "console.detailsTarget.blockerMaterialsReadyPrepared":
+    "Returned to the composer. The material has not been sent, and the current blocker remains unresolved.",
   "console.detailsTarget.blockerDraftFull":
     "The composer is full, so the note was not added. Shorten the draft and try this action again.",
   "console.detailsTarget.blockerUnavailableTitle": "The specific gap is not available yet",

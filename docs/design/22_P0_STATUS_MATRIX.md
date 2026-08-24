@@ -17,6 +17,31 @@
 本节保留 P0 release baseline 验证快照。P0 release-candidate 之后的 P1 增量切片和 release-level checkpoint 记录在后续 `2.x` 小节；最新恢复入口见 `docs/dev/CURRENT_STATE.md`，未来目标见 `docs/dev/ROADMAP.md`。
 2026-07-26 当前阶段表述为：P1 feature-rich release-candidate 已有本机、simulated media、真实F: SSD同主机，以及Windows 10 VMware Guest virtual-host / cross-OS-instance evidence；不同物理电脑的cross-host handoff仍需外部执行证据，不能由VM验证替代。
 
+### 2.0.38 Beginner Blocker Material Ready v1（2026-08-24，source/local synthetic PASS）
+
+exact current-Case `task_blocker + waiting_customer + task_id`继续复用设计124的Mission read epoch与Case fence；在其成立后，
+纯投影只把positive integer `turnMaterials.length`解释为`selected_unverified`。该状态不判断材料与blocker相关性，不表示
+已发送、已核验、形成Evidence或解除Task；0、负数、小数、NaN、字符串及空值全部回到collect。
+
+selected状态在原blocker卡显示`材料已加入本次消息，但尚未核验`和显式发送边界，只保留`回到输入框`；handler再次
+验证exact blocker与positive current selection，只关闭Drawer，并在关闭后聚焦Composer、发布尚未发送live notice。
+移除全部current-turn材料后立即恢复`补充此项材料 / 暂时拿不到`。不调用Chat/provider/Command或mutation API，不修改
+草稿、Mission、Task或blocker，不新增API/DB/Runtime Tool/审批Gate。
+
+frontend UI-state=`177 passed`、Case fencing=`6 passed`、TypeScript/Vite build与bundle Gate通过；Console=
+`498939 bytes`、Details=`3262 bytes`、largest vendor=`498237 bytes < 500000`。backend staged attachment + Mission +
+exact-42 + docs direct gate=`39 passed / 1 warning`。
+
+Browser使用isolated repository-owned synthetic production Task fixture，覆盖collect/selected/remove恢复、zh-CN/en-US ×
+desktop/390×844、打开Drawer时动态resize、focus与live notice；horizontal overflow=`0`，browser console error/warning=
+`0/0`。最终`回到输入框`动作前后Audit/Task/Attachment/Run/ToolCall/Evidence/Command=
+`9/2/3/0/0/0/0`不变且POST=`0`；Mission仍blocked、Task仍waiting_customer。fixture setup只有两次existing attachment
+POST，未点击Send/Enter。证据=`build/browser-qa/beginner-blocker-material-ready-20260824T154128/browser-qa.json`，
+SHA256=`DFBCA57A4FA76DB5ECA11AEE8B679EF466FE5995201080524199872E82726773`，QA进程与8016端口已清理。
+
+本切片未调用MiniMax/provider、Claude Code或Command，未push/remote CI/merge；不构成真实客户、physical cross-host、
+code signing、public binary或release acceptance。详细契约见`docs/design/125_BEGINNER_BLOCKER_MATERIAL_READY_V1.md`。
+
 ### 2.0.37 Beginner Blocker Continuation v1（2026-08-24，source/local synthetic PASS）
 
 AI Investigation Console在current-Case Mission blocker卡中增加近端恢复分叉。pure projector只接受

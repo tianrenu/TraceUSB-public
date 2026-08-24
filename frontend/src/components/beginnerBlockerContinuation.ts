@@ -21,6 +21,8 @@ export interface BoundedComposerInstructionResult {
   value: string;
 }
 
+export type BeginnerBlockerMaterialMode = "collect" | "selected_unverified";
+
 function boundedPlainText(value: unknown, maxLength: number): string {
   if (typeof value !== "string") {
     return "";
@@ -55,6 +57,20 @@ export function deriveBeginnerBlockerContinuation(
     title: boundedPlainText(blocker.title, MAX_BLOCKER_TITLE_LENGTH),
     message: boundedPlainText(blocker.message, MAX_BLOCKER_MESSAGE_LENGTH)
   };
+}
+
+/**
+ * A positive integer only means that material is queued for the current
+ * outgoing message. It never means that the blocker is resolved or that the
+ * selected material has been verified.
+ */
+export function deriveBeginnerBlockerMaterialMode(
+  selectedTurnMaterialCount: unknown
+): BeginnerBlockerMaterialMode {
+  return Number.isInteger(selectedTurnMaterialCount) &&
+    Number(selectedTurnMaterialCount) > 0
+    ? "selected_unverified"
+    : "collect";
 }
 
 export function appendBoundedComposerInstruction(

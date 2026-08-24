@@ -4270,7 +4270,8 @@ test("latest Turn presents same-Run verified Findings without upgrading the narr
 test("beginner blocker continuation is closed, case-fenced, and no-auto-send", () => {
   const {
     appendBoundedComposerInstruction,
-    deriveBeginnerBlockerContinuation
+    deriveBeginnerBlockerContinuation,
+    deriveBeginnerBlockerMaterialMode
   } = beginnerBlockerContinuationPolicy;
   assert.deepEqual(
     deriveBeginnerBlockerContinuation({
@@ -4328,6 +4329,15 @@ test("beginner blocker continuation is closed, case-fenced, and no-auto-send", (
     appendBoundedComposerInstruction("x".repeat(32), "safe boundary", [], 32),
     { status: "full", value: "x".repeat(32) }
   );
+  for (const count of [0, -1, 1.5, Number.NaN, "1", null, undefined]) {
+    assert.equal(deriveBeginnerBlockerMaterialMode(count), "collect");
+  }
+  for (const count of [1, 8]) {
+    assert.equal(
+      deriveBeginnerBlockerMaterialMode(count),
+      "selected_unverified"
+    );
+  }
 
   const consoleSource = readPageSource("AIInvestigationConsole.tsx");
   const noticeSource = readSource("components/InvestigationDetailsTargetNotice.tsx");
@@ -4343,6 +4353,9 @@ test("beginner blocker continuation is closed, case-fenced, and no-auto-send", (
   const deferHandler = consoleSource.match(
     /const deferCurrentBlockerMaterials = \([\s\S]*?\n  };/
   )?.[0] ?? "";
+  const focusHandler = consoleSource.match(
+    /const focusCurrentBlockerComposer = \([\s\S]*?\n  };/
+  )?.[0] ?? "";
 
   assert.match(policySource, /blocker\?\.type !== "task_blocker"/);
   assert.match(policySource, /blocker\.severity !== "waiting_customer"/);
@@ -4352,6 +4365,11 @@ test("beginner blocker continuation is closed, case-fenced, and no-auto-send", (
   assert.match(noticeSource, /const blockerMessage = continuation[\s\S]*?continuation\.message/);
   assert.match(noticeSource, /console\.detailsTarget\.blockerAddMaterials/);
   assert.match(noticeSource, /console\.detailsTarget\.blockerDeferMaterials/);
+  assert.match(noticeSource, /deriveBeginnerBlockerMaterialMode\(/);
+  assert.match(noticeSource, /materialMode === "selected_unverified"/);
+  assert.match(noticeSource, /data-material-state="selected-unverified"/);
+  assert.match(noticeSource, /console\.detailsTarget\.blockerMaterialsReady/);
+  assert.match(noticeSource, /console\.nextStep\.action\.focusComposer/);
   assert.doesNotMatch(noticeSource, /fetch\(|submit\(|sendAgentChat|transitionTask/);
   assert.match(currentBlockerFence, /activeCaseRef\.current !== targetCaseId/);
   assert.match(currentBlockerFence, /mission\?\.case_id !== targetCaseId/);
@@ -4376,6 +4394,14 @@ test("beginner blocker continuation is closed, case-fenced, and no-auto-send", (
     deferHandler,
     /prepareBlockerComposerInstruction\([\s\S]*?"console\.detailsTarget\.blockerDeferDraft"/
   );
+  assert.match(focusHandler, /currentMaterialBlocker\(taskId\)/);
+  assert.match(focusHandler, /turnMaterials\.length === 0/);
+  assert.match(
+    focusHandler,
+    /console\.detailsTarget\.blockerMaterialsReadyPrepared/
+  );
+  assert.match(focusHandler, /setTaskDrawerOpen\(false\)/);
+  assert.doesNotMatch(focusHandler, /setInput|submit\(|sendAgentChat|fetch\(/);
   assert.match(
     deferHandler,
     /focusComposerAfterDrawerCloseRef\.current\s*=[\s\S]*?instructionStatus === "full"[\s\S]*?console\.detailsTarget\.blockerDraftFull[\s\S]*?console\.detailsTarget\.blockerDeferPrepared/
@@ -4385,7 +4411,7 @@ test("beginner blocker continuation is closed, case-fenced, and no-auto-send", (
     /if \(!open\) \{[\s\S]{0,260}?focusComposerAfterDrawerCloseRef\.current[\s\S]{0,220}?focusComposer\(noticeKey\)/
   );
   assert.doesNotMatch(
-    `${currentBlockerFence}\n${addHandler}\n${deferHandler}`,
+    `${currentBlockerFence}\n${addHandler}\n${deferHandler}\n${focusHandler}`,
     /submit\(|sendAgentChat|transitionTask|requestPack|linkBlockerRecovery/
   );
   assert.match(catalog, /"console\.detailsTarget\.blockerAddMaterials": "补充此项材料"/);
@@ -4396,11 +4422,20 @@ test("beginner blocker continuation is closed, case-fenced, and no-auto-send", (
   assert.match(catalog, /still need to explicitly send it to AI for verification/);
   assert.match(catalog, /输入框已满，说明尚未加入/);
   assert.match(catalog, /The composer is full, so the note was not added/);
+  assert.match(catalog, /材料已加入本次消息，但尚未核验/);
+  assert.match(catalog, /Material is in this message but has not been verified/);
+  assert.match(catalog, /材料尚未发送，当前 blocker 仍未解除/);
+  assert.match(catalog, /The material has not been sent, and the current blocker remains unresolved/);
+  assert.match(
+    consoleSource,
+    /selectedTurnMaterialCount=\{turnMaterials\.length\}[\s\S]{0,240}?onFocusBlockerComposer=\{focusCurrentBlockerComposer\}/
+  );
   assert.match(
     consoleSource,
     /blockerContinuationReadGeneration !== null[\s\S]{0,160}?mission\?\.case_id === caseId[\s\S]{0,120}?mission\.blockers/
   );
   assert.match(styles, /\.console-current-blocker-actions\s*\{/);
+  assert.match(styles, /\.console-current-blocker-material-ready\s*\{/);
   assert.match(
     styles,
     /@media \(max-width: 760px\)[\s\S]*?\.console-current-blocker-actions[\s\S]*?grid-template-columns:/

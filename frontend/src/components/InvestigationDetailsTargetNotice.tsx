@@ -1,7 +1,10 @@
 import { Alert, Button, Tag, Typography } from "antd";
 import type { MissionBlocker } from "../api/client";
 import { useI18n } from "../i18n/I18nContext";
-import { deriveBeginnerBlockerContinuation } from "./beginnerBlockerContinuation";
+import {
+  deriveBeginnerBlockerContinuation,
+  deriveBeginnerBlockerMaterialMode
+} from "./beginnerBlockerContinuation";
 
 export type InvestigationDetailsTarget =
   | "overview"
@@ -16,8 +19,10 @@ interface InvestigationDetailsTargetNoticeProps {
   blockers: MissionBlocker[];
   onRefresh: () => void;
   refreshing: boolean;
+  selectedTurnMaterialCount: number;
   onAddBlockerMaterials: (taskId: string) => void;
   onDeferBlockerMaterials: (taskId: string) => void;
+  onFocusBlockerComposer: (taskId: string) => void;
 }
 
 export default function InvestigationDetailsTargetNotice({
@@ -25,8 +30,10 @@ export default function InvestigationDetailsTargetNotice({
   blockers,
   onRefresh,
   refreshing,
+  selectedTurnMaterialCount,
   onAddBlockerMaterials,
-  onDeferBlockerMaterials
+  onDeferBlockerMaterials,
+  onFocusBlockerComposer
 }: InvestigationDetailsTargetNoticeProps) {
   const { t } = useI18n();
   if (target === "overview" || target === "materials") {
@@ -50,6 +57,9 @@ export default function InvestigationDetailsTargetNotice({
       );
     }
     const continuation = deriveBeginnerBlockerContinuation(blocker);
+    const materialMode = deriveBeginnerBlockerMaterialMode(
+      selectedTurnMaterialCount
+    );
     const blockerTitle = continuation
       ? continuation.title || t("console.detailsTarget.blockerFallbackTitle")
       : blocker.title || t("console.detailsTarget.blockerFallbackTitle");
@@ -81,20 +91,45 @@ export default function InvestigationDetailsTargetNotice({
         </Typography.Text>
         {continuation ? (
           <div className="console-current-blocker-continuation">
-            <Typography.Text type="secondary">
-              {t("console.detailsTarget.blockerContinuationBoundary")}
-            </Typography.Text>
-            <div className="console-current-blocker-actions">
-              <Button
-                type="primary"
-                onClick={() => onAddBlockerMaterials(continuation.taskId)}
+            {materialMode === "selected_unverified" ? (
+              <div
+                className="console-current-blocker-material-ready"
+                role="status"
+                data-material-state="selected-unverified"
               >
-                {t("console.detailsTarget.blockerAddMaterials")}
-              </Button>
-              <Button onClick={() => onDeferBlockerMaterials(continuation.taskId)}>
-                {t("console.detailsTarget.blockerDeferMaterials")}
-              </Button>
-            </div>
+                <Typography.Text strong>
+                  {t("console.detailsTarget.blockerMaterialsReady")}
+                </Typography.Text>
+                <Typography.Text type="secondary">
+                  {t("console.detailsTarget.blockerMaterialsReadyDescription")}
+                </Typography.Text>
+                <div className="console-current-blocker-actions">
+                  <Button
+                    type="primary"
+                    onClick={() => onFocusBlockerComposer(continuation.taskId)}
+                  >
+                    {t("console.nextStep.action.focusComposer")}
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <Typography.Text type="secondary">
+                  {t("console.detailsTarget.blockerContinuationBoundary")}
+                </Typography.Text>
+                <div className="console-current-blocker-actions">
+                  <Button
+                    type="primary"
+                    onClick={() => onAddBlockerMaterials(continuation.taskId)}
+                  >
+                    {t("console.detailsTarget.blockerAddMaterials")}
+                  </Button>
+                  <Button onClick={() => onDeferBlockerMaterials(continuation.taskId)}>
+                    {t("console.detailsTarget.blockerDeferMaterials")}
+                  </Button>
+                </div>
+              </>
+            )}
           </div>
         ) : null}
       </section>

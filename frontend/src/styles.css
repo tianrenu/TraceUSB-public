@@ -5020,6 +5020,15 @@ body {
   border-top: 1px solid #efd18e;
 }
 
+.console-current-blocker-material-ready {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  background: #eef6ff;
+  border: 1px solid #bfd8f7;
+  border-radius: 10px;
+}
+
 .console-current-blocker-actions {
   display: flex;
   flex-wrap: wrap;

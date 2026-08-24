@@ -1,26 +1,22 @@
 # TraceUSB 开发路线图
 
 <!-- traceusb:runtime_tool_boundary exact=42 -->
-<!-- traceusb:latest_completed_slice id=beginner-blocker-continuation-v1 -->
+<!-- traceusb:latest_completed_slice id=beginner-blocker-material-ready-v1 -->
 
 本文档用于记录 TraceUSB 的未来目标和优先级。它不是验收矩阵；已实现能力、测试证据和 release 证据以 `docs/design/22_P0_STATUS_MATRIX.md` 为准。当前位置和最近验证以 `docs/dev/CURRENT_STATE.md` 为准。
 
 ## 1. 更新时间
 
 * 更新时间：`2026-08-24 +08:00`
-* 最新完成切片：`Beginner Blocker Continuation v1`。current-Case Mission仅在exact `task_blocker +
-  waiting_customer + task_id`时显示`补充此项材料 / 暂时拿不到`；generic blocked/authorization/unknown不靠文本
-  猜测。两动作只复用existing file picker或幂等追加Composer fixed draft，不自动send/resume，且Drawer关闭完成后
-  正确聚焦Composer。post-diff P1 remediation补齐Mission read-epoch/loading/error stale fail closed、Composer full
-  原样保留与跨语言幂等，并让eligible blocker使用bounded copy。frontend=`177 + 6 passed`、build/bundle=`pass`，
-  Console=`497879 bytes`、Details=`2647 bytes`、
-  largest=`498237 bytes`；backend direct/exact42/docs=`18 + 1 + 20 passed`。production Task fixture正负路径、双语双
-  视口Browser matrix=`4/4`且无overflow；defer/cancel零mutation，单次synthetic staging只使Audit/Attachment各+1，
-  Task/Mission blocker保留，Run/ToolCall/Evidence/Command为0；remediation Browser再证明16000字符不截断/不打开picker、
-  cross-locale只1份说明、Mission loading/error不显示CTA且POST=0。未调用provider/Claude Code，尚未push/remote CI。
-* 当前新手体验恢复点：审计材料加入message-scoped selection后，blocker卡是否应原地显示“材料已加入但尚未核验”
-  并将CTA切换为`回到输入框`；只消费current `turnMaterials`，不得本地解除Mission blocker或自动发送。Turn-only
-  `customer_input_required`当前没有production Tool自然生成证据，不得用测试注入冒充真实产品路径。
+* 最新完成切片：`Beginner Blocker Material Ready v1`。exact current-Case waiting_customer blocker在
+  `turnMaterials.length > 0`时原地显示“材料已加入本次消息，但尚未核验”，双CTA收敛为唯一`回到输入框`；点击只在
+  Drawer关闭后聚焦Composer并提示尚未发送/未解除。移除全部current-turn材料后恢复补料/暂缺双路径。frontend=
+  `177 + 6 passed`、build/bundle=`pass`，Console=`498939 bytes`、Details=`3262 bytes`、largest=`498237 bytes`；
+  backend direct=`39 passed / 1 warning`。Browser覆盖collect/selected/remove、双语双视口、动态resize、focus/live notice，
+  overflow=`0`、console=`0/0`；最终focus动作前后领域计数`9/2/3/0/0/0/0`不变且POST=`0`，Mission/Task blocker保留。
+  未调用provider/Claude Code或Command，尚未push/remote CI。
+* 当前新手体验恢复点：下一步优先做beginner端到端pre-freeze acceptance审计，不继续堆叠独立CTA。Turn-only
+  `customer_input_required`没有production Tool自然生成证据前，不得用测试注入冒充真实产品路径；exact 42继续frozen。
 * 前一完成切片：`Beginner Result Continuation v1`。latest Turn exact same-Run仍有advisory且本次selection为空时，
   next-step直接显示具体补料维度与唯一`添加材料`；材料加入message-scoped selection后改为`回到输入框`并明确只有
   显式发送才会重新核验。历史staged attachment不再假ready，而是直达Drawer Case材料选择区；审计后同时补齐
