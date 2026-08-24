@@ -37,6 +37,31 @@ export function assertNestedCaseIdentity<T extends { case?: { case_id?: unknown 
   return payload;
 }
 
+export interface AsyncReadFence {
+  caseId: string;
+  lifecycleGeneration: number;
+  readGeneration: number;
+}
+
+/**
+ * Async read consumers must re-check both the Case lifecycle and the
+ * per-projection read epoch immediately before committing errors or loading
+ * state. A helper can be current when it rejects and still become stale before
+ * an outer aggregate/finally callback runs.
+ */
+export function isCurrentReadFence(
+  fence: AsyncReadFence,
+  activeCaseId: string,
+  lifecycleGeneration: number,
+  readGeneration: number
+): boolean {
+  return (
+    activeCaseId === fence.caseId &&
+    lifecycleGeneration === fence.lifecycleGeneration &&
+    readGeneration === fence.readGeneration
+  );
+}
+
 const TRUSTED_TERMINAL_RUN_STATES = new Set([
   "completed",
   "cancelled",

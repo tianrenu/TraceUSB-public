@@ -1,5 +1,6 @@
 from datetime import timedelta
 from hashlib import sha256
+from io import BytesIO
 
 from fastapi.testclient import TestClient
 from sqlmodel import Session
@@ -9,6 +10,7 @@ from app.db.models import EvidenceRecord, utc_now
 from app.db.session import create_sqlite_engine
 from app.main import app
 from app.services.cases import create_case_workspace
+from app.services.staged_attachments import stage_attachment
 
 
 def test_agent_chat_api_returns_contract(tmp_path, monkeypatch):
@@ -244,6 +246,40 @@ def test_agent_chat_api_codex_runtime_missing_case_does_not_fallback(
     assert not (tmp_path / "cases" / "CASE-20260718-FACADE").exists()
 
 
+def test_agent_chat_api_rejects_cross_case_material_before_provider_preflight(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setenv("TRACEUSB_HOME", str(tmp_path))
+    monkeypatch.setenv("TRACEUSB_AGENT_BACKEND", "codex_runtime")
+    monkeypatch.delenv("MiniMax_API_KEY", raising=False)
+    runtime = RuntimePaths.from_home(tmp_path)
+    current_case = "CASE-20260823-MATERIAL-CURRENT"
+    other_case = "CASE-20260823-MATERIAL-OTHER"
+    create_case_workspace(runtime, current_case, "Current", "Synthetic")
+    create_case_workspace(runtime, other_case, "Other", "Synthetic")
+    attachment = stage_attachment(
+        runtime,
+        other_case,
+        "other.log",
+        BytesIO(b"cross case material"),
+    )
+
+    response = TestClient(app).post(
+        "/api/agent/chat",
+        json={
+            "case_id": current_case,
+            "message": "分析本次材料",
+            "material_refs": [
+                {"kind": "attachment", "id": attachment.attachment_id}
+            ],
+        },
+    )
+
+    assert response.status_code == 400
+    assert "current-Case authority" in response.text
+    assert "MiniMax_API_KEY" not in response.text
+
+
 def test_agent_chat_api_unknown_backend_configuration_fails_closed(
     tmp_path, monkeypatch
 ):
@@ -296,7 +332,13 @@ def test_codex_runtime_chat_and_runs_return_same_202_polling_contract(
         "app.application.agent_runs._DEFAULT_AGENT_RUN_SERVICE",
         FakeRunService(),
     )
-    body = {"case_id": "CASE-20260722-ASYNC-API", "message": "继续调查"}
+    body = {
+        "case_id": "CASE-20260722-ASYNC-API",
+        "message": "继续调查",
+        "material_refs": [
+            {"kind": "attachment", "id": "ATT-" + "A" * 32}
+        ],
+    }
 
     chat_response = TestClient(app).post("/api/agent/chat", json=body)
     run_response = TestClient(app).post("/api/agent/runs", json=body)
@@ -309,6 +351,7 @@ def test_codex_runtime_chat_and_runs_return_same_202_polling_contract(
     assert poll_response.status_code == 200
     assert poll_response.json()["status"] == "running"
     assert len(calls) == 2
+    assert all(call["material_refs"] == body["material_refs"] for call in calls)
 
 
 def test_agent_context_request_schema_accepts_only_three_turn_id_refs(
@@ -337,6 +380,37 @@ def test_agent_context_request_schema_accepts_only_three_turn_id_refs(
                 "case_id": "CASE-20260727-CONTEXT-SCHEMA",
                 "message": "继续调查",
                 "conversation_context": conversation_context,
+            },
+        )
+        assert response.status_code == 422
+
+
+def test_agent_material_refs_schema_is_closed_unique_and_bounded(tmp_path, monkeypatch):
+    monkeypatch.setenv("TRACEUSB_HOME", str(tmp_path))
+    attachment_id = "ATT-" + "A" * 32
+    invalid_payloads = [
+        [{"kind": "attachment", "id": attachment_id, "path": "C:/raw"}],
+        [{"kind": "attachment", "id": "ATT-short"}],
+        [{"kind": "evidence", "id": "not-evidence"}],
+        [{"kind": "unknown", "id": attachment_id}],
+        [
+            {"kind": "attachment", "id": attachment_id},
+            {"kind": "attachment", "id": attachment_id},
+        ],
+        [
+            {"kind": "attachment", "id": f"ATT-{index:032X}"}
+            for index in range(9)
+        ],
+    ]
+    client = TestClient(app)
+
+    for material_refs in invalid_payloads:
+        response = client.post(
+            "/api/agent/runs",
+            json={
+                "case_id": "CASE-20260823-MATERIAL-SCHEMA",
+                "message": "分析本次材料",
+                "material_refs": material_refs,
             },
         )
         assert response.status_code == 422

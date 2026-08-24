@@ -1,41 +1,49 @@
 # TASK_PROGRESS
 
-状态：idle（Conversation Attachment Intake UX v1已完成；local/source/browser/remote PR PASS）
-周期：conversation-attachment-intake-ux-v1
-更新时间：2026-08-23（Asia/Shanghai）
-public base：73a824f6404276a5715c8d6e0e65118cd44789c4
-分支：codex/conversation-attachment-intake-ux-v1
+状态：idle
+周期：beginner-end-to-end-prefreeze-acceptance-v1
+更新时间：2026-08-24（Asia/Shanghai）
+base：0f82eb1
+分支：codex/beginner-guided-investigation-v1
 
-## 用户目标
+## 目标与冻结边界
 
-- AI Investigation Console补齐ChatGPT式材料接入：剪贴板截图/文件粘贴、Drag & Drop、多文件选择、上传队列与可理解反馈。
-- 用户不必理解staged attachment，但Evidence ID、SHA256、Case binding、Audit、source type与fail-closed边界保持。
+- 在全新isolated synthetic `TRACEUSB_HOME`中连续验收First-Run → Case/授权/目标 → Composer材料 →
+  显式Send → Evidence-backed限定判断 → waiting_customer blocker → Review/brief Report → 补料不自动发送 → 重启恢复。
+- 只使用existing `TRACEUSB_TEST_CODEX_PROVIDER_SCRIPT`；不调用live MiniMax、Claude Code或Command。
+- exact 42、10-step、Case fencing、Evidence Gate、Audit、secret boundary、single-writer和production
+  `SerialReadBatchPolicy.REJECT`不变；不新增API、DB、Tool或审批Gate。
 
-## 已完成实现
+## 已完成与证据
 
-- Composer支持clipboard file/image、普通文本paste保留、Drag & Drop与`multiple` picker。
-- 单次8 files、100 MiB/file、256 MiB total、2 concurrent；per-file queued/uploading/error，零字节、超限、重复和partial failure有双语反馈。
-- queue或ZIP用途pending时阻止Send；普通材料成功可生成可编辑默认草稿；失败不自动重试，先刷新authority再重新添加。
-- ZIP必须显式选择safe archive、Evidence Bundle或YARA Ruleset；Bundle复用既有`/api/imports/upload-bundle`，其余继续staged authority。
-- Case generation guard丢弃stale UI结果；未新增Runtime Tool、DB schema、upload endpoint或provider file upload。
-- 用户态隐藏原始staged枚举，仍保留Evidence ID、SHA256/Audit语义；材料控件与Cloud Evidence panel按需加载，bundle gate保持通过。
-- Claude Code受控调用返回`exit_code=-1`且stdout/stderr为空，已向用户报告；Codex独立完成实现与核验。
+- Browser已在`build/browser-qa/beginner-e2e-prefreeze-20260824T164339`完成完整路径、zh-CN/en-US、
+  desktop/390×844、焦点/live notice、Review/Report展开与backend重启恢复；console error/warning=`0/0`，
+  horizontal overflow=`0`。
+- Runtime真实经过pinned component、Gateway、HTTP MCP与durable writers；exact Tool顺序为
+  `evidence_import_staged → claim_propose → task_create → investigation_review_generate →
+  final_report_draft_generate`。Run=`AGRUN-056cbea7659c403b8cef33b4773aad3c` completed，history integrity pass。
+- Evidence=`EV-20260824-0001`，accepted confirmed Claim只确认repository-owned synthetic marker并保留limitations；
+  Task=`TASK-AGENT-8384D473736DF7B9C2D1E4E3`仍为`waiting_customer`。
+- 第二份Attachment仍为`staged`；`回到输入框`前后全部领域计数不变，未自动Send或resume。
+- accepted confirmed Claim触发existing deterministic verified-Claim Graph projection：2 nodes / 1
+  `evidence_supports_hypothesis` edge；没有显式Graph Tool或无Evidence mutation。设计126已据此修正。
+- durable verifier=`22/22 pass`；`browser-qa.json`
+  SHA256=`779B89D41BB982D46B17EB807EFC323DA21B9B8F70F6FD8CFE13D82F6E5FF530`。
+- QA backend PID `42624`已停止，port `8017` listener=`0`。
 
-## 验证证据
+## 证据限制
 
-- focused UI-state：`2 passed`。
-- frontend full UI-state：`165 passed`；case-fencing：`4 passed`。
-- TypeScript/Vite build：pass；bundle gate：pass，largest=`498237 bytes`，Console=`497508 bytes`。
-- backend attachment/Bundle focused：`13 passed / 1 warning`；staged+Runtime attachment regression：`33 passed / 1 warning`。
-- docs governance：pass；`git diff --check`：pass。
-- Browser QA（repository-owned synthetic/no provider）：zh-CN/en-US、1366×768/390×844无横向溢出、multiple picker、普通文本paste、clipboard PNG、ZIP Bundle、zero-byte+valid partial batch、fresh console=`0/0`均pass；4 staged SHA256 + 4 stage Audit、1 Bundle completion Audit已核对。
-- OS file Drag & Drop因browser automation不能合成真实文件drag payload，仅source/UI-state pass，不声明browser E2E。
-- local ignored evidence：`logs/browser_qa/conversation-attachment-intake-20260823-203037/browser-qa.json`。
-- Public PR：`https://github.com/tianrenu/TraceUSB-public/pull/4`；run=`32640441729`三job全绿，backend=`2727 passed / 10 skipped / 1 warning`、frontend=`165 + build/bundle`、docs governance=`pass`、source-audit job=`success`。
-- Squash merge：`e8fb11282f6eaa1b7300498edda8fcb351e10863`（public `main`）。
+- intermediate Runtime backend此前被强制停止，redirected access log保留了唯一Chat POST，但没有flush第二次Attachment
+  POST行；两次Attachment staging由exact 2条DB记录和2条`agent.attachment.staged` Audit完整证明。没有第二个Run/Chat。
+- 本证据只属于source/local synthetic pre-freeze acceptance；不表示live MiniMax、真实客户、真实SSD/跨主机、
+  code signing、public binary或release acceptance。
 
-## 最终恢复点 / 后续入口
+## 最终Gate与后续入口
 
-1. 本功能不再需要继续实现；后续附件缺陷从public main `e8fb112`创建新的`codex/` feature branch。
-2. OS真实文件Drag & Drop browser E2E尚未执行；不能把source/UI-state覆盖写成该外部交互已验证。
-3. physical cross-host、真实客户Evidence、code signing/public binary仍按ROADMAP独立推进，不属于本切片遗留。
+- frontend UI-state=`177 passed`、Case fencing=`6 passed`、TypeScript/Vite build与bundle Gate=`pass`；Console=
+  `498939 bytes`、largest vendor=`498237 bytes < 500000`。
+- backend focused=`196 passed / 1 warning`、direct regression=`253 passed / 1 warning`；exact 42、docs governance、
+  compileall与diff check通过。warning为既有Starlette/httpx deprecation warning。
+- `22_P0_STATUS_MATRIX.md`、`CURRENT_STATE.md`与`ROADMAP.md`已同步；没有产品代码需要修复。
+- 下一步：本地提交、push当前分支并等待远端CI terminal success；若无P0/P1缺陷或新的现场闭环证据，不继续新增
+  CTA、第43个Tool、新schema或analyzer。

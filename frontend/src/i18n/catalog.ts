@@ -16,6 +16,7 @@ const zhCN = {
   "app.status.runtime": "运行模式",
   "app.status.evidenceGated": "Evidence Gate 已启用",
   "app.status.evidenceBoundaryShort": "AI 建议必须回到 Evidence 才能确认",
+  "app.status.conclusionNeedsEvidence": "结论需证据确认",
   "app.locale.label": "界面语言",
   "app.locale.zh": "中文",
   "app.locale.en": "English",
@@ -41,53 +42,60 @@ const zhCN = {
   "app.advanced.eyebrow": "按需打开",
   "app.advanced.title": "高级工作台",
   "app.advanced.description": "这些页面用于深入检查证据、运行记录和交付状态。日常调查无需手动编排它们。",
-  "firstRun.badge": "FIRST RUN · OFFLINE READY",
+  "firstRun.badge": "首次使用 · 可离线开始",
   "firstRun.title": "从可信案件开始，而不是从错误提示开始",
   "firstRun.titleActive": "当前案件已就绪，先确认授权范围",
+  "firstRun.titleRecovery": "暂时无法读取案件，先恢复连接",
   "firstRun.description":
-    "当前 TRACEUSB_HOME 中没有可用案件。先载入内置合成场景体验完整调查闭环，或恢复已有 Case Archive / Investigation Handoff；在案件建立前，TraceUSB 不会发起任何案件级读取。",
+    "当前便携工作区中没有可用案件。可以先体验内置演示，或恢复从另一台电脑导出的案件接力包；建立案件前，TraceUSB 不会读取案件资料。",
   "firstRun.descriptionAvailable":
-    "当前 TRACEUSB_HOME 中已有可读案件。先选择并确认 Active Case，再声明本轮授权范围；在授权完成前，TraceUSB 不会调用 AI 或执行命令。",
+    "当前便携工作区中已有案件。先选择本次要处理的案件，再确认授权范围；完成确认前，TraceUSB 不会调用 AI 或执行命令。",
   "firstRun.descriptionActive":
-    "当前 Active Case 为 {caseId}。请先确认本轮授权范围和调查目标；完成授权后，TraceUSB 才会进入 Evidence 与 AI 主控流程。",
-  "firstRun.settingsError": "Runtime Settings 暂时不可用",
+    "当前案件为 {caseId}。请先确认本轮授权范围和调查目标；完成后，TraceUSB 才会进入材料分析与 AI 调查。",
+  "firstRun.descriptionRecovery":
+    "这次读取失败不能证明当前没有案件，也不会删除已有资料。确认 TraceUSB 仍在运行并重试；恢复前不要新建或恢复案件来替代原案件。",
+  "firstRun.settingsError": "暂时无法读取案件列表",
+  "firstRun.settingsErrorDescription":
+    "暂时无法连接到 TraceUSB 服务。已有案件不会因为这次读取失败而被删除；确认程序仍在运行后重试。",
   "firstRun.retry": "重试",
   "firstRun.syntheticAction": "载入合成调查场景",
   "firstRun.restoreAction": "恢复已有案件",
-  "firstRun.boundaryTitle": "ZERO PHANTOM CASE",
+  "firstRun.boundaryTitle": "不会创建空案件",
   "firstRun.boundaryDescription":
-    "无 Active Case 时保持只读空状态，不创建目录、数据库或伪造调查记录。",
+    "没有选择案件时保持只读，不会创建文件夹或虚构调查记录。",
   "firstRun.syntheticTitle": "体验 AI 调查闭环",
   "firstRun.syntheticDescription":
-    "使用 repository-owned synthetic evidence 创建隔离案件，验证 Evidence、Graph、Task、Agent Run 与报告工作流。",
+    "创建一个与真实资料隔离的演示案件，体验添加材料、AI 分析、结论复核和报告流程。",
   "firstRun.syntheticLink": "前往样例导入",
   "firstRun.restoreTitle": "继续离线调查接力",
   "firstRun.restoreDescription":
-    "从另一台电脑导出的 same-version Case Archive 或 Investigation Handoff 恢复完整案件，再选择为 Active Case。",
+    "从另一台电脑导出的同版本案件接力包恢复完整案件，再选择为当前案件。",
   "firstRun.restoreLink": "前往恢复入口",
   "firstRun.step.environment": "环境检查",
   "firstRun.step.case": "案件入口",
   "firstRun.step.authorization": "授权范围",
-  "firstRun.step.evidenceConsole": "Evidence 与 AI 主控",
+  "firstRun.step.evidenceConsole": "材料与 AI 调查",
   "firstRun.readiness.errorFallback": "无法读取首次运行检查",
   "firstRun.readiness.unavailable": "暂不可用",
   "firstRun.readiness.eyebrow": "01 · ENVIRONMENT CHECK",
   "firstRun.readiness.title": "先看清运行环境，再开始调查",
   "firstRun.readiness.description":
-    "这些检查只说明当前运行能力，不会创建 Case、调用 MiniMax 或执行命令。warning 不阻断离线确定性分析。",
+    "这些检查只说明当前可用能力，不会创建案件、连接云端 AI 或执行系统操作。警告不会阻止查看已有本地资料。",
   "firstRun.readiness.refresh": "重新检查",
-  "firstRun.readiness.failed": "首次运行检查读取失败",
-  "firstRun.readiness.runtime": "Runtime",
-  "firstRun.readiness.embedded": "Embedded runtime",
-  "firstRun.readiness.manifest": "Package Manifest",
+  "firstRun.readiness.failed": "暂时无法检查运行能力",
+  "firstRun.readiness.failedDescription":
+    "暂时读不到运行能力。系统不会因此创建案件或执行操作；确认 TraceUSB 服务正常后重新检查。",
+  "firstRun.readiness.runtime": "本机运行支持",
+  "firstRun.readiness.embedded": "便携运行环境",
+  "firstRun.readiness.manifest": "程序文件完整性",
   "firstRun.readiness.verified": "完整性已验证",
   "firstRun.readiness.admin": "管理员权限",
   "firstRun.readiness.adminReady": "已获得管理员权限",
   "firstRun.readiness.adminLimited": "普通权限 / 能力受限",
-  "firstRun.readiness.minimax": "MiniMax",
+  "firstRun.readiness.minimax": "云端 AI",
   "firstRun.readiness.configured": "已配置",
   "firstRun.readiness.offline": "未配置 / Offline Mode",
-  "firstRun.readiness.policy": "动作策略",
+  "firstRun.readiness.policy": "操作权限",
   "firstRun.case.activateMismatch": "服务端返回的 Active Case 与所选案件不一致。",
   "firstRun.case.selectRequired": "请先选择或创建一个案件。",
   "firstRun.case.continueSuccess": "已选择 {caseId}，请确认本次调查授权范围。",
@@ -97,20 +105,22 @@ const zhCN = {
   "firstRun.case.eyebrow": "02 · CASE ENTRY",
   "firstRun.case.title": "继续、创建、演示或恢复",
   "firstRun.case.description":
-    "真实案件使用 strict create-only 路径；同名 Case 返回冲突，不会覆盖、静默改名或复用旧数据库。",
-  "firstRun.case.active": "当前 Active Case",
+    "新案件只会创建，不会覆盖；同名案件会提示冲突，也不会静默改名或复用旧资料。",
+  "firstRun.case.active": "当前案件",
   "firstRun.case.actionFailed": "案件操作失败",
   "firstRun.case.actionComplete": "案件入口已准备",
+  "firstRun.case.actionsDisabled":
+    "案件列表恢复前，继续、创建、演示和恢复入口保持停用。请先使用上方“重试”。",
   "firstRun.case.continueTitle": "继续已有案件",
   "firstRun.case.continueDescription":
-    "选择当前 TRACEUSB_HOME 中的可读案件，再进入本次授权与目标确认。",
-  "firstRun.case.selectPlaceholder": "选择可读 Case",
+    "选择这次要继续处理的案件，再确认本轮授权范围和调查目标。",
+  "firstRun.case.selectPlaceholder": "选择已有案件",
   "firstRun.case.empty": "当前没有可继续的案件",
   "firstRun.case.noCustomer": "未填写客户名称",
   "firstRun.case.continueAction": "继续此案件",
   "firstRun.case.createTitle": "创建真实案件",
   "firstRun.case.createDescription":
-    "创建隔离 Case workspace 和初始 Audit；不会自动上传数据或调用 AI。",
+    "创建相互隔离的案件文件夹并记录创建操作；不会自动上传资料或调用 AI。",
   "firstRun.case.defaultName": "现场应急调查",
   "firstRun.case.idLabel": "Case ID",
   "firstRun.case.idRequired": "请输入 Case ID",
@@ -121,13 +131,17 @@ const zhCN = {
   "firstRun.case.createAction": "创建并选择",
   "firstRun.authorization.authorityMismatch":
     "Bootstrap authority 与当前 Active Case 不一致，已停止进入 AI 主控。",
+  "firstRun.authorization.caseChanged":
+    "授权保存期间 Active Case 已切换；旧案件的调查目标未带入当前案件，请重新确认。",
   "firstRun.authorization.submitFailed": "授权范围与调查目标保存失败",
   "firstRun.authorization.eyebrow": "03 · AUTHORIZATION & OBJECTIVE",
   "firstRun.authorization.title": "把授权范围和调查目标说清楚",
   "firstRun.authorization.description":
-    "该声明只绑定当前 Case，保存为可审计 workflow state。它不是 Evidence，也不能证明客户身份或事件事实。",
-  "firstRun.authorization.workflowOnly": "Operator declaration · not Evidence",
-  "firstRun.authorization.readFailed": "Bootstrap authority 读取失败",
+    "这份声明只绑定当前案件并保存记录；它不能证明客户身份或事件事实。",
+  "firstRun.authorization.workflowOnly": "授权声明不是事件证据",
+  "firstRun.authorization.readFailed": "暂时无法核对授权与调查目标",
+  "firstRun.authorization.readFailedDescription":
+    "暂时无法核对当前案件的授权与调查目标。系统没有自动继续调查，请重新读取后再进入 AI 主控。",
   "firstRun.authorization.operatorDefault": "本地操作员",
   "firstRun.authorization.operatorLabel": "操作员标识",
   "firstRun.authorization.operatorRequired": "请输入操作员标识",
@@ -148,14 +162,27 @@ const zhCN = {
     "我确认已获得对上述目标范围开展本次调查与取证操作的授权，并理解所有操作仍受 Case binding、审计、资源上限和紧急停止约束。",
   "firstRun.authorization.noUploadTitle": "此步骤不会发送数据",
   "firstRun.authorization.noUploadDescription":
-    "保存授权声明和调查目标只写当前 Case Audit，不调用 MiniMax。进入 Console 后也只会预填目标，不会自动发送。",
-  "firstRun.authorization.addEvidence": "先添加 Evidence",
-  "firstRun.authorization.enterConsole": "确认授权并进入 AI 主控",
+    "保存授权声明和调查目标只写入当前案件记录，不连接云端 AI。进入调查页后也只会预填目标，不会自动发送。",
+  "firstRun.authorization.addEvidence": "先添加材料",
+  "firstRun.authorization.enterConsole": "确认授权并开始调查",
   "console.eyebrow": "CASE-BOUND AGENT WORKSPACE",
   "console.title": "AI Investigation Console",
   "console.subtitle":
     "让 AI 规划调查、调用确定性工具、组织证据，并把需要你判断的事项明确交还。",
-  "console.policy": "动作策略",
+  "console.policy": "操作权限",
+  "console.policy.prototypeFullAccess": "完全访问（原型）",
+  "console.policy.commercial5a": "受控操作",
+  "console.policy.unknown": "状态待确认",
+  "console.policy.directSystemActions": "AI 可直接执行系统操作",
+  "console.policy.directSystemActionsDescription":
+    "当前为原型模式，不逐项阻断；所有操作都会写入当前案件记录。",
+  "console.policy.confirmHighRiskActions": "高风险操作需逐项确认",
+  "console.policy.confirmHighRiskActionsDescription":
+    "读取和普通采集可继续；改变主机状态前会请求确认。",
+  "console.policy.needsReview": "操作权限待确认",
+  "console.policy.needsReviewDescription":
+    "状态确认前，不要假设 AI 可以执行系统操作。",
+  "console.policy.technicalDetails": "技术策略标识",
   "console.chat.title": "和 TraceUSB 对话",
   "console.chat.subtitle": "直接说出你要调查什么；TraceUSB 会规划步骤、调用工具并把结果讲清楚。",
   "console.chat.caseStatus": "{caseId} · {pending} 项待处理",
@@ -168,34 +195,106 @@ const zhCN = {
   "console.chat.detailsDescription": "需要深入核验时再打开这些面板；日常调查无需手动编排。",
   "console.chat.showMore": "查看调查过程",
   "console.chat.showLess": "收起调查过程",
+  "console.chat.showTechnicalDetails": "显示完整调查详情（技术信息）",
   "console.chat.assistantProgress": "TraceUSB 正在调查…",
   "console.chat.evidenceConfirmed": "已由 Evidence 支撑的确认结论",
   "console.chat.advisory": "分析建议，尚未确认",
   "console.chat.evidenceSummary": "基于 {count} 条 Evidence",
   "console.chat.toolsSummary": "已完成 {count} 步调查",
   "console.chat.attachmentButton": "添加材料",
-  "console.chat.examplesTitle": "你可以这样说",
-  "console.chat.example1": "我刚收到一条异常外联通报，帮我判断需要哪些证据。",
-  "console.chat.example2": "帮我分析这个 PCAP，找出可疑外联和证据缺口。",
-  "console.chat.example3": "我已经导入主机取证包，请给出下一步调查计划。",
-  "console.boundary.advisory": "AI 输出：advisory / not confirmed",
-  "console.boundary.evidence": "结论必须通过 Evidence Gate",
+  "console.chat.examplesTitle": "不知道怎么描述？选择最接近的情况",
+  "console.chat.example1": "我只有一条告警或截图，不知道下一步该收集什么。",
+  "console.chat.example2": "有人说账号可能被盗，请告诉我先提供哪些登录记录。",
+  "console.chat.example3": "电脑疑似中毒或出现异常外联，请带我从第一步开始检查。",
+  "console.beginner.objectiveMissing": "还没有明确目标，可以从下方常见情况中选一个。",
+  "console.beginner.useObjective": "填入调查输入框",
+  "console.beginner.composerReady": "内容已填入调查输入框，焦点已移回输入区域。",
+  "console.beginner.loading": "正在准备调查起步引导…",
+  "console.beginner.stepReady": "已就绪",
+  "console.beginner.stepOptional": "可选",
+  "console.beginner.materialLoading": "正在读取或处理当前案件材料，请稍候。",
+  "console.beginner.materialReady":
+    "当前案件已观察到可追溯材料；发送前可选择本次调查要重点使用的材料。",
+  "console.beginner.materialReadyOutcomeUnknown":
+    "已看到可用材料，但另有材料处理结果未知；继续前请先在调查详情中人工核对。",
+  "console.beginner.materialReadyInvalid":
+    "已看到可用材料，但另有材料未通过完整性或权限检查；继续前请先核对。",
+  "console.beginner.materialEmpty":
+    "材料是可选的：可以先发送事件描述，之后再补充告警截图、日志、文件或压缩包。",
+  "console.beginner.materialAuthorityUnavailable":
+    "暂时无法确认材料状态；不要把空列表当成没有材料，请先查看页面提示后再继续。",
+  "console.beginner.materialOutcomeUnknown":
+    "有材料的处理结果未知，需要先人工核对，不能自动重试。",
+  "console.beginner.materialInvalid":
+    "有材料未通过完整性或权限检查，当前不能视为可用材料。",
+  "console.boundary.advisory": "AI 建议需人工核实",
+  "console.boundary.evidence": "已核实结论会标明依据",
+  "console.nextStep.regionLabel": "调查下一步",
+  "console.nextStep.title": "下一步",
+  "console.nextStep.phaseLabel": "当前阶段：{phase}",
+  "console.nextStep.phase.intake": "接收信息",
+  "console.nextStep.phase.collection": "收集材料",
+  "console.nextStep.phase.correlation": "关联分析",
+  "console.nextStep.phase.conclusion": "结论复核",
+  "console.nextStep.phase.delivery": "报告交付",
+  "console.nextStep.phase.loading": "正在读取",
+  "console.nextStep.phase.unavailable": "状态待核对",
+  "console.nextStep.state.loading": "正在读取当前案件进度，请稍候。",
+  "console.nextStep.state.projectionUnavailable":
+    "暂时无法可靠判断当前进度。请刷新状态，不要把空白理解为调查尚未开始。",
+  "console.nextStep.state.authorityReview":
+    "部分调查记录的完整性或归属需要人工核对，先查看详情再继续。",
+  "console.nextStep.state.outcomeReview":
+    "上一次调查或材料处理在关键步骤后中断，结果未知；系统不会自动重试。",
+  "console.nextStep.state.operatorDecision": "有一步正在等待你的确认，先处理这项决定。",
+  "console.nextStep.state.runActive": "AI 正在继续已有调查；先查看这次进度，不要重复发起。",
+  "console.nextStep.state.materialProcessing": "材料正在上传或等待你选择压缩包用途，完成后再发送。",
+  "console.nextStep.state.addMaterials":
+    "当前还没有可追溯材料。可以先添加截图或日志，也可以直接在输入框描述事件。",
+  "console.nextStep.state.startWithMaterials":
+    "材料已加入本次消息。只有显式发送后，AI 才会开始核验。",
+  "console.nextStep.state.selectCaseMaterial":
+    "案件里有已上传但尚未加入本次消息的材料。打开详情，选择要让 AI 继续查看的材料。",
+  "console.nextStep.state.startWithEvidence":
+    "案件已有可追溯材料，但还没有开始调查；请描述想确认的问题。",
+  "console.nextStep.state.verifyPendingFindings":
+    "本轮仍有待确认判断。请补充能核对同一时间、账号、主机或网络目标的日志、告警或截图。",
+  "console.nextStep.state.continueWithMaterials":
+    "补充材料已加入本次消息。显式发送后 AI 才会重新核验；当前待确认判断不会因上传自动变成事实。",
+  "console.nextStep.state.blocked": "调查正在等待补充信息、授权或人工决定，请先查看阻塞原因。",
+  "console.nextStep.state.deliveryReview": "已进入结果交付阶段，请先复核结论与报告状态。",
+  "console.nextStep.state.continueInvestigation": "可以继续让 AI 关联现有材料，并解释一个明确的下一步。",
+  "console.nextStep.action.refresh": "刷新状态",
+  "console.nextStep.action.openDetails": "查看详情",
+  "console.nextStep.action.openAuthority": "查看无法核实的原因",
+  "console.nextStep.action.openDecision": "处理待确认事项",
+  "console.nextStep.action.openBlocker": "查看缺少什么",
+  "console.nextStep.action.openMaterials": "选择已有材料",
+  "console.nextStep.action.openDelivery": "检查结论与报告",
+  "console.nextStep.action.openRun": "查看本次进度",
+  "console.nextStep.action.addMaterials": "添加材料",
+  "console.nextStep.action.focusComposer": "回到输入框",
+  "console.nextStep.composerFocused": "已回到调查输入框；内容未自动发送。",
   "console.agentFirst.title": "Agent-first 调查主控",
   "console.agentFirst.description":
     "Runtime 通过 durable Run 推进调查。AI负责规划与解释，确定性工具负责执行；高风险动作按当前策略进入独立确认。",
-  "console.history.title": "Durable Run History",
-  "console.history.loading": "正在从当前案件的只读权威记录恢复最近调查…",
+  "console.history.title": "最近调查记录",
+  "console.history.loading": "正在读取当前案件最近的调查记录…",
   "console.history.recovered":
     "已恢复 {count} 个terminal turn；读取历史不会产生领域副作用。",
   "console.history.degraded":
     "已恢复 {count} 个有效turn；{invalid} 个terminal result因完整性校验失败未进入上下文。",
-  "console.timeline.eyebrow": "DURABLE CONVERSATION",
+  "console.timeline.eyebrow": "最近调查",
   "console.timeline.title": "调查对话时间线",
   "console.timeline.description":
-    "从当前案件的权威 Run History 恢复最近调查；完整技术细节仍在调查详情中。",
+    "这里会恢复当前案件最近的调查对话；需要核验时再打开调查详情。",
   "console.timeline.count": "最近 {count} / 共 {total}",
   "console.timeline.loading": "正在恢复调查对话",
   "console.timeline.historyError": "调查历史恢复受限",
+  "console.timeline.historyErrorDescription":
+    "暂时读不到以前的调查记录。这次只读失败不会删除案件材料或已保存证据；恢复服务后仍需重新核对。你仍可开始新问题，但 AI 不会引用未验证的旧对话。",
+  "console.timeline.retryHistory": "重新读取历史",
+  "console.recovery.technicalDetails": "技术诊断（默认收起）",
   "console.timeline.degradedTitle": "部分历史需要人工复核",
   "console.timeline.degradedDescription":
     "{invalid} 个 terminal result 未通过完整性校验；它们没有被伪造成对话消息。",
@@ -203,8 +302,8 @@ const zhCN = {
   "console.timeline.truncatedDescription":
     "当前展示最近 {count} 个有效 Turn；当前案件总计 {total} 个 Run。完整记录仍保留在案件中。",
   "console.timeline.latest": "当前",
-  "console.timeline.artifactReady": "已有交付记录",
-  "console.timeline.blockerCount": "阻塞 {count}",
+  "console.timeline.artifactReady": "本轮记录已保存",
+  "console.timeline.blockerCount": "还缺 {count} 项信息",
   "console.timeline.openDetails": "查看本轮详情",
   "console.timeline.activeTitle": "调查仍在运行",
   "console.timeline.status.active": "运行中",
@@ -275,6 +374,47 @@ const zhCN = {
   "console.mission.degraded": "Mission authority 处于降级状态",
   "console.mission.boundary":
     "Mission 是从当前案件权威记录生成的 advisory workflow projection，不是 Evidence、Claim 或 confirmed fact。",
+  "console.mission.readFailureTitle": "暂时无法核对调查进度",
+  "console.mission.readFailureDescription":
+    "案件材料不会因这次读取失败而被删除。请重新读取；在状态恢复前，不要把空白理解为没有调查记录。",
+  "console.detailsTarget.blockerLabel": "当前等待你处理的信息",
+  "console.detailsTarget.blockerEyebrow": "为什么暂时无法继续",
+  "console.detailsTarget.blockerFallbackTitle": "需要补充信息或授权",
+  "console.detailsTarget.blockerFallbackDescription":
+    "当前记录没有提供更具体的原因，请刷新后再核对。",
+  "console.detailsTarget.blockerRemaining": "另有 {count} 项",
+  "console.detailsTarget.blockerBoundary":
+    "这是调查流程中的待处理信息，不是事件结论；补充资料后仍需重新核验。",
+  "console.detailsTarget.blockerContinuationBoundary":
+    "这里只会选择材料或把说明放入输入框；不会自动发送或解除当前 blocker。选择材料后，仍需由你明确发送给 AI 重新核验。",
+  "console.detailsTarget.blockerAddMaterials": "补充此项材料",
+  "console.detailsTarget.blockerDeferMaterials": "暂时拿不到",
+  "console.detailsTarget.blockerAddDraft":
+    "我正在为当前待补项添加材料。请只核验本次材料是否满足当前缺口；上传本身不会解除 blocker。",
+  "console.detailsTarget.blockerDeferDraft":
+    "这项材料暂时拿不到。请保留当前 blocker，不要把它视为已解决；先继续不依赖这项材料的检查，并说明这会限制哪些结论。",
+  "console.detailsTarget.blockerDeferPrepared":
+    "暂时拿不到的说明已在输入框中，尚未发送。",
+  "console.detailsTarget.blockerMaterialsReady":
+    "材料已加入本次消息，但尚未核验",
+  "console.detailsTarget.blockerMaterialsReadyDescription":
+    "这些材料仍需由你明确发送给 AI；发送前，当前 blocker 会继续保留。",
+  "console.detailsTarget.blockerMaterialsReadyPrepared":
+    "已回到输入框。材料尚未发送，当前 blocker 仍未解除。",
+  "console.detailsTarget.blockerDraftFull":
+    "输入框已满，说明尚未加入。请先缩短草稿，再重试此操作。",
+  "console.detailsTarget.blockerUnavailableTitle": "暂时看不到具体缺口",
+  "console.detailsTarget.blockerUnavailableDescription":
+    "调查状态显示正在等待，但当前没有可安全展示的具体原因。请刷新状态，不要自行猜测。",
+  "console.detailsTarget.authorityTitle": "部分调查记录暂时无法核实",
+  "console.detailsTarget.authorityDescription":
+    "先重新读取当前案件。状态恢复前，系统不会把空白或旧记录当成已确认结果。",
+  "console.detailsTarget.decisionTitle": "有事项等待你的确认",
+  "console.detailsTarget.decisionDescription":
+    "请查看下方待处理项。打开详情不会自动批准、执行或发送任何内容。",
+  "console.detailsTarget.deliveryTitle": "先检查结论依据和报告状态",
+  "console.detailsTarget.deliveryDescription":
+    "交付前确认已核实结论都有材料依据，并把待核实判断与未覆盖范围分开。",
   "console.mission.nextAction": "建议下一步",
   "console.mission.operatorAction": "需要操作员行动",
   "console.mission.noNextAction": "暂无建议；请由操作员决定是否继续调查。",
@@ -636,15 +776,15 @@ const zhCN = {
     "不支持的语义",
   "console.composer.label": "描述调查目标",
   "console.composer.placeholder":
-    "例如：导入 multi-hop-trace-002，梳理证据缺口并给出下一步调查计划",
+    "例如：我收到一条可疑登录告警，手里只有截图，请带我从第一步开始核查。",
   "console.composer.exampleMessage": "导入 multi-hop-trace-002 并初步分析",
   "console.composer.hint":
     "Enter 发送 · Shift+Enter 换行 · 可粘贴、拖入或批量选择文件。",
   "console.composer.send": "发送给 AI",
   "console.composer.example": "载入 trace-002 示例",
-  "console.empty.title": "从一个可验证的调查目标开始",
+  "console.empty.title": "第一次处理也没关系，按三步开始",
   "console.empty.description":
-    "直接描述目标，TraceUSB 会告诉你下一步；需要时再展开工具和证据详情。",
+    "先说清楚发生了什么，再添加手头已有的材料；TraceUSB 会把有材料依据的结论、待核实判断和仍缺少的信息分开显示。",
   "console.pending.approvals": "待审批动作",
   "console.pending.confirmations": "待确认方向",
   "console.pending.attachments": "待处理材料",
@@ -798,6 +938,16 @@ const zhCN = {
   "console.attachment.failureRecovery":
     "上传失败时先刷新案件材料，确认是否已经保存；再重新添加文件，避免结果不确定时重复上传。",
   "console.attachment.caseMaterials": "当前Case材料",
+  "console.attachment.currentTurnTitle": "本次消息材料",
+  "console.attachment.currentTurnDescription":
+    "这些引用会随本次消息发送；解除关联不会删除Case材料、Evidence或Audit。",
+  "console.attachment.currentTurnCount": "{count}项",
+  "console.attachment.removeFromTurn": "从本次消息移除{filename}",
+  "console.attachment.turnSelectionFull":
+    "本次消息最多关联{max}项材料；请先移除一项再添加。",
+  "console.attachment.addToTurn": "加入本次消息",
+  "console.attachment.selectedForTurn": "已关联",
+  "console.attachment.turnReceipt": "本次消息关联了{count}项材料",
   "console.attachment.tooMany": "一次最多添加{max}个文件；当前选择了{count}个。",
   "console.attachment.duplicatesSkipped": "已跳过{count}个重复选择的文件",
   "console.attachment.zeroByte": "{filename}是空文件，未上传。",
@@ -826,8 +976,7 @@ const zhCN = {
     "请将材料{filename}作为YARA Ruleset导入；不要按普通压缩包或Evidence Bundle处理。",
   "console.attachment.bundleImported": "{filename}已导入{count}个Evidence",
   "console.attachment.bundleDraft":
-    "Evidence Bundle {filename}已导入{count}个Evidence、跳过{skipped}项。请基于这些案件材料继续调查。Evidence refs：{evidenceRefs}",
-  "console.attachment.noEvidenceRefs": "无；请先检查Bundle warnings与skipped entries",
+    "Evidence Bundle {filename}已导入{count}个Evidence、跳过{skipped}项。请核对本次消息材料托盘，并基于仍关联的refs继续调查。",
   "handoff.title": "离线调查接力",
   "handoff.compactDescription":
     "把当前案件完整带到联网电脑或其他 TraceUSB 继续调查。",
@@ -945,6 +1094,38 @@ const zhCN = {
   "console.turn.blockers": "阻塞项",
   "console.turn.blockersEmpty": "暂无blocker",
   "console.turn.suggestions": "下一步建议",
+  "console.turnPresentation.evidenceNone": "尚未引用可核验材料",
+  "console.turnPresentation.evidenceCount": "引用 {count} 条可核验材料",
+  "console.turnPresentation.blockerCount": "还缺 {count} 项信息",
+  "console.turnPresentation.blockersTitle": "还缺什么",
+  "console.turnPresentation.blocker.customerInput": "需要补充材料",
+  "console.turnPresentation.blocker.customerInputDescription":
+    "请补充当前调查所需的原始材料；补充后仍需重新核验。",
+  "console.turnPresentation.blocker.unknown": "调查暂时无法继续",
+  "console.turnPresentation.blocker.unknownDescription":
+    "当前记录没有提供可安全展示的具体原因，请打开本轮详情核对。",
+  "console.turnPresentation.followUpsTitle": "下一句可以这样问",
+  "console.turnPresentation.followUp.missingMaterials":
+    "请把当前缺少的材料按优先级列出，并说明从哪里获取。",
+  "console.turnPresentation.followUp.knownUnknown":
+    "请分别说明目前知道什么、不能确认什么，以及最优先的下一步。",
+  "console.turnPresentation.followUp.explainEvidence":
+    "请用普通语言说明每条结论分别由哪些材料支持。",
+  "console.turnPresentation.followUp.nextPriority":
+    "请告诉我现在最优先验证的一件事，以及需要什么材料。",
+  "console.evidenceResult.title": "本轮核验结果",
+  "console.evidenceResult.boundary":
+    "AI 的整段说明仍是分析建议；只有下列单项判断经过材料核验。",
+  "console.evidenceResult.confirmedCount": "已核验 {count}",
+  "console.evidenceResult.advisoryCount": "待复核 {count}",
+  "console.evidenceResult.confirmedTitle": "材料支持的判断",
+  "console.evidenceResult.advisoryTitle": "还不能确认",
+  "console.evidenceResult.evidenceLabel": "依据",
+  "console.evidenceResult.relatedEvidenceLabel": "关联材料",
+  "console.evidenceResult.materialFallback": "材料 {index}",
+  "console.evidenceResult.openEvidence": "查看 {name}",
+  "console.evidenceResult.expand": "展开完整判断",
+  "console.evidenceResult.overflow": "另有 {count} 项，请在调查详情中查看。",
   "console.runtime.title": "Runtime Agent Run",
   "console.runtime.compactTitle": "调查状态",
   "console.runtime.runId": "Run ID",
@@ -2382,6 +2563,7 @@ const enUS: Record<I18nKey, string> = {
   "app.status.runtime": "Runtime profile",
   "app.status.evidenceGated": "Evidence Gate enabled",
   "app.status.evidenceBoundaryShort": "AI suggestions require Evidence before confirmation",
+  "app.status.conclusionNeedsEvidence": "Conclusions need supporting evidence",
   "app.locale.label": "Interface language",
   "app.locale.zh": "中文",
   "app.locale.en": "English",
@@ -2407,53 +2589,60 @@ const enUS: Record<I18nKey, string> = {
   "app.advanced.eyebrow": "OPEN WHEN NEEDED",
   "app.advanced.title": "Advanced workbench",
   "app.advanced.description": "Use these surfaces to inspect evidence, run history, and delivery state. Everyday investigations can stay in the conversation.",
-  "firstRun.badge": "FIRST RUN · OFFLINE READY",
+  "firstRun.badge": "FIRST USE · READY OFFLINE",
   "firstRun.title": "Start with a trusted case, not a wall of errors",
   "firstRun.titleActive": "The current Case is ready — confirm scope first",
+  "firstRun.titleRecovery": "Cases cannot be read yet; restore the connection first",
   "firstRun.description":
-    "No readable case exists under the current TRACEUSB_HOME. Load the built-in synthetic scenario to experience the investigation loop, or restore a Case Archive / Investigation Handoff. TraceUSB performs no case-bound reads until a case exists.",
+    "No readable case exists in this portable workspace. Try the built-in demo or restore a case handoff exported from another computer. TraceUSB reads no case material until a case exists.",
   "firstRun.descriptionAvailable":
-    "Readable Cases are available in this TRACEUSB_HOME. Select and confirm an Active Case, then declare this investigation's authorized scope; TraceUSB will not call AI or execute commands before authorization.",
+    "Cases are available in this portable workspace. Select the case for this session, then confirm the authorized scope. TraceUSB will not call AI or execute commands before that confirmation.",
   "firstRun.descriptionActive":
-    "The current Active Case is {caseId}. Confirm this investigation's authorized scope and objective first; TraceUSB enters the Evidence and AI console only after authorization is complete.",
-  "firstRun.settingsError": "Runtime Settings is temporarily unavailable",
+    "The current case is {caseId}. Confirm this investigation's authorized scope and objective first; TraceUSB enters material analysis and AI investigation only after that step.",
+  "firstRun.descriptionRecovery":
+    "This read failure does not prove that no case exists and does not delete existing material. Confirm that TraceUSB is still running and retry; do not create or restore a replacement case until the list recovers.",
+  "firstRun.settingsError": "The case list is temporarily unavailable",
+  "firstRun.settingsErrorDescription":
+    "TraceUSB cannot be reached right now. Existing cases were not deleted by this read failure. Confirm that TraceUSB is still running, then retry.",
   "firstRun.retry": "Retry",
   "firstRun.syntheticAction": "Load synthetic investigation",
   "firstRun.restoreAction": "Restore an existing case",
-  "firstRun.boundaryTitle": "ZERO PHANTOM CASE",
+  "firstRun.boundaryTitle": "NO EMPTY CASE IS CREATED",
   "firstRun.boundaryDescription":
-    "Without an Active Case, the workspace remains read-only and creates no directory, database, or fabricated investigation record.",
+    "Until you select a case, the workspace stays read-only and creates no folder or fabricated investigation record.",
   "firstRun.syntheticTitle": "Experience the AI investigation loop",
   "firstRun.syntheticDescription":
-    "Create an isolated case from repository-owned synthetic evidence and verify the Evidence, Graph, Task, Agent Run, and report workflow.",
+    "Create a demo case isolated from real material and experience adding material, AI analysis, conclusion review, and reporting.",
   "firstRun.syntheticLink": "Open scenario import",
   "firstRun.restoreTitle": "Continue an offline handoff",
   "firstRun.restoreDescription":
-    "Restore a same-version Case Archive or Investigation Handoff exported on another computer, then select it as the Active Case.",
+    "Restore a same-version case handoff exported on another computer, then select it as the current case.",
   "firstRun.restoreLink": "Open restore controls",
   "firstRun.step.environment": "Environment",
   "firstRun.step.case": "Case entry",
   "firstRun.step.authorization": "Authorization scope",
-  "firstRun.step.evidenceConsole": "Evidence & AI console",
+  "firstRun.step.evidenceConsole": "Material & AI investigation",
   "firstRun.readiness.errorFallback": "Unable to read First-Run Readiness",
   "firstRun.readiness.unavailable": "Unavailable",
   "firstRun.readiness.eyebrow": "01 · ENVIRONMENT CHECK",
   "firstRun.readiness.title": "Know the runtime before starting the investigation",
   "firstRun.readiness.description":
-    "These checks describe current capability only. They create no Case, call no MiniMax service, and execute no command. Warnings do not block offline deterministic analysis.",
+    "These checks only describe available capability. They create no case, connect to no cloud AI, and perform no system action. Warnings do not block viewing existing local material.",
   "firstRun.readiness.refresh": "Check again",
-  "firstRun.readiness.failed": "First-Run Readiness retrieval failed",
-  "firstRun.readiness.runtime": "Runtime",
-  "firstRun.readiness.embedded": "Embedded runtime",
-  "firstRun.readiness.manifest": "Package Manifest",
+  "firstRun.readiness.failed": "Runtime capability cannot be checked right now",
+  "firstRun.readiness.failedDescription":
+    "Runtime capability cannot be read right now. This does not create a case or execute an action. Confirm the TraceUSB service is running, then check again.",
+  "firstRun.readiness.runtime": "Local runtime support",
+  "firstRun.readiness.embedded": "Portable runtime",
+  "firstRun.readiness.manifest": "Program file integrity",
   "firstRun.readiness.verified": "Integrity verified",
   "firstRun.readiness.admin": "Administrator",
   "firstRun.readiness.adminReady": "Administrator available",
   "firstRun.readiness.adminLimited": "Standard user / limited capability",
-  "firstRun.readiness.minimax": "MiniMax",
+  "firstRun.readiness.minimax": "Cloud AI",
   "firstRun.readiness.configured": "Configured",
   "firstRun.readiness.offline": "Not configured / Offline Mode",
-  "firstRun.readiness.policy": "Action policy",
+  "firstRun.readiness.policy": "Operation permissions",
   "firstRun.case.activateMismatch":
     "The server Active Case does not match the selected Case.",
   "firstRun.case.selectRequired": "Select or create a Case first.",
@@ -2465,20 +2654,22 @@ const enUS: Record<I18nKey, string> = {
   "firstRun.case.eyebrow": "02 · CASE ENTRY",
   "firstRun.case.title": "Continue, create, demo, or restore",
   "firstRun.case.description":
-    "A real Case uses a strict create-only path. A duplicate Case returns a conflict and is never overwritten, silently renamed, or reused.",
-  "firstRun.case.active": "Current Active Case",
+    "A new case is created but never overwrites existing material. A duplicate name shows a conflict and is not silently renamed or reused.",
+  "firstRun.case.active": "Current case",
   "firstRun.case.actionFailed": "Case action failed",
   "firstRun.case.actionComplete": "Case entry is ready",
+  "firstRun.case.actionsDisabled":
+    "Continue, create, demo, and restore stay disabled until the case list recovers. Use Retry above first.",
   "firstRun.case.continueTitle": "Continue an existing Case",
   "firstRun.case.continueDescription":
-    "Select a readable Case under the current TRACEUSB_HOME, then confirm the authorization and objective for this investigation.",
-  "firstRun.case.selectPlaceholder": "Select a readable Case",
+    "Select the case you want to continue, then confirm this session's authorization scope and investigation objective.",
+  "firstRun.case.selectPlaceholder": "Select an existing case",
   "firstRun.case.empty": "No existing Case is available",
   "firstRun.case.noCustomer": "Customer name not provided",
   "firstRun.case.continueAction": "Continue this Case",
   "firstRun.case.createTitle": "Create a real Case",
   "firstRun.case.createDescription":
-    "Create an isolated Case workspace and initial Audit without uploading data or calling AI.",
+    "Create an isolated case folder and record the creation action without uploading material or calling AI.",
   "firstRun.case.defaultName": "Field incident investigation",
   "firstRun.case.idLabel": "Case ID",
   "firstRun.case.idRequired": "Enter a Case ID",
@@ -2489,14 +2680,18 @@ const enUS: Record<I18nKey, string> = {
   "firstRun.case.createAction": "Create and select",
   "firstRun.authorization.authorityMismatch":
     "Bootstrap authority does not match the Active Case. Entry to the AI console was stopped.",
+  "firstRun.authorization.caseChanged":
+    "The Active Case changed while authorization was being saved. The previous Case objective was not carried into this Case; confirm it again.",
   "firstRun.authorization.submitFailed":
     "Authorization scope and investigation objective could not be saved",
   "firstRun.authorization.eyebrow": "03 · AUTHORIZATION & OBJECTIVE",
   "firstRun.authorization.title": "Make the scope and objective explicit",
   "firstRun.authorization.description":
-    "This declaration is bound to the current Case and saved as auditable workflow state. It is not Evidence and does not authenticate the customer or prove an incident fact.",
-  "firstRun.authorization.workflowOnly": "Operator declaration · not Evidence",
-  "firstRun.authorization.readFailed": "Bootstrap authority retrieval failed",
+    "This declaration is bound to the current case and saved as a record. It does not authenticate the customer or prove an incident fact.",
+  "firstRun.authorization.workflowOnly": "Authorization declaration is not incident evidence",
+  "firstRun.authorization.readFailed": "Authorization and objective cannot be verified right now",
+  "firstRun.authorization.readFailedDescription":
+    "The current case authorization and objective cannot be verified right now. No investigation was continued automatically; read them again before entering AI investigation.",
   "firstRun.authorization.operatorDefault": "Local operator",
   "firstRun.authorization.operatorLabel": "Operator label",
   "firstRun.authorization.operatorRequired": "Enter an operator label",
@@ -2520,14 +2715,27 @@ const enUS: Record<I18nKey, string> = {
     "I confirm authorization to perform this investigation and forensic work within the target scope above, and understand that every action remains subject to Case binding, Audit, resource limits, and emergency stop controls.",
   "firstRun.authorization.noUploadTitle": "This step sends no data",
   "firstRun.authorization.noUploadDescription":
-    "Saving the authorization declaration and objective writes only to the current Case Audit and does not call MiniMax. The Console will prefill the objective but will not send it automatically.",
-  "firstRun.authorization.addEvidence": "Add Evidence first",
-  "firstRun.authorization.enterConsole": "Confirm and enter AI console",
+    "Saving the authorization declaration and objective writes only to the current case record and does not connect to cloud AI. The investigation page prefills the objective but does not send it automatically.",
+  "firstRun.authorization.addEvidence": "Add material first",
+  "firstRun.authorization.enterConsole": "Confirm and start investigating",
   "console.eyebrow": "CASE-BOUND AGENT WORKSPACE",
   "console.title": "AI Investigation Console",
   "console.subtitle":
     "Let AI plan the investigation, call deterministic tools, organize evidence, and return decisions that require human judgment.",
-  "console.policy": "Action policy",
+  "console.policy": "Operation permissions",
+  "console.policy.prototypeFullAccess": "Full access (prototype)",
+  "console.policy.commercial5a": "Controlled operations",
+  "console.policy.unknown": "Status needs review",
+  "console.policy.directSystemActions": "AI can perform system actions directly",
+  "console.policy.directSystemActionsDescription":
+    "Prototype mode does not stop each action for confirmation; every action is recorded in the current case.",
+  "console.policy.confirmHighRiskActions": "High-risk actions require confirmation",
+  "console.policy.confirmHighRiskActionsDescription":
+    "Reads and ordinary collection may continue; host-changing actions ask for confirmation first.",
+  "console.policy.needsReview": "Operation permissions need review",
+  "console.policy.needsReviewDescription":
+    "Do not assume AI can perform system actions until this status is known.",
+  "console.policy.technicalDetails": "Technical policy identifier",
   "console.chat.title": "Talk to TraceUSB",
   "console.chat.subtitle": "Tell TraceUSB what you need to investigate. It plans the work, uses the right tools, and explains the result.",
   "console.chat.caseStatus": "{caseId} · {pending} pending",
@@ -2540,35 +2748,110 @@ const enUS: Record<I18nKey, string> = {
   "console.chat.detailsDescription": "Open these panels when you need deeper verification; everyday work stays in the conversation.",
   "console.chat.showMore": "View investigation details",
   "console.chat.showLess": "Hide investigation details",
+  "console.chat.showTechnicalDetails": "Show full investigation details (technical)",
   "console.chat.assistantProgress": "TraceUSB is investigating…",
   "console.chat.evidenceConfirmed": "Evidence-backed confirmed conclusion",
   "console.chat.advisory": "Analysis suggestion · not confirmed",
   "console.chat.evidenceSummary": "Based on {count} Evidence item(s)",
   "console.chat.toolsSummary": "Completed {count} investigation step(s)",
   "console.chat.attachmentButton": "Add material",
-  "console.chat.examplesTitle": "Try saying",
-  "console.chat.example1": "I received an unusual outbound-connection alert. What evidence should I collect?",
-  "console.chat.example2": "Analyze this PCAP and identify suspicious connections and evidence gaps.",
-  "console.chat.example3": "I imported a host triage package. Give me the next investigation plan.",
-  "console.boundary.advisory": "AI output: advisory / not confirmed",
-  "console.boundary.evidence": "Conclusions require Evidence Gate",
+  "console.chat.examplesTitle": "Not sure what to say? Pick the closest situation",
+  "console.chat.example1":
+    "I only have an alert or screenshot and do not know what to collect next.",
+  "console.chat.example2":
+    "Someone reported a possible account compromise. Tell me which login records to provide first.",
+  "console.chat.example3":
+    "A computer may be infected or making unusual outbound connections. Guide me from the first step.",
+  "console.beginner.objectiveMissing": "No objective is ready yet. Choose a common situation below to begin.",
+  "console.beginner.useObjective": "Fill the investigation input",
+  "console.beginner.composerReady": "The text is in the investigation input and focus has returned there.",
+  "console.beginner.loading": "Preparing the investigation start guide…",
+  "console.beginner.stepReady": "Ready",
+  "console.beginner.stepOptional": "Optional",
+  "console.beginner.materialLoading": "Reading or processing current-Case material…",
+  "console.beginner.materialReady":
+    "Traceable material is visible in this Case. Before sending, choose which material this investigation should focus on.",
+  "console.beginner.materialReadyOutcomeUnknown":
+    "Usable material is visible, but another material operation has an unknown outcome. Review it in Investigation details before continuing.",
+  "console.beginner.materialReadyInvalid":
+    "Usable material is visible, but another item failed an integrity or authority check. Review it before continuing.",
+  "console.beginner.materialEmpty":
+    "Materials are optional: you can send the incident description now and add screenshots, logs, files, or archives later.",
+  "console.beginner.materialAuthorityUnavailable":
+    "Material status cannot be confirmed right now. Do not treat an empty list as no material; review the page warning before continuing.",
+  "console.beginner.materialOutcomeUnknown":
+    "A material operation has an unknown outcome. Review it manually; do not retry automatically.",
+  "console.beginner.materialInvalid":
+    "Material failed an integrity or authority check and is not currently usable.",
+  "console.boundary.advisory": "AI suggestions require human review",
+  "console.boundary.evidence": "Verified conclusions show their supporting material",
+  "console.nextStep.regionLabel": "Investigation next step",
+  "console.nextStep.title": "Next step",
+  "console.nextStep.phaseLabel": "Current stage: {phase}",
+  "console.nextStep.phase.intake": "Intake",
+  "console.nextStep.phase.collection": "Collect material",
+  "console.nextStep.phase.correlation": "Correlate findings",
+  "console.nextStep.phase.conclusion": "Review conclusions",
+  "console.nextStep.phase.delivery": "Report delivery",
+  "console.nextStep.phase.loading": "Reading status",
+  "console.nextStep.phase.unavailable": "Status needs review",
+  "console.nextStep.state.loading": "Reading the current Case progress…",
+  "console.nextStep.state.projectionUnavailable":
+    "We cannot reliably determine the current progress. Refresh the status; a blank view does not mean the investigation has not started.",
+  "console.nextStep.state.authorityReview":
+    "Some investigation records may be incomplete or belong to a different Case. Review the details before continuing.",
+  "console.nextStep.state.outcomeReview":
+    "A previous investigation or material operation stopped after a critical step, so its outcome is unknown. It will not retry automatically.",
+  "console.nextStep.state.operatorDecision": "A step is waiting for your confirmation. Review that decision first.",
+  "console.nextStep.state.runActive": "AI is continuing an existing investigation. View that progress instead of starting another.",
+  "console.nextStep.state.materialProcessing": "Material is uploading or waiting for an archive purpose. Let it finish before sending.",
+  "console.nextStep.state.addMaterials":
+    "No traceable material is visible yet. Add a screenshot or log, or describe the incident in the input first.",
+  "console.nextStep.state.startWithMaterials":
+    "Material is attached to this message. AI will start verification only after you explicitly send it.",
+  "console.nextStep.state.selectCaseMaterial":
+    "The Case has uploaded material that is not attached to this message. Open details and choose what AI should review next.",
+  "console.nextStep.state.startWithEvidence":
+    "The Case has traceable material but no investigation yet. Describe the question you want to confirm.",
+  "console.nextStep.state.verifyPendingFindings":
+    "This turn still has an unconfirmed finding. Add a log, alert, or screenshot tied to the same time, account, host, or network target.",
+  "console.nextStep.state.continueWithMaterials":
+    "The additional material is attached to this message. AI will re-check only after you explicitly send it; uploading alone does not confirm the finding.",
+  "console.nextStep.state.blocked": "The investigation is waiting for information, authorization, or a human decision. Review the blocker first.",
+  "console.nextStep.state.deliveryReview": "The investigation has reached delivery. Review conclusions and report status first.",
+  "console.nextStep.state.continueInvestigation": "Continue with AI to correlate the current material and explain one clear next step.",
+  "console.nextStep.action.refresh": "Refresh status",
+  "console.nextStep.action.openDetails": "View details",
+  "console.nextStep.action.openAuthority": "See why records cannot be verified",
+  "console.nextStep.action.openDecision": "Handle the pending decision",
+  "console.nextStep.action.openBlocker": "See what is missing",
+  "console.nextStep.action.openMaterials": "Choose existing material",
+  "console.nextStep.action.openDelivery": "Check conclusions and report",
+  "console.nextStep.action.openRun": "View this progress",
+  "console.nextStep.action.addMaterials": "Add material",
+  "console.nextStep.action.focusComposer": "Return to input",
+  "console.nextStep.composerFocused": "Focus returned to the investigation input; nothing was sent automatically.",
   "console.agentFirst.title": "Agent-first investigation control",
   "console.agentFirst.description":
     "The Runtime advances investigation through durable Runs. AI plans and explains; deterministic tools execute; high-risk actions enter a separate confirmation path.",
-  "console.history.title": "Durable Run History",
+  "console.history.title": "Recent investigation record",
   "console.history.loading":
-    "Recovering recent investigation Runs from current-case read-only authority…",
+    "Reading recent investigation records for the current case…",
   "console.history.recovered":
     "Recovered {count} terminal turns; history reads create no domain side effects.",
   "console.history.degraded":
     "Recovered {count} valid turns; {invalid} terminal results failed integrity checks and were excluded.",
-  "console.timeline.eyebrow": "DURABLE CONVERSATION",
+  "console.timeline.eyebrow": "RECENT INVESTIGATION",
   "console.timeline.title": "Investigation conversation",
   "console.timeline.description":
-    "Recent turns are restored from the current Case Run History; full technical detail stays in Investigation details.",
+    "Recent investigation messages for this case appear here. Open Investigation details only when verification is needed.",
   "console.timeline.count": "Recent {count} / {total} total",
   "console.timeline.loading": "Restoring investigation conversation",
   "console.timeline.historyError": "Investigation history is degraded",
+  "console.timeline.historyErrorDescription":
+    "Earlier investigation records cannot be read right now. This read failure does not delete case material or saved evidence; verify them again after service recovery. You may start a new question, but AI will not use unverified earlier conversation.",
+  "console.timeline.retryHistory": "Read history again",
+  "console.recovery.technicalDetails": "Technical diagnostic (collapsed)",
   "console.timeline.degradedTitle": "Some history needs review",
   "console.timeline.degradedDescription":
     "{invalid} terminal result(s) failed integrity checks and were not fabricated as conversation messages.",
@@ -2576,8 +2859,8 @@ const enUS: Record<I18nKey, string> = {
   "console.timeline.truncatedDescription":
     "Showing the most recent {count} valid turn(s); {total} Run(s) exist in the current Case. Full authority remains in the Case.",
   "console.timeline.latest": "Current",
-  "console.timeline.artifactReady": "Delivery record available",
-  "console.timeline.blockerCount": "{count} blocker(s)",
+  "console.timeline.artifactReady": "Turn record saved",
+  "console.timeline.blockerCount": "{count} item(s) still needed",
   "console.timeline.openDetails": "View turn details",
   "console.timeline.activeTitle": "Investigation is still running",
   "console.timeline.status.active": "Active",
@@ -2649,6 +2932,47 @@ const enUS: Record<I18nKey, string> = {
   "console.mission.degraded": "Mission authority is degraded",
   "console.mission.boundary":
     "Mission is an advisory workflow projection rebuilt from current-case authority, not Evidence, a Claim, or a confirmed fact.",
+  "console.mission.readFailureTitle": "Investigation progress cannot be verified right now",
+  "console.mission.readFailureDescription":
+    "Case material was not deleted by this read failure. Read again, and do not treat a blank state as no investigation record.",
+  "console.detailsTarget.blockerLabel": "Information waiting for you",
+  "console.detailsTarget.blockerEyebrow": "WHY THE INVESTIGATION CANNOT CONTINUE YET",
+  "console.detailsTarget.blockerFallbackTitle": "More information or authorization is needed",
+  "console.detailsTarget.blockerFallbackDescription":
+    "The current record does not provide a more specific reason. Refresh and review it again.",
+  "console.detailsTarget.blockerRemaining": "{count} more item(s)",
+  "console.detailsTarget.blockerBoundary":
+    "This is pending investigation workflow information, not an incident conclusion. New material still needs verification.",
+  "console.detailsTarget.blockerContinuationBoundary":
+    "These actions only choose material or place an explanation in the composer. They do not send anything or clear the current blocker. After choosing material, you still need to explicitly send it to AI for verification.",
+  "console.detailsTarget.blockerAddMaterials": "Add this material",
+  "console.detailsTarget.blockerDeferMaterials": "I cannot get it right now",
+  "console.detailsTarget.blockerAddDraft":
+    "I am adding material for the current missing-input item. Verify only whether this turn's material satisfies the gap; uploading it does not clear the blocker.",
+  "console.detailsTarget.blockerDeferDraft":
+    "I cannot get this material right now. Keep the current blocker and do not treat it as resolved. Continue checks that do not depend on this material, and explain which conclusions remain limited.",
+  "console.detailsTarget.blockerDeferPrepared":
+    "The unavailable-material note is in the composer and has not been sent.",
+  "console.detailsTarget.blockerMaterialsReady":
+    "Material is in this message but has not been verified",
+  "console.detailsTarget.blockerMaterialsReadyDescription":
+    "You still need to explicitly send this material to AI. Until then, the current blocker remains in place.",
+  "console.detailsTarget.blockerMaterialsReadyPrepared":
+    "Returned to the composer. The material has not been sent, and the current blocker remains unresolved.",
+  "console.detailsTarget.blockerDraftFull":
+    "The composer is full, so the note was not added. Shorten the draft and try this action again.",
+  "console.detailsTarget.blockerUnavailableTitle": "The specific gap is not available yet",
+  "console.detailsTarget.blockerUnavailableDescription":
+    "The investigation is waiting, but no specific reason can be shown safely. Refresh the status instead of guessing.",
+  "console.detailsTarget.authorityTitle": "Some investigation records cannot be verified",
+  "console.detailsTarget.authorityDescription":
+    "Read the current case again. Until it recovers, blank or old records will not be treated as confirmed results.",
+  "console.detailsTarget.decisionTitle": "An item is waiting for your confirmation",
+  "console.detailsTarget.decisionDescription":
+    "Review the pending item below. Opening details does not approve, execute, or send anything automatically.",
+  "console.detailsTarget.deliveryTitle": "Check conclusion support and report status first",
+  "console.detailsTarget.deliveryDescription":
+    "Before delivery, confirm that verified conclusions show their supporting material and remain separate from unverified judgments and uncovered scope.",
   "console.mission.nextAction": "Suggested next action",
   "console.mission.operatorAction": "Operator action required",
   "console.mission.noNextAction": "No suggestion is available; the operator decides whether to continue.",
@@ -3012,16 +3336,16 @@ const enUS: Record<I18nKey, string> = {
     "Unsupported semantics",
   "console.composer.label": "Describe the investigation objective",
   "console.composer.placeholder":
-    "Example: import multi-hop-trace-002, identify evidence gaps, and propose the next investigation steps",
+    "Example: I received a suspicious sign-in alert and only have a screenshot. Guide me from the first check.",
   "console.composer.exampleMessage":
     "Import multi-hop-trace-002 and perform an initial analysis",
   "console.composer.hint":
     "Press Enter to send · Shift+Enter for a new line · paste, drop, or select multiple files.",
   "console.composer.send": "Send to AI",
   "console.composer.example": "Load trace-002 example",
-  "console.empty.title": "Start with a verifiable investigation objective",
+  "console.empty.title": "New to incident investigation? Start in three steps",
   "console.empty.description":
-    "Describe the goal and TraceUSB will suggest the next step; open tools and evidence only when needed.",
+    "Describe what happened, then add whatever material you have. TraceUSB separates conclusions supported by material, unverified judgments, and information that is still missing.",
   "console.pending.approvals": "Pending approvals",
   "console.pending.confirmations": "Pending confirmations",
   "console.pending.attachments": "Materials to process",
@@ -3186,6 +3510,16 @@ const enUS: Record<I18nKey, string> = {
   "console.attachment.failureRecovery":
     "After a failed upload, refresh Case materials to check whether it was saved before adding it again; this avoids duplicates when the outcome is uncertain.",
   "console.attachment.caseMaterials": "Current Case materials",
+  "console.attachment.currentTurnTitle": "Materials for this message",
+  "console.attachment.currentTurnDescription":
+    "These refs are sent with this message. Removing a ref does not delete Case material, Evidence, or Audit.",
+  "console.attachment.currentTurnCount": "{count} item(s)",
+  "console.attachment.removeFromTurn": "Remove {filename} from this message",
+  "console.attachment.turnSelectionFull":
+    "A message can reference at most {max} materials. Remove one before adding another.",
+  "console.attachment.addToTurn": "Add to this message",
+  "console.attachment.selectedForTurn": "Attached",
+  "console.attachment.turnReceipt": "This message referenced {count} material item(s)",
   "console.attachment.tooMany":
     "Add at most {max} files at once; {count} files were selected.",
   "console.attachment.duplicatesSkipped": "Skipped {count} duplicate selection(s)",
@@ -3217,9 +3551,7 @@ const enUS: Record<I18nKey, string> = {
   "console.attachment.bundleImported":
     "{filename} imported {count} Evidence item(s)",
   "console.attachment.bundleDraft":
-    "Evidence Bundle {filename} imported {count} Evidence item(s) and skipped {skipped}. Continue the investigation with these Case materials. Evidence refs: {evidenceRefs}",
-  "console.attachment.noEvidenceRefs":
-    "none; inspect Bundle warnings and skipped entries first",
+    "Evidence Bundle {filename} imported {count} Evidence item(s) and skipped {skipped}. Review the message material tray and continue with the refs that remain attached.",
   "handoff.title": "Offline Investigation Handoff",
   "handoff.compactDescription":
     "Carry the complete case to an online computer or another TraceUSB installation.",
@@ -3347,6 +3679,38 @@ const enUS: Record<I18nKey, string> = {
   "console.turn.blockers": "Blockers",
   "console.turn.blockersEmpty": "No blocker",
   "console.turn.suggestions": "Next suggestions",
+  "console.turnPresentation.evidenceNone": "No verifiable material is cited yet",
+  "console.turnPresentation.evidenceCount": "Cites {count} verifiable material item(s)",
+  "console.turnPresentation.blockerCount": "{count} information item(s) still needed",
+  "console.turnPresentation.blockersTitle": "What is still needed",
+  "console.turnPresentation.blocker.customerInput": "More material is needed",
+  "console.turnPresentation.blocker.customerInputDescription":
+    "Add the original material needed for this investigation. It must still be verified after import.",
+  "console.turnPresentation.blocker.unknown": "The investigation cannot continue yet",
+  "console.turnPresentation.blocker.unknownDescription":
+    "The current record has no specific reason that can be shown safely. Open turn details to review it.",
+  "console.turnPresentation.followUpsTitle": "A useful next question",
+  "console.turnPresentation.followUp.missingMaterials":
+    "List the missing materials by priority and tell me where to obtain each one.",
+  "console.turnPresentation.followUp.knownUnknown":
+    "Separate what is known from what cannot be confirmed, then give me the highest-priority next step.",
+  "console.turnPresentation.followUp.explainEvidence":
+    "Explain in plain language which material supports each conclusion.",
+  "console.turnPresentation.followUp.nextPriority":
+    "Tell me the single highest-priority check now and what material it requires.",
+  "console.evidenceResult.title": "Verified results from this turn",
+  "console.evidenceResult.boundary":
+    "The full AI explanation remains advisory. Only the individual statements below are material-verified.",
+  "console.evidenceResult.confirmedCount": "Verified {count}",
+  "console.evidenceResult.advisoryCount": "Needs review {count}",
+  "console.evidenceResult.confirmedTitle": "What the material supports",
+  "console.evidenceResult.advisoryTitle": "What is not confirmed",
+  "console.evidenceResult.evidenceLabel": "Basis",
+  "console.evidenceResult.relatedEvidenceLabel": "Related material",
+  "console.evidenceResult.materialFallback": "Material {index}",
+  "console.evidenceResult.openEvidence": "Open {name}",
+  "console.evidenceResult.expand": "Show full statement",
+  "console.evidenceResult.overflow": "{count} more item(s) are available in Investigation details.",
   "console.runtime.title": "Runtime Agent Run",
   "console.runtime.compactTitle": "Investigation status",
   "console.runtime.runId": "Run ID",

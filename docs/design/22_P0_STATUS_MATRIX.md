@@ -17,6 +17,283 @@
 本节保留 P0 release baseline 验证快照。P0 release-candidate 之后的 P1 增量切片和 release-level checkpoint 记录在后续 `2.x` 小节；最新恢复入口见 `docs/dev/CURRENT_STATE.md`，未来目标见 `docs/dev/ROADMAP.md`。
 2026-07-26 当前阶段表述为：P1 feature-rich release-candidate 已有本机、simulated media、真实F: SSD同主机，以及Windows 10 VMware Guest virtual-host / cross-OS-instance evidence；不同物理电脑的cross-host handoff仍需外部执行证据，不能由VM验证替代。
 
+### 2.0.39 Beginner End-to-End Pre-Freeze Acceptance v1（2026-08-24，source/local synthetic PASS）
+
+在全新isolated synthetic `TRACEUSB_HOME`中，真实Browser连续完成First-Run创建Case、保存操作员/授权依据/目标范围/
+调查目标、Composer加入repository-owned synthetic材料、显式Send、Evidence-backed限定判断、waiting_customer blocker、
+Investigation Review与brief Final Report Draft、blocker近端第二次补料不自动Send/resume，以及backend重启后的durable恢复。
+
+显式Turn只使用existing `traceusb.test_codex_provider_script.v1`，但真实经过pinned Runtime、Responses translation、
+Gateway、HTTP MCP、Evidence Gate、Audit与durable writers。exact Tool顺序为`evidence_import_staged → claim_propose →
+task_create → investigation_review_generate → final_report_draft_generate`；Run completed且history integrity pass。
+source/Attachment/Evidence 158-byte SHA256统一为
+`7E923ED638792E3997106A245A5654079A4AEA364B07B0C84E2478E8EA32D493`。唯一accepted confirmed Claim只确认
+`TRACEUSB_E2E_LOGIN_FAILURE` synthetic marker并保留no-attribution/no-compromise/no-host-safety limitation；唯一Task仍为
+`waiting_customer`。Review JSON/Markdown与brief report hash全部复核通过。
+
+accepted confirmed Claim按existing deterministic verified-Claim projector形成2 Graph nodes与1条
+`evidence_supports_hypothesis` edge；没有显式`graph_hypothesis_commit`或无Evidence Graph mutation。第二份140-byte
+Attachment保持`staged`；blocker卡显示“已加入但尚未核验”，`回到输入框`只聚焦Composer并发布未发送live notice，前后
+Audit/Attachment/Run/ToolCall/Evidence/Task/Command等全部领域计数不变。
+
+Browser覆盖zh-CN/en-US × desktop/390×844，Review/Report真实展开，重启后Turn/Finding/blocker/Report恢复，未发送的
+current-turn selection清空并恢复collect动作；horizontal overflow=`0`、console error/warning=`0/0`。frontend UI-state=
+`177 passed`、Case fencing=`6 passed`、build/bundle Gate通过，Console=`498939 bytes`、largest vendor=
+`498237 bytes < 500000`。backend focused=`196 passed / 1 warning`、direct regression=`253 passed / 1 warning`；exact 42、
+docs governance、compileall与diff check通过。durable verifier=`22/22 pass`；证据=
+`build/browser-qa/beginner-e2e-prefreeze-20260824T164339/browser-qa.json`，SHA256=
+`779B89D41BB982D46B17EB807EFC323DA21B9B8F70F6FD8CFE13D82F6E5FF530`，QA PID/port已清理。
+
+intermediate Runtime backend此前被强制停止，redirected access log没有flush第二次Attachment POST行；两次staging由exact
+2条DB记录与2条`agent.attachment.staged` Audit证明，唯一Chat POST、唯一Run及no second send由HTTP/DB共同证明。本切片
+未调用live MiniMax、Claude Code或Command；不构成真实客户、physical cross-host、code signing、public binary或release
+acceptance。详细契约见`docs/design/126_BEGINNER_END_TO_END_PREFREEZE_ACCEPTANCE_V1.md`。
+
+### 2.0.38 Beginner Blocker Material Ready v1（2026-08-24，source/local synthetic PASS）
+
+exact current-Case `task_blocker + waiting_customer + task_id`继续复用设计124的Mission read epoch与Case fence；在其成立后，
+纯投影只把positive integer `turnMaterials.length`解释为`selected_unverified`。该状态不判断材料与blocker相关性，不表示
+已发送、已核验、形成Evidence或解除Task；0、负数、小数、NaN、字符串及空值全部回到collect。
+
+selected状态在原blocker卡显示`材料已加入本次消息，但尚未核验`和显式发送边界，只保留`回到输入框`；handler再次
+验证exact blocker与positive current selection，只关闭Drawer，并在关闭后聚焦Composer、发布尚未发送live notice。
+移除全部current-turn材料后立即恢复`补充此项材料 / 暂时拿不到`。不调用Chat/provider/Command或mutation API，不修改
+草稿、Mission、Task或blocker，不新增API/DB/Runtime Tool/审批Gate。
+
+frontend UI-state=`177 passed`、Case fencing=`6 passed`、TypeScript/Vite build与bundle Gate通过；Console=
+`498939 bytes`、Details=`3262 bytes`、largest vendor=`498237 bytes < 500000`。backend staged attachment + Mission +
+exact-42 + docs direct gate=`39 passed / 1 warning`。
+
+Browser使用isolated repository-owned synthetic production Task fixture，覆盖collect/selected/remove恢复、zh-CN/en-US ×
+desktop/390×844、打开Drawer时动态resize、focus与live notice；horizontal overflow=`0`，browser console error/warning=
+`0/0`。最终`回到输入框`动作前后Audit/Task/Attachment/Run/ToolCall/Evidence/Command=
+`9/2/3/0/0/0/0`不变且POST=`0`；Mission仍blocked、Task仍waiting_customer。fixture setup只有两次existing attachment
+POST，未点击Send/Enter。证据=`build/browser-qa/beginner-blocker-material-ready-20260824T154128/browser-qa.json`，
+SHA256=`DFBCA57A4FA76DB5ECA11AEE8B679EF466FE5995201080524199872E82726773`，QA进程与8016端口已清理。
+
+本切片未调用MiniMax/provider、Claude Code或Command，未push/remote CI/merge；不构成真实客户、physical cross-host、
+code signing、public binary或release acceptance。详细契约见`docs/design/125_BEGINNER_BLOCKER_MATERIAL_READY_V1.md`。
+
+### 2.0.37 Beginner Blocker Continuation v1（2026-08-24，source/local synthetic PASS）
+
+AI Investigation Console在current-Case Mission blocker卡中增加近端恢复分叉。pure projector只接受
+`type=task_blocker + severity=waiting_customer + nonempty task_id`，并对title/message仅做bounded plain-text展示；
+generic `blocked`、`waiting_authorization`、audit/runtime/authority blocker、unknown与空task id全部fail closed。Turn-only
+`customer_input_required`未被冒充为durable Task authority。
+
+`补充此项材料`保留已有草稿、幂等追加fixed核验说明、关闭Drawer并同步打开existing multiple file picker；真正选
+文件后仍走`POST /api/agent/attachments`、SHA256与Audit。`暂时拿不到`只幂等追加fixed限制并在Drawer关闭动画完成后
+聚焦Composer。post-diff P1 remediation把CTA绑定current Mission read generation，loading/error/refresh/stale均
+fail closed；Composer full时完整保留原草稿、拒绝picker并提示缩短，双语等价文案不会重复，eligible动态文本实际
+使用bounded projection。两路径明确不自动发送、不解除blocker，选择材料后仍需显式发送给AI重新核验；不调用Task transition、
+Request Pack、Recovery Link、Chat、Runtime、provider或Command API，不过滤或递减Mission blocker。
+
+frontend UI-state=`177 passed`、case-fencing=`6 passed`、TypeScript/Vite build及bundle Gate通过；Console=
+`497879 bytes`、Details=`2647 bytes`、largest vendor=`498237 bytes`。backend staged attachment/Mission=`18 passed /
+1 warning`、exact 42-tool wire=`1 passed`、docs governance=`20 passed`。
+
+Browser先在repository-owned production `blocked` Task副本确认材料CTA不出现，再通过production Task API形成exact
+`waiting_customer` Task。最终zh-CN/en-US × 1280×720/390×844=`4/4`、显式发送copy=`4/4`、mobile按钮宽=`321px`、
+无horizontal overflow。Browser实测并修复Drawer focus restoration覆盖Composer焦点；最终defer重复点击只保留1份
+说明且焦点=`TEXTAREA`。defer与picker cancel前后Audit/Task/Attachment/Run/ToolCall/Evidence/Command=
+`6/2/0/0/0/0/0`不变；上传54-byte synthetic log后只有Audit/Attachment=`6/0→7/1`，Task继续
+`waiting_customer`、Mission继续blocked，其余仍0。UX动作唯一POST为existing attachment endpoint；未点击Send/Enter。
+remediation Browser证明cross-locale defer=`zh 1/en 0`、16000字符保持原样且未触发filechooser、Mission read loading/
+error两态材料CTA均隐藏；remediation POST=`0`，最终DB仍为Audit/Task/Attachment/Run/ToolCall/Evidence/Command=
+`7/2/1/0/0/0/0`。
+Browser console未由当前surface捕获，因此不声称`0/0`；Backend stderr无应用错误。ignored evidence=
+`build/browser-qa/beginner-blocker-continuation-baseline-20260824T052726Z/browser-qa.json`，SHA256=
+`35F855FB71707C6707277BA6EEA99788BBF36C4E8FA1D1EBCD809851437804F2`，QA进程/端口已清理。
+
+本切片未调用MiniMax/provider或Claude Code，未执行Command、形成Evidence/Run/Claim、push/remote CI/merge；不构成
+真实客户、physical cross-host、code signing、public binary或release acceptance。详细契约见
+`docs/design/124_BEGINNER_BLOCKER_CONTINUATION_V1.md`。
+
+### 2.0.36 Beginner Result Continuation v1（2026-08-24，source/local synthetic PASS）
+
+AI Investigation Console把Evidence-backed正常结果后的same-Run advisory与message-scoped material selection接入既有
+next-step projector。没有本次材料时，默认下一步直接说明需要补充同一时间、账号、主机或网络目标相关的日志、告警
+或截图，唯一CTA打开existing file picker；材料加入本次消息后改为`focus_composer`，明确只有显式发送后AI才会重新
+核验。投影只消费already Case/Run-fenced `deriveBeginnerEvidenceResult()` boolean，不解析assistant narrative、raw
+suggestion或Tool结果。相关latest Turn存在时，Findings loading/error也进入fail-closed next-step；refresh复用既有
+read-epoch fence重读Findings。
+
+Case中未选择的历史staged attachment不再触发`start_with_materials`假ready，而是进入`select_case_material`；typed
+`materials` target打开existing详情、展开技术工作台并把焦点/滚动直接带到Case材料选择区。选择只改变ephemeral
+turn selection，不自动导入Evidence、解除advisory/blocker、发送Chat、创建Run/Claim/Task/Command或confirmed fact。
+既有Case mismatch、read failure、degraded/invalid、outcome unknown、decision、active Run、processing与blocker优先级
+保持；blocker早于新增presentation input validation，非法count不能覆盖真实blocker。historical-staged材料入口由
+next-step独占，fresh/no-Turn staged仍保留三步新手起步面。
+
+frontend UI-state=`176 passed`、case-fencing=`6 passed`、TypeScript/Vite build与bundle Gate通过，Console=
+`494198 bytes`、Timeline=`18810 bytes`、largest vendor=`498237 bytes`；backend staged attachment/turn materials direct=
+`16 passed / 1 warning`、Runtime config=`10 passed`、exact 42-tool wire schema=`1 passed`。compileall、docs governance与
+diff check通过。
+
+Browser在最终Console chunk（`494198 bytes`，SHA256=`979A5AB33D4BF969D8E477BCA9F9791FB225BB8F7662FB893ACF502530866A72`）
+上使用复制的provider-free fixture。无staged、historical-staged、fresh/no-Turn staged、selected四态各覆盖
+zh-CN/en-US × 1280×720/390×844：matrix=`16/16`、focus=`4/4`、6个tab console=`0/0`、无横向溢出；CTA分别
+严格为`添加材料 / Add material`、`选择已有材料 / Choose existing material`、`回到输入框 / Return to input`。
+两个隔离fixture各staged同一tracked `15_linux_auth.log`，只有existing attachment POST；结果DB
+Audit/Run/ToolCall/Evidence/Command/Attachment=`6/1/3/1/0/0 → 7/1/3/1/0/1`，no-Turn=`2/0/0/0/0/0 →
+3/0/0/0/0/1`，Chat/Command POST=`0/0`。source/staged均为434 bytes且SHA256=
+`CF21A3378E8398187537E80EC30DA4AC9452BBBFEB10BC2E3E426F058A88AF61`；选择不写DB。ignored evidence=
+`build/browser-qa/beginner-result-continuation-current-final-20260824T124430/browser-qa.json`，SHA256=
+`B8F281F47A54C9D4CE5710F5F85B23E4209D29928188FB7D6F820A8C7F86F419`，verifier=`17/17 pass`，QA进程/端口已清理。
+
+本切片未点击Send/Enter，未调用MiniMax/provider或Claude Code，未执行Command、创建Evidence/Run/Claim或push/remote
+CI/merge；不形成真实客户、physical cross-host、code signing、public binary或release acceptance。详细契约见
+`docs/design/123_BEGINNER_RESULT_CONTINUATION_V1.md`。
+
+### 2.0.35 Beginner Evidence-Backed Result Summary v1（2026-08-24，source/local synthetic PASS）
+
+AI Investigation Console现在把latest Turn与current-Case Findings按exact Run authority关联：只有
+`finding.authority.run_id == turn.runtime_context.run_id`且Case一致的item进入默认面。confirmed与advisory永久
+分栏为“材料支持的判断 / 还不能确认”；Turn narrative仍按既有安全契约显示为分析建议，不因同Run存在confirmed
+Claim而整体升级。
+
+Evidence人话标签复用既有`GET /api/cases/{case_id}/evidence`；每个item必须重新匹配current Case后，UI state才保留
+`evidence_id/original_filename`。Evidence读取失败、item Case错配或Finding ref未解析时confirmed默认投影fail closed；
+filename缺失、path-like、过长或duplicate ID则回退普通“材料”。默认面不展示Evidence/Claim/Run/ToolCall
+ID、absolute path或SHA256；点击filename只打开existing Artifact Viewer。Findings与Evidence组合读取使用current Case、
+lifecycle与same-Case latest-read epoch，旧响应不能覆盖新authority。未新增API、DB、Runtime Tool、第43个Tool、
+审批或自动动作。
+
+frontend UI-state=`176 passed`、case-fencing=`6 passed`、build/bundle通过；Console=`490278 bytes`、Timeline=
+`20126 bytes`、largest vendor=`498237 bytes`。backend Case Findings/Case read/Evidence/Agent Run direct regression=
+`44 passed / 1 warning`；compileall、docs governance与diff check通过。真实Browser fixture含1 Evidence、1 confirmed与1 advisory Finding；zh-CN/en-US、
+1280×720/390×844均无需打开详情即可看到两类判断与`bulletin.txt`，默认结果不含opaque IDs、无横向溢出，fresh
+console=`0/0`。filename可一次点击打开Artifact Viewer；Browser前后Audit/Run/ToolCall/Evidence/Command/Attachment=
+`6/1/3/1/0/0 → 6/1/3/1/0/0`。ignored evidence=`build/browser-qa/
+beginner-evidence-backed-result-final-20260824T033717Z/browser-qa.json`。
+
+本切片未调用MiniMax/provider、Claude Code，未发送Chat、执行Command、上传或新增领域mutation；未push/remote
+CI/merge，不形成真实客户、physical cross-host、code signing、public binary或release acceptance。详细契约见
+`docs/design/122_BEGINNER_EVIDENCE_BACKED_RESULT_SUMMARY_V1.md`。
+
+### 2.0.34 Beginner First Result Understanding v1（2026-08-24，source/local synthetic PASS）
+
+AI Investigation Console现在按current durable state动态切换布局：无Turn保持Composer-first；有Turn、active Run、
+loading或pending operator decision时，结果/决定先于Composer，且Composer退出sticky不覆盖结果。空态只保留
+Composer材料入口；非空态若next-step已提供`add_materials`，Composer不重复CTA。latest Turn使用pure presentation
+projector从confirmed/Evidence/blocker/Artifact fields生成普通语言，不解析narrative、不渲染backend raw suggestion。
+
+closed `customer_input_required`映射为“需要补充材料”；unknown blocker fail closed为通用说明。0 Evidence显示
+“尚未引用可核验材料”，Artifact只显示“本轮记录已保存”，fixed follow-up只填Composer、不自动发送。raw code、
+raw suggestion和完整Tool/Artifact/Run authority继续保留在显式技术详情，exact 42、Case fencing、Evidence Gate、
+Audit、secret boundary、single-writer与Full-Access Prototype不变。
+
+frontend UI-state=`175 passed`、case-fencing=`6 passed`、build/bundle通过；Console=`488444 bytes`、largest vendor=
+`498237 bytes`、Timeline=`16189 bytes`。backend direct regression=`43 passed / 1 warning`。Browser completed Turn与
+empty state覆盖zh-CN/en-US、1280x720/390x844：assistant top为zh=`447/570px`、en=`463/673px`，每状态材料CTA=
+`1`、no horizontal overflow、raw internal copy默认不可见；follow-up后Audit/Run/ToolCall/Evidence/Command保持
+`3/1/1/0/0`，fresh console=`0/0`。ignored evidence=`build/browser-qa/beginner-first-result-understanding-final-
+20260824T023340Z/browser-qa.json`。
+
+未调用MiniMax/provider、Claude Code，未执行Command/上传/领域mutation；未push/remote CI/merge，不形成真实客户、
+physical cross-host、code signing、public binary或release acceptance。详细契约见
+`docs/design/121_BEGINNER_FIRST_RESULT_UNDERSTANDING_V1.md`。
+
+### 2.0.33 Beginner Recovery and Trust Language v1（2026-08-24，source/local synthetic PASS）
+
+AI Investigation Console与First-Run默认使用普通语言表达AI建议、结论依据与Action Policy，但明确保留
+`prototype_full_access`可直接执行系统操作、原型模式不逐项阻断和操作留痕语义。raw policy profile与完整
+technical workbench按需展开。History/Settings/Readiness/Bootstrap/Mission read failure使用closed diagnostic，
+不回显raw exception/path/provider/secret；History恢复CTA只读取current-Case有效Turns，保持Case/lifecycle/
+latest-read fence。blocker single CTA使用typed target，直接展示并聚焦首项原因，且不把流程信息升级为事件结论。
+
+真实Browser继续发现并修复长Policy标签被Ant Design `nowrap`截断，以及Backend中断时First-Run把未知Case
+authority误写成“没有案件”并仍允许Case操作。最终Case authority失败明确不证明absence，继续/创建/演示/恢复
+全部disabled；成功重读后恢复原Case和process-local草稿。decision/delivery target打开既有实际处理工作台，
+blocker/authority保持技术详情折叠。
+
+frontend UI-state=`174 passed`、case-fencing=`6 passed`、TypeScript/Vite build与bundle Gate通过，Console=
+`485634 bytes`、largest vendor=`498237 bytes`、Timeline lazy chunk=`14847 bytes`；backend bootstrap/Mission/
+staged attachment/Run=`43 passed / 1 warning`。Browser覆盖zh-CN/en-US、1280×720/390×844正常、Backend
+unavailable/recovery与synthetic blocker，无横向溢出；fresh正常/中断/恢复console=`0/0`，中断只显示closed
+`read_failed_http_500`、Case操作fail closed，恢复保留`CASE-20260824-BEGINNER-HARDEN`与exact draft。blocker CTA
+前后Audit=`3→3`、Run/Evidence/Command均`0→0`，target focus与technical collapsed通过。compileall、docs
+governance及diff check通过。ignored Browser evidence=`build/browser-qa/beginner-recovery-trust-final-20260824-0950/
+browser-qa.json`。
+
+未调用MiniMax/provider、Claude Code，未执行Command、上传或领域mutation；本条不形成真实客户、physical
+cross-host、code signing、public binary、push/remote CI/merge或release acceptance。详细契约见
+`docs/design/120_BEGINNER_RECOVERY_AND_TRUST_LANGUAGE_V1.md`。
+
+### 2.0.32 Investigation Next Step Strip v1（2026-08-24，source/local synthetic PASS）
+
+AI Investigation Console在toolbar与Composer之间默认显示current phase、一个普通语言下一步和最多一个CTA。
+projector只消费既有Mission、Run History、active Run、attachments与operator decision state；CTA仅能refresh、
+打开既有详情/Run、打开file picker或聚焦Composer，不自动发送、执行Command、创建Run/Evidence/Claim或调用LLM。
+Case mismatch、projection error/degraded、invalid、`outcome_unknown`、pending decision与active Run均优先于普通建议；
+材料处理、blocker、imported/Evidence漂移、staged、无Evidence、无Run和delivery按冻结顺序解释。
+
+History wrapper及每个nested Run、poll/resume status、Confirmation/Action Approval list response在进入UI state前
+验证current Case；chat response还需通过request/run token与Active Case fence。五类read projection分别维护latest-read
+epoch，延迟aggregate error和loading finalizer只有在exact Case/lifecycle/read fence仍成立时才能写state；resolve mutation
+失效旧list read后显式接管loading。步骤条使用稳定live status并把CTA置于live region外；refresh保留焦点，open Run
+聚焦目标并尊重reduced-motion。真实computed layout固定toolbar/strip/Composer/workbench=`1/2/3/4`。
+
+frontend UI-state=`173 passed`、case-fencing=`6 passed`、TypeScript/Vite build与bundle Gate通过，Console=
+`495901 bytes`、largest vendor=`498237 bytes`；backend bootstrap/Mission/staged attachment/Run regression=
+`43 passed / 1 warning`。within-slice full-flow Browser覆盖staged material后的focus-only、draft保持与Run total=`0→0`；
+最终current-tree Browser覆盖en-US/zh-CN、1280×720/390×844、single CTA、computed order、strip与Composer
+间距`16/12px`、无横向溢出及console=`0/0`。compileall、docs governance与diff check通过；Active Case保持
+`CASE-20260824-BEGINNER-HARDEN`，case count=`1`且无临时QA Case。ignored evidence：full-flow=
+`build/browser-qa/investigation-next-step-strip-final-20260824-031228/browser-qa.json`；current-tree=
+`build/browser-qa/investigation-next-step-strip-current-final-20260823T195450Z/browser-qa.json`。
+
+本切片未调用MiniMax/provider、Claude Code或执行Command；尚未push/remote CI/merge，不形成真实客户、
+physical cross-host、code signing、public binary或release acceptance。详细契约见
+`docs/design/119_INVESTIGATION_NEXT_STEP_STRIP_V1.md`。
+
+### 2.0.31 Beginner Guided Investigation Start v1（2026-08-24，source/local synthetic PASS）
+
+真实Browser首用审计发现：First-Run保存的objective进入Console后被Case初始化空draft确定性覆盖；原empty
+state又假设操作员理解PCAP/主机取证包。修复后objective prefill先等待Run History初始化，再保持existing Case
+draft优先、pending First-Run objective次之、无历史时durable bootstrap objective兜底；所有路径只填Composer，
+不自动发送或创建Run。
+
+空对话新增lazy三步调查起步面板，普通语言覆盖“只有告警/截图”“疑似账号失陷”“电脑异常/异常外联”，
+材料入口复用既有file picker。`historyReady + 0 turn + no active Run`时Composer不再sticky遮挡面板；已有对话
+行为不变。pending objective按Case绑定；History error、未解决Run与cross-Case authority均fail closed。材料状态综合
+Mission Evidence、可用attachment和本次消息材料，loading/error/unknown/invalid/mixed concern不伪装ready；无材料
+明确为可选。回填后移动端聚焦并滚动到Composer。未新增API、DB、Runtime Tool或第43个Tool。
+
+frontend UI-state=`171 passed`、case-fencing=`4 passed`、TypeScript/Vite build与bundle Gate通过，Console=
+`497372 bytes`、largest vendor=`498237 bytes`、Beginner lazy chunk=`3933 bytes`；backend bootstrap/Mission/
+staged attachment/Run focused regression=`43 passed / 1 warning`。
+synthetic Browser QA覆盖修复前空Composer、修复后direct handoff exact objective、refresh、prompt只填不发送、
+Run total=0、zh-CN/en-US、1280×720/390×844、no horizontal overflow、empty Composer `position=static`与
+fresh console=`0 error / 0 warning`。ignored evidence：initial=`logs/browser_qa/beginner-first-use-20260824-010747/browser-qa.json`；final current-tree=`logs/browser_qa/beginner-hardening-final-20260824-022719/browser-qa.json`。
+
+未调用MiniMax/provider、Claude Code，未执行Command或上传文件。本条尚未push/remote CI/merge，不形成真实
+客户、physical cross-host、code signing、public binary或release acceptance；后续仍需推进默认可见current-step
+strip、友好recovery CTA与术语渐进披露。
+
+### 2.0.30 Current-Turn Material Tray v1（2026-08-24，source/local synthetic PASS）
+
+AI Investigation Console 已把 current Case 完整历史材料与本次消息焦点材料分离。Composer 只显示最多
+8 个有序唯一 `attachment|evidence` ref；upload/clipboard 与 Evidence Bundle 可自动关联，用户可解除本次
+关联而不删除 Case 文件、Evidence、SHA256 或 Audit。“调查详情 / 案件材料”继续保留完整 attachment authority
+并可重新加入本次消息；刷新与 Case 切换清空未发送 selection，terminal Turn 展示 durable receipt。
+
+Chat/Run API 通过 additive `material_refs` 在 provider preflight / Run reservation 前验证 current-Case authority，
+并把 schema/count/ordered refs/canonical SHA256 写入既有 `InvestigationRun.bootstrap_refs`。Runtime 只获得 ID/kind
+与 advisory boundary，不获得 host path 或 raw bytes；metadata tamper fail closed。未新增 DB schema、upload endpoint
+或第 43 个 Tool，Registry exact 42、10-step、Evidence Gate、Audit、secret boundary 与 production `REJECT` 保持。
+
+backend focused=`67 passed / 1 warning`、direct related=`136 passed / 1 warning`、full=`2735 passed /
+11 skipped / 1 warning`；frontend UI-state=`166 passed`、case-fencing=`4 passed`、TypeScript/Vite build 与 bundle
+gate 通过（Console/largest chunk=`499067 bytes`）。synthetic Browser QA 覆盖 zh-CN/en-US、1366×768 与
+390×844、remove 不删除 Case authority、reload 清空 selection、inspector reselect、8 项移动端横向 tray、页面无
+横向溢出及 console=`0 error / 0 warning`；未调用 MiniMax/provider。QA evidence 位于 ignored local
+`logs/browser_qa/current-turn-material-tray-20260824-001850/browser-qa.json`。
+
+Claude Code 已按用户授权调用一次，但 600 秒超时（exit 124、无建议输出），Codex 已独立完成仓库与 Browser
+证据核验、实现和测试，本周期不重复调用。本条尚未 push 或触发 remote CI，不是 public merge、真实客户、
+physical cross-host、code signing、public binary 或 release acceptance。
+
 ### 2.0.29 Conversation Attachment Intake UX v1（2026-08-23，source/local synthetic PASS）
 
 AI Investigation Console 已补齐剪贴板截图/文件粘贴、Drag & Drop、multi-file picker、bounded queue、

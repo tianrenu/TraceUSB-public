@@ -14,6 +14,10 @@ import {
   type CaseBootstrapResponse,
   type RuntimeAvailableCase
 } from "../api/client";
+import {
+  createPendingInvestigationObjective,
+  type PendingInvestigationObjective
+} from "./pendingInvestigationObjective";
 
 export const DEFAULT_CASE_ID = "CASE-20260624-demo";
 
@@ -31,9 +35,12 @@ interface CaseContextValue {
   caseBootstrapLoading: boolean;
   caseBootstrapError: string | null;
   refreshCaseBootstrap: () => Promise<void>;
-  pendingInvestigationObjective: string;
-  setPendingInvestigationObjective: (objective: string) => void;
-  clearPendingInvestigationObjective: () => void;
+  pendingInvestigationObjective: PendingInvestigationObjective | null;
+  setPendingInvestigationObjective: (
+    caseId: string,
+    objective: string
+  ) => boolean;
+  clearPendingInvestigationObjective: (caseId: string) => void;
 }
 
 const CaseContext = createContext<CaseContextValue | null>(null);
@@ -53,7 +60,7 @@ export function CaseProvider({ children }: { children: ReactNode }) {
   const [caseBootstrapLoading, setCaseBootstrapLoading] = useState(true);
   const [caseBootstrapError, setCaseBootstrapError] = useState<string | null>(null);
   const [pendingInvestigationObjective, setPendingInvestigationObjectiveState] =
-    useState("");
+    useState<PendingInvestigationObjective | null>(null);
   const caseProviderMountedRef = useRef(false);
   const caseIdRef = useRef("");
   const runtimeSettingsRequestRef = useRef(0);
@@ -72,7 +79,7 @@ export function CaseProvider({ children }: { children: ReactNode }) {
     setCaseBootstrapError(null);
     setCaseBootstrapLoading(normalizedCaseId.length > 0);
     setLatestProgressNoteState(null);
-    setPendingInvestigationObjectiveState("");
+    setPendingInvestigationObjectiveState(null);
     setCaseIdState(normalizedCaseId);
   }, []);
 
@@ -88,13 +95,31 @@ export function CaseProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const setPendingInvestigationObjective = useCallback((objective: string) => {
-    setPendingInvestigationObjectiveState(objective.trim());
-  }, []);
+  const setPendingInvestigationObjective = useCallback(
+    (targetCaseId: string, objective: string) => {
+      const pending = createPendingInvestigationObjective(
+        caseIdRef.current,
+        targetCaseId,
+        objective
+      );
+      if (!pending) {
+        return false;
+      }
+      setPendingInvestigationObjectiveState(pending);
+      return true;
+    },
+    []
+  );
 
-  const clearPendingInvestigationObjective = useCallback(() => {
-    setPendingInvestigationObjectiveState("");
-  }, []);
+  const clearPendingInvestigationObjective = useCallback(
+    (targetCaseId: string) => {
+      const normalizedTargetCaseId = targetCaseId.trim();
+      setPendingInvestigationObjectiveState((current) =>
+        current?.caseId === normalizedTargetCaseId ? null : current
+      );
+    },
+    []
+  );
 
   const refreshRuntimeSettings = useCallback(async () => {
     const requestId = ++runtimeSettingsRequestRef.current;
@@ -120,7 +145,7 @@ export function CaseProvider({ children }: { children: ReactNode }) {
           setCaseBootstrapError(null);
           setCaseBootstrapLoading(nextCaseId.length > 0);
           setLatestProgressNoteState(null);
-          setPendingInvestigationObjectiveState("");
+          setPendingInvestigationObjectiveState(null);
           setCaseIdState(nextCaseId);
         }
       }
@@ -142,7 +167,7 @@ export function CaseProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refreshCaseBootstrap = useCallback(async () => {
-    const targetCaseId = caseId.trim();
+    const targetCaseId = caseIdRef.current.trim();
     const requestId = ++caseBootstrapRequestRef.current;
     if (!caseProviderMountedRef.current) {
       return;
@@ -161,7 +186,7 @@ export function CaseProvider({ children }: { children: ReactNode }) {
       if (
         !caseProviderMountedRef.current ||
         requestId !== caseBootstrapRequestRef.current ||
-        targetCaseId !== caseId
+        targetCaseId !== caseIdRef.current
       ) {
         return;
       }
@@ -173,7 +198,7 @@ export function CaseProvider({ children }: { children: ReactNode }) {
       if (
         !caseProviderMountedRef.current ||
         requestId !== caseBootstrapRequestRef.current ||
-        targetCaseId !== caseId
+        targetCaseId !== caseIdRef.current
       ) {
         return;
       }
@@ -187,13 +212,13 @@ export function CaseProvider({ children }: { children: ReactNode }) {
       if (
         !caseProviderMountedRef.current ||
         requestId !== caseBootstrapRequestRef.current ||
-        targetCaseId !== caseId
+        targetCaseId !== caseIdRef.current
       ) {
         return;
       }
       setCaseBootstrapLoading(false);
     }
-  }, [caseId]);
+  }, []);
 
   useEffect(() => {
     caseProviderMountedRef.current = true;

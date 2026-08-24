@@ -52,6 +52,7 @@ from app.services.runtime_event_projector import RuntimeEventProjector
 from app.services.runtime_event_stream_diagnostics import (
     RuntimeEventStreamDiagnosticsPort,
 )
+from app.services.runtime_turn_materials import render_runtime_turn_material_input
 
 
 RUNTIME_SESSION_TTL_SECONDS = 3_600
@@ -299,7 +300,10 @@ class AgentRuntimeExecution:
                 raise AgentRuntimeCompositionError("MiniMax is not configured.")
             self._runtime_input_message = (
                 self._conversation_context.render_runtime_input(
-                    self._user_message,
+                    render_runtime_turn_material_input(
+                        self._user_message,
+                        bootstrap_refs=self._bootstrap_refs,
+                    ),
                     secret_values=configured_secrets,
                 )
             )

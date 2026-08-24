@@ -309,7 +309,7 @@ function AppLayout({ children }: AppLayoutProps) {
               {t("app.nav.advanced")}
             </Button>
             <Tag icon={<SafetyCertificateOutlined />} color="cyan">
-              {t("app.status.evidenceGated")}
+              {t("app.status.conclusionNeedsEvidence")}
             </Tag>
             <div
               className="locale-switch"

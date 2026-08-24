@@ -402,6 +402,14 @@ export interface AgentChatRequest {
   case_id: string;
   message: string;
   conversation_context?: Array<{ turn_id: string }>;
+  material_refs?: AgentTurnMaterialRef[];
+}
+
+export type AgentTurnMaterialKind = "attachment" | "evidence";
+
+export interface AgentTurnMaterialRef {
+  kind: AgentTurnMaterialKind;
+  id: string;
 }
 
 export type StagedAttachmentStatus =
@@ -1461,6 +1469,14 @@ export interface AgentRuntimeContext {
     turn_ids: string[];
     sha256: string;
   };
+  turn_materials?: {
+    schema_version: "traceusb.runtime_turn_materials.v1";
+    count: number;
+    refs: AgentTurnMaterialRef[];
+    sha256: string;
+    advisory: true;
+    confirmed_fact: false;
+  };
 }
 
 export interface AgentRunAccepted {
@@ -2036,6 +2052,7 @@ export interface LoadedScenarioSummary {
 
 export interface LoadedScenarioEvidence {
   evidence_id: string;
+  case_id: string;
   source_type: string;
   original_filename: string;
   stored_abs_path: string;
@@ -3260,7 +3277,7 @@ export interface CaseMissionResponse {
     archive_exported: boolean;
     bundle_exported: boolean;
   };
-  blockers: Array<Record<string, unknown>>;
+  blockers: MissionBlocker[];
   pending_confirmations: { count: number; invalid_count: number };
   pending_approvals: {
     count: number;
@@ -3275,6 +3292,18 @@ export interface CaseMissionResponse {
   confirmed_fact: boolean;
   requires_operator_decision: boolean;
   side_effects: Record<string, boolean>;
+}
+
+export interface MissionBlocker {
+  type: string;
+  severity: string;
+  task_id: string;
+  title: string;
+  message: string;
+  evidence_ids: string[];
+  run_id?: string;
+  advisory?: boolean;
+  confirmed_fact?: boolean;
 }
 
 export interface CaseFindingCoverage {

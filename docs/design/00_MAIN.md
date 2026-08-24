@@ -369,6 +369,16 @@ Markdown/DOCX/PDF Final Report 的 `Response Guidance / 处置建议` 章节。�
 * [114_WINDOWS_AUTHENTICATION_FAILURE_BURST_CANDIDATES_V4.md](114_WINDOWS_AUTHENTICATION_FAILURE_BURST_CANDIDATES_V4.md)：现有第25/30个Tool的bounded 4625 failure-burst advisory candidate与Runtime独立重算
 * [115_WINDOWS_AUTHENTICATION_FAILURE_THEN_SUCCESS_CANDIDATES_V5.md](115_WINDOWS_AUTHENTICATION_FAILURE_THEN_SUCCESS_CANDIDATES_V5.md)：现有第25/30个Tool的exact-context failure-then-success advisory candidate与no-session/no-compromise边界
 * [116_INTERNAL_V1_COMPLETION_AND_PREFREEZE_V1.md](116_INTERNAL_V1_COMPLETION_AND_PREFREEZE_V1.md)：Internal First-Version Functional Complete、exact 42 frozen boundary、known limitations、external gates与pre-freeze治理契约
+* [117_CURRENT_TURN_MATERIAL_TRAY_V1.md](117_CURRENT_TURN_MATERIAL_TRAY_V1.md)：Case材料authority与本次消息焦点材料分离、additive material_refs、Run bootstrap receipt与移动端bounded Composer契约
+* [118_BEGINNER_GUIDED_INVESTIGATION_START_V1.md](118_BEGINNER_GUIDED_INVESTIGATION_START_V1.md)：First-Run调查目标可靠交接、三步普通语言起步面板、无自动发送与空态Composer不遮挡契约
+* [119_INVESTIGATION_NEXT_STEP_STRIP_V1.md](119_INVESTIGATION_NEXT_STEP_STRIP_V1.md)：默认可见current phase与唯一下一步、single CTA、Case/Run authority fencing、稳定live region与no-auto-action契约
+* [120_BEGINNER_RECOVERY_AND_TRUST_LANGUAGE_V1.md](120_BEGINNER_RECOVERY_AND_TRUST_LANGUAGE_V1.md)：新手可信语言、closed read diagnostics、First-Run fail-closed恢复、定向blocker详情与技术信息渐进披露契约
+* [121_BEGINNER_FIRST_RESULT_UNDERSTANDING_V1.md](121_BEGINNER_FIRST_RESULT_UNDERSTANDING_V1.md)：首个有效Turn的conversation-first布局、field-derived人话投影、single材料CTA与no-auto-send追问契约
+* [122_BEGINNER_EVIDENCE_BACKED_RESULT_SUMMARY_V1.md](122_BEGINNER_EVIDENCE_BACKED_RESULT_SUMMARY_V1.md)：latest Turn同Run item-level confirmed/advisory分栏、Evidence filename人话追溯与Turn narrative不升级契约
+* [123_BEGINNER_RESULT_CONTINUATION_V1.md](123_BEGINNER_RESULT_CONTINUATION_V1.md)：same-Run待复核结果到message-scoped补料、显式继续与历史staged材料不假ready契约
+* [124_BEGINNER_BLOCKER_CONTINUATION_V1.md](124_BEGINNER_BLOCKER_CONTINUATION_V1.md)：current-Case waiting_customer blocker近端补料/暂缺分叉、closed authority与no-auto-send/no-auto-resume契约
+* [125_BEGINNER_BLOCKER_MATERIAL_READY_V1.md](125_BEGINNER_BLOCKER_MATERIAL_READY_V1.md)：current-turn材料已选择但尚未核验状态、单一回到Composer动作与no-auto-send/no-auto-resume契约
+* [126_BEGINNER_END_TO_END_PREFREEZE_ACCEPTANCE_V1.md](126_BEGINNER_END_TO_END_PREFREEZE_ACCEPTANCE_V1.md)：First-Run到Evidence-backed结果、blocker补料与Report交付的同Case synthetic pre-freeze acceptance契约
 
 ---
 

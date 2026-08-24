@@ -232,6 +232,20 @@ queued/uploading/error；零字节、超限、重复选择与部分失败不会�
 需核对 / 不可用”，但 tooltip、Evidence ID 与服务端状态仍保持准确。普通材料成功后可生成可编辑的
 默认调查草稿；ZIP 必须显式选择安全清单、Evidence Bundle 或 YARA Ruleset，不能静默猜测。
 
+#### 1.2.2.2 Current-Turn Material Tray v1（2026-08-23）
+
+Composer现在只显示“本次消息材料”，不再显示current Case完整attachment history。普通upload/clipboard
+成功后自动关联attachment ref；Evidence Bundle成功后关联其bounded Evidence refs。用户可以“从本次消息
+移除”，该动作不删除Case文件、Evidence或Audit。完整Case材料仍在“调查详情 / 案件材料”中展示，并可把
+`staged|importing|imported`附件重新加入当前selection；`invalid|outcome_unknown`只保留审查状态。
+
+发送时最多8个有序唯一`material_refs`随Chat request提交。服务端验证current Case并持久化到Run
+`bootstrap_refs`；terminal Turn在用户消息下显示durable receipt。selection在刷新/Case切换时清空；Agent
+request未接受时保留，accepted Run结束后只清除已dispatch refs，Run期间新加入的材料保留给下一条消息。
+移动端tray使用bounded内部滚动，Composer高度不再随Case历史数量线性增长。该selection只是focal context，
+不是Evidence、confirmed fact、安全审批或独占授权边界。详细设计见
+`117_CURRENT_TURN_MATERIAL_TRAY_V1.md`。
+
 ### 1.2.3 Runtime Task lifecycle transition v1
 
 AI Console 继续使用通用 Tool Call card 展示 `task_transition`，卡片和 terminal Turn artifact 必须显示 Task ID、from/to status、reason、Evidence/Audit refs，以及 `advisory / workflow state / not confirmed fact` 边界。rejected、`outcome_unknown` 和 terminal Task 不得渲染为成功。
@@ -279,6 +293,41 @@ consumed card 只从 verified result Audit 展示实际 Command / Evidence refs�
 orphan、tamper、authority conflict 或 result pending/unknown 不得显示为执行成功。
 Action Approval 是 workflow/security state，不是 Evidence、Claim、Graph 或
 confirmed fact。
+
+### 1.2.7 Beginner Guided Investigation Start v1（2026-08-24）
+
+真实 Browser 审计确认 First-Run objective handoff存在effect ordering缺陷：pending objective先写入
+Composer，随后被空Case draft覆盖，且同Case已被标记为prefill完成。Console现在先等待Run History初始化，
+再按“已有process-local draft > pending First-Run objective > 无历史时durable bootstrap objective”恢复，
+始终只预填、不自动发送。
+
+无历史Turn且无active Run时，默认面使用三步调查起步引导：描述发生了什么、添加手头材料、发送并跟随
+下一步。普通语言模板覆盖只有告警/截图、疑似账号失陷、电脑异常或异常外联；点击只填Composer。材料按钮
+复用既有file picker，不新增upload authority。empty-state Composer改为normal flow，避免sticky层遮挡完整引导；
+已有Turn/Run后保持既有conversation-first行为。
+
+该面板只读取同Case completed bootstrap objective、Mission Evidence count、可用attachment与本次消息材料；
+History读取失败、未解决Run、cross-Case、loading/error、`outcome_unknown`、`invalid`和mixed concern均fail closed。
+无材料明确标为可选，回填后聚焦并滚动到Composer；不把attachment解释为Evidence total，不创建Run/Task/
+Claim/Evidence，不执行命令或调用LLM。中英文、桌面/390px、无横向溢出和fresh console均须验证。详细契约见
+`118_BEGINNER_GUIDED_INVESTIGATION_START_V1.md`。
+
+### 1.2.8 Investigation Next Step Strip v1（2026-08-24）
+
+Console toolbar与Composer之间默认显示一个紧凑的“当前阶段 + 唯一下一步”步骤条，不再要求新手先打开
+Investigation Details或理解Mission/Run内部状态。每个状态最多一个CTA；允许动作只包括刷新只读投影、打开
+既有详情/Run、打开材料选择器或聚焦Composer，不自动发送、不创建Run/Command/Evidence/Claim，也不调用LLM。
+
+projector按Case identity、loading/error、invalid/degraded、`outcome_unknown`、待人工决定、active Run、材料处理、
+blocker、Evidence/attachment漂移、staged material、无Evidence、无Run、delivery与普通continuation顺序fail closed。
+History每个Run、poll/resume结果、Confirmation与Action Approval response均在进入UI state前验证current Case；
+chat response还必须通过request/run token与Active Case fence。Mission、History、Attachment、Confirmation与Approval
+分别维护latest-read epoch，聚合error和loading finalizer在写state前再次验证exact epoch，旧Case或同Case旧读取不得
+覆盖较新成功。人工决定完成后重新读取Mission，并由mutation response接管被失效list read的loading生命周期。
+
+步骤条与Composer在真实computed layout中保持相邻，桌面与390px均不得被workbench插入。状态文字使用稳定
+`role=status + aria-live=polite + aria-atomic=true`，CTA位于live region外；refresh先把焦点移到稳定status，
+open Run聚焦目标区域并尊重reduced-motion。详细契约见`119_INVESTIGATION_NEXT_STEP_STRIP_V1.md`。
 
 ## 1.3 现有页面的新定位
 

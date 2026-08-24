@@ -13,6 +13,7 @@ import {
   Typography,
   message as antdMessage
 } from "antd";
+import type { TextAreaRef } from "antd/es/input/TextArea";
 import {
   CheckOutlined,
   CloseOutlined,
@@ -24,6 +25,7 @@ import {
   sendAgentChat,
   cancelAgentRun,
   getCaseDossier,
+  getCaseEvidence,
   getCaseFindings,
   getCaseMission,
   getSystemReadiness,
@@ -46,28 +48,45 @@ import {
   type AgentRunStatus,
   type AgentToolCall,
   type ArtifactViewRequest,
-  type CaseFinding,
   type CaseDossierResponse,
   type CaseFindingsResponse,
   type CaseMissionResponse,
+  type MissionBlocker,
   type StagedAttachment
 } from "../api/client";
 import ArtifactViewerDrawer from "../components/ArtifactViewerDrawer";
-import AgentConversationTimeline from "../components/AgentConversationTimeline";
+import {
+  deriveBeginnerEvidenceResult,
+  type BeginnerEvidenceMetadata
+} from "../components/beginnerEvidenceResult";
+import {
+  deriveBeginnerMaterialState,
+  deriveBeginnerStartMode,
+  shouldShowBeginnerStart
+} from "../components/beginnerInvestigationState";
+import {
+  deriveInvestigationNextStep,
+  type InvestigationNextStepAction
+} from "../components/investigationNextStep";
+import InvestigationNextStepStrip from "../components/InvestigationNextStepStrip";
+import { deriveActionPolicyPresentation } from "../components/actionPolicyPresentation";
+import {
+  appendBoundedComposerInstruction,
+  deriveBeginnerBlockerContinuation
+} from "../components/beginnerBlockerContinuation";
 import CaseSituationBar from "../components/CaseSituationBar";
 import type {
   AttachmentUploadItem,
   AttachmentUploadMode,
   ZipAttachmentIntent
 } from "../components/ConversationAttachmentIntake";
-import FinalReportDeliveryTrustPanel from "../components/FinalReportDeliveryTrustPanel";
-import InvestigationHandoffPanel from "../components/InvestigationHandoffPanel";
-import ReviewDeliveryTrustPanel from "../components/ReviewDeliveryTrustPanel";
-import ResponseGuidancePanel from "../components/ResponseGuidancePanel";
+import type { TurnMaterialSelection } from "../components/ConversationMaterialSurfaces";
 import RuntimeFailureGuidance from "../components/RuntimeFailureGuidance";
+import SafeReadErrorNotice from "../components/SafeReadErrorNotice";
 import SafeMarkdown from "../components/SafeMarkdown";
+import type { InvestigationDetailsTarget } from "../components/InvestigationDetailsTargetNotice";
 import { useI18n } from "../i18n/I18nContext";
-import type { I18nKey } from "../i18n/catalog";
+import { CATALOGS, SUPPORTED_LOCALES, type I18nKey } from "../i18n/catalog";
 import {
   localizeHandoffAction,
   localizeHandoffReason
@@ -78,10 +97,24 @@ import {
   MAX_COMPOSER_DRAFT_LENGTH,
   setComposerDraft
 } from "../state/ComposerDraftStore";
+import { deriveInvestigationObjectivePrefill } from "../state/investigationObjectivePrefill";
+import {
+  assertCaseIdentity,
+  isCurrentReadFence,
+  type AsyncReadFence
+} from "../security/caseFencing";
 
 interface ActionApprovalDecisionDraft {
   approval: ActionApproval;
   decision: "approved" | "rejected";
+}
+
+function readFence(
+  caseId: string,
+  lifecycleGeneration: number,
+  readGeneration: number
+): AsyncReadFence {
+  return { caseId, lifecycleGeneration, readGeneration };
 }
 
 const MAX_ATTACHMENT_FILES_PER_INTAKE = 8;
@@ -94,6 +127,9 @@ const LazyAttachmentUploadQueue = lazy(() =>
     default: module.AttachmentUploadQueue
   }))
 );
+const LazyAgentConversationTimeline = lazy(
+  () => import("../components/AgentConversationTimeline")
+);
 const LazyZipAttachmentIntentModal = lazy(() =>
   import("../components/ConversationAttachmentIntake").then((module) => ({
     default: module.ZipAttachmentIntentModal
@@ -102,11 +138,94 @@ const LazyZipAttachmentIntentModal = lazy(() =>
 const LazyCloudEvidenceEgressPanel = lazy(
   () => import("../components/CloudEvidenceEgressPanel")
 );
+const LazyConversationMaterialSurface = lazy(
+  () => import("../components/ConversationMaterialSurfaces")
+);
+const LazyBeginnerInvestigationStart = lazy(
+  () => import("../components/BeginnerInvestigationStart")
+);
+const ReviewDeliveryTrustPanel = lazy(
+  () => import("../components/ReviewDeliveryTrustPanel")
+);
+const ResponseGuidancePanel = lazy(
+  () => import("../components/ResponseGuidancePanel")
+);
+const FinalReportDeliveryTrustPanel = lazy(
+  () => import("../components/FinalReportDeliveryTrustPanel")
+);
+const InvestigationHandoffPanel = lazy(
+  () => import("../components/InvestigationHandoffPanel")
+);
+const LazyInvestigationDetailsTargetNotice = lazy(
+  () => import("../components/InvestigationDetailsTargetNotice")
+);
+const LazyCaseFindingsPanel = lazy(
+  () => import("../components/CaseFindingsPanel")
+);
+const LazyMissionControlHeader = lazy(
+  () => import("../components/MissionControlHeader")
+);
 
 function turnGeneratedInvestigationReview(turn: AgentChatResponse | null | undefined) {
   return Boolean(
     turn?.tool_calls.some((call) => call.tool_name === "investigation_review_generate")
   );
+}
+
+function assertRunHistoryIdentity(
+  history: AgentRunHistoryResponse,
+  expectedCaseId: string
+): AgentRunHistoryResponse {
+  const trustedHistory = assertCaseIdentity(history, expectedCaseId);
+  trustedHistory.runs.forEach((run) =>
+    assertRunStatusIdentity(run, expectedCaseId)
+  );
+  return trustedHistory;
+}
+
+function assertRunStatusIdentity<T extends AgentRunStatus>(
+  status: T,
+  expectedCaseId: string
+): T {
+  const trustedStatus = assertCaseIdentity(status, expectedCaseId);
+  if (trustedStatus.result) {
+    assertCaseIdentity(trustedStatus.result, expectedCaseId);
+  }
+  return trustedStatus;
+}
+
+function turnMaterialKey(item: { kind: string; id: string }): string {
+  return `${item.kind}:${item.id}`;
+}
+
+function attachmentTurnMaterial(
+  attachment: StagedAttachment
+): TurnMaterialSelection {
+  return {
+    kind: "attachment",
+    id: attachment.attachment_id,
+    label: attachment.original_filename,
+    status: attachment.status
+  };
+}
+
+function mergeTurnMaterials(
+  current: TurnMaterialSelection[],
+  additions: TurnMaterialSelection[]
+): TurnMaterialSelection[] {
+  const merged = [...current];
+  for (const addition of additions) {
+    const key = turnMaterialKey(addition);
+    const existingIndex = merged.findIndex(
+      (item) => turnMaterialKey(item) === key
+    );
+    if (existingIndex >= 0) {
+      merged[existingIndex] = addition;
+    } else if (merged.length < MAX_ATTACHMENT_FILES_PER_INTAKE) {
+      merged.push(addition);
+    }
+  }
+  return merged;
 }
 
 function AIInvestigationConsole() {
@@ -124,6 +243,8 @@ function AIInvestigationConsole() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [inputRequired, setInputRequired] = useState(false);
+  const [composerPlacementNoticeKey, setComposerPlacementNoticeKey] =
+    useState<I18nKey | null>(null);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [historySummary, setHistorySummary] = useState<AgentRunHistoryResponse | null>(
@@ -132,7 +253,11 @@ function AIInvestigationConsole() {
   const [mission, setMission] = useState<CaseMissionResponse | null>(null);
   const [missionLoading, setMissionLoading] = useState(true);
   const [missionError, setMissionError] = useState<string | null>(null);
+  const [nextStepRefreshing, setNextStepRefreshing] = useState(false);
   const [findings, setFindings] = useState<CaseFindingsResponse | null>(null);
+  const [findingEvidenceMetadata, setFindingEvidenceMetadata] = useState<
+    BeginnerEvidenceMetadata[]
+  >([]);
   const [findingsLoading, setFindingsLoading] = useState(true);
   const [findingsError, setFindingsError] = useState<string | null>(null);
   const [dossier, setDossier] = useState<CaseDossierResponse | null>(null);
@@ -146,6 +271,7 @@ function AIInvestigationConsole() {
   const [cancelLoading, setCancelLoading] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
   const [attachments, setAttachments] = useState<StagedAttachment[]>([]);
+  const [turnMaterials, setTurnMaterials] = useState<TurnMaterialSelection[]>([]);
   const [attachmentLoading, setAttachmentLoading] = useState(false);
   const [attachmentError, setAttachmentError] = useState<string | null>(null);
   const [attachmentIntakeError, setAttachmentIntakeError] = useState<string | null>(
@@ -177,6 +303,9 @@ function AIInvestigationConsole() {
   const [actionDecisionNote, setActionDecisionNote] = useState("");
   const [actionPolicyProfile, setActionPolicyProfile] = useState("unknown");
   const [taskDrawerOpen, setTaskDrawerOpen] = useState(false);
+  const [detailsTarget, setDetailsTarget] =
+    useState<InvestigationDetailsTarget>("overview");
+  const [drawerTechnicalOpen, setDrawerTechnicalOpen] = useState(false);
   const [findingArtifactOpen, setFindingArtifactOpen] = useState(false);
   const [findingArtifactRequest, setFindingArtifactRequest] =
     useState<ArtifactViewRequest | null>(null);
@@ -185,14 +314,26 @@ function AIInvestigationConsole() {
   const attachmentGeneration = useRef(0);
   const confirmationGeneration = useRef(0);
   const actionApprovalGeneration = useRef(0);
+  const nextStepRefreshGeneration = useRef(0);
+  const missionReadGeneration = useRef(0);
+  const findingsReadGeneration = useRef(0);
+  const historyReadGeneration = useRef(0);
+  const attachmentReadGeneration = useRef(0);
+  const confirmationReadGeneration = useRef(0);
+  const actionApprovalReadGeneration = useRef(0);
+  const composerInputRef = useRef<TextAreaRef>(null);
+  const composerPanelRef = useRef<HTMLDivElement>(null);
   const attachmentInputRef = useRef<HTMLInputElement>(null);
   const attachmentUploadQueueRef = useRef<AttachmentUploadItem[]>([]);
   const activeAttachmentUploadCountRef = useRef(0);
   const evidenceBundleUploadActiveRef = useRef(false);
   const attachmentUploadSequenceRef = useRef(0);
   const attachmentDragDepthRef = useRef(0);
+  const focusComposerAfterDrawerCloseRef = useRef<I18nKey | null>(null);
   const objectivePrefillCaseRef = useRef<string | null>(null);
   const runStreamRef = useRef<HTMLElement | null>(null);
+  const detailsTargetRef = useRef<HTMLDivElement | null>(null);
+  const detailsMaterialsRef = useRef<HTMLDivElement | null>(null);
   const historyLoadGeneration = useRef(0);
   const historyReadyGenerationRef = useRef(0);
   const historyReadyCaseRef = useRef<string | null>(null);
@@ -227,13 +368,123 @@ function AIInvestigationConsole() {
     : actionApprovalError
       ? "degraded"
       : "available";
+  const actionPolicyPresentation = deriveActionPolicyPresentation(
+    actionPolicyProfile
+  );
+  const durableInvestigationObjective =
+    caseBootstrap?.case_id === caseId &&
+    caseBootstrap.status === "completed" &&
+    caseBootstrap.completed
+      ? caseBootstrap.bootstrap?.investigation_objective ?? ""
+      : "";
+  const beginnerStartMode = deriveBeginnerStartMode({
+    caseId,
+    historyReady,
+    historyError: Boolean(historyError),
+    turnCount: turns.length,
+    activeRunCaseId: activeRun?.case_id ?? null,
+    historyCaseId: historySummary?.case_id ?? null,
+    historyIntegrityStatus:
+      historySummary?.history_integrity_status ?? null,
+    runs: historySummary?.runs ?? []
+  });
+  const beginnerMaterialState = deriveBeginnerMaterialState({
+    caseId,
+    mission,
+    missionLoading,
+    missionError: Boolean(missionError),
+    attachments,
+    attachmentLoading,
+    attachmentError: Boolean(attachmentError),
+    attachmentIntakePending,
+    turnMaterials
+  });
+  const latestEvidenceResult = deriveBeginnerEvidenceResult({
+    caseId,
+    turnCaseId: latestTurn?.case_id ?? "",
+    runId: latestTurn?.runtime_context?.run_id,
+    findings,
+    evidence: findingEvidenceMetadata
+  });
+  const sameRunFindingAuthorityRequired = Boolean(
+    latestTurn?.case_id === caseId && latestTurn.runtime_context?.run_id
+  );
+  const nextStepModel = deriveInvestigationNextStep({
+    caseId,
+    refreshing: nextStepRefreshing,
+    mission,
+    missionLoading,
+    missionError: Boolean(missionError),
+    history: historySummary,
+    historyLoading,
+    historyError: Boolean(historyError),
+    historyReady,
+    activeRun,
+    attachments,
+    attachmentLoading,
+    attachmentError: Boolean(attachmentError),
+    attachmentIntakePending,
+    findingsLoading: sameRunFindingAuthorityRequired && findingsLoading,
+    findingsError: sameRunFindingAuthorityRequired && Boolean(findingsError),
+    hasSameRunAdvisoryFinding:
+      latestEvidenceResult.advisory.length + latestEvidenceResult.advisoryOverflow > 0,
+    selectedTurnMaterialCount: turnMaterials.length,
+    pendingConfirmationCount: pendingConfirmations.length,
+    confirmationAuthorityState,
+    pendingApprovalCount: pendingActionApprovals.length,
+    approvalAuthorityState: actionApprovalAuthorityState
+  });
+  const showBeginnerStart = shouldShowBeginnerStart(
+    beginnerStartMode,
+    nextStepModel.state
+  );
+  const conversationFirst = Boolean(
+    turns.length > 0 ||
+      activeRun ||
+      loading ||
+      pendingActionApprovals.length > 0 ||
+      pendingConfirmations.length > 0
+  );
+  const nextStepOwnsMaterialAction =
+    (!showBeginnerStart && nextStepModel.action.kind === "add_materials") ||
+    (nextStepModel.action.kind === "open_details" &&
+      nextStepModel.action.target === "materials");
 
   const refreshMission = async (
     generation = requestGeneration.current,
     targetCaseId = caseId
   ) => {
-    const payload = await getCaseMission(targetCaseId);
-    if (requestGeneration.current !== generation) {
+    const readGeneration = missionReadGeneration.current + 1;
+    missionReadGeneration.current = readGeneration;
+    let payload: CaseMissionResponse;
+    try {
+      payload = assertCaseIdentity(
+        await getCaseMission(targetCaseId),
+        targetCaseId
+      );
+    } catch (currentError) {
+      if (
+        missionReadGeneration.current !== readGeneration ||
+        requestGeneration.current !== generation ||
+        activeCaseRef.current !== targetCaseId
+      ) {
+        return null;
+      }
+      throw currentError;
+    } finally {
+      if (
+        missionReadGeneration.current === readGeneration &&
+        requestGeneration.current === generation &&
+        activeCaseRef.current === targetCaseId
+      ) {
+        setMissionLoading(false);
+      }
+    }
+    if (
+      missionReadGeneration.current !== readGeneration ||
+      requestGeneration.current !== generation ||
+      activeCaseRef.current !== targetCaseId
+    ) {
       return null;
     }
     setMission(payload);
@@ -243,15 +494,63 @@ function AIInvestigationConsole() {
 
   const refreshFindings = async (
     generation = requestGeneration.current,
-    targetCaseId = caseId
+    targetCaseId = caseId,
+    fallbackKey: I18nKey = "console.findings.refreshFailed"
   ) => {
-    const payload = await getCaseFindings(targetCaseId);
-    if (requestGeneration.current !== generation) {
-      return null;
+    const readGeneration = findingsReadGeneration.current + 1;
+    findingsReadGeneration.current = readGeneration;
+    const fence = readFence(targetCaseId, generation, readGeneration);
+    const isCurrentFindingsRead = () =>
+      isCurrentReadFence(
+        fence,
+        activeCaseRef.current,
+        requestGeneration.current,
+        findingsReadGeneration.current
+      );
+    if (isCurrentFindingsRead()) {
+      setFindingsLoading(true);
     }
-    setFindings(payload);
-    setFindingsError(null);
-    return payload;
+    try {
+      const [findingsResult, evidenceResult] = await Promise.allSettled([
+        getCaseFindings(targetCaseId),
+        getCaseEvidence(targetCaseId)
+      ]);
+      if (!isCurrentFindingsRead()) {
+        return null;
+      }
+      if (findingsResult.status === "rejected") {
+        throw findingsResult.reason;
+      }
+      const payload = assertCaseIdentity(findingsResult.value, targetCaseId);
+      setFindings(payload);
+      const evidenceItems =
+        evidenceResult.status === "fulfilled" ? evidenceResult.value.evidence : [];
+      const evidenceAuthorityValid = evidenceItems.every(
+        (item) => item.case_id === targetCaseId
+      );
+      setFindingEvidenceMetadata(
+        evidenceResult.status === "fulfilled" && evidenceAuthorityValid
+          ? evidenceItems.map((item) => ({
+              case_id: item.case_id,
+              evidence_id: item.evidence_id,
+              original_filename: item.original_filename
+            }))
+          : []
+      );
+      setFindingsError(null);
+      return payload;
+    } catch (currentError) {
+      if (isCurrentFindingsRead()) {
+        setFindingsError(
+          currentError instanceof Error ? currentError.message : t(fallbackKey)
+        );
+      }
+      return null;
+    } finally {
+      if (isCurrentFindingsRead()) {
+        setFindingsLoading(false);
+      }
+    }
   };
 
   const refreshDossier = async (
@@ -276,67 +575,198 @@ function AIInvestigationConsole() {
     setFindingArtifactOpen(true);
   };
 
+  const focusComposer = (noticeKey: I18nKey) => {
+    setComposerPlacementNoticeKey(noticeKey);
+    window.requestAnimationFrame(() => {
+      composerInputRef.current?.focus({ cursor: "end" });
+      composerPanelRef.current?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+        block: "center"
+      });
+    });
+  };
+
+  const placeInComposer = (suggestion: string) => {
+    setInput(suggestion);
+    setInputRequired(false);
+    focusComposer("console.beginner.composerReady");
+  };
+
+  const appendComposerInstruction = (instruction: string) => {
+    setInput((current) => {
+      const separator = current.trim() ? "\n" : "";
+      return `${current}${separator}${instruction}`.slice(0, MAX_COMPOSER_DRAFT_LENGTH);
+    });
+    setInputRequired(false);
+  };
+
+  const prepareBlockerComposerInstruction = (key: I18nKey) => {
+    const instruction = t(key);
+    const projection = appendBoundedComposerInstruction(
+      input,
+      instruction,
+      SUPPORTED_LOCALES.map((locale) => CATALOGS[locale][key]),
+      MAX_COMPOSER_DRAFT_LENGTH
+    );
+    if (projection.status === "appended") {
+      setInput(projection.value);
+    }
+    if (projection.status !== "full") {
+      setInputRequired(false);
+    }
+    return projection.status;
+  };
+
   useEffect(() => {
-    if (pendingInvestigationObjective) {
-      if (!input.trim()) {
-        setInput(pendingInvestigationObjective);
-      }
-      objectivePrefillCaseRef.current = caseId;
-      clearPendingInvestigationObjective();
-      return;
-    }
-    const bootstrapObjective =
-      caseBootstrap?.case_id === caseId &&
-      caseBootstrap.status === "completed" &&
-      caseBootstrap.completed
-        ? caseBootstrap.bootstrap?.investigation_objective ?? ""
-        : "";
-    if (
-      !bootstrapObjective ||
-      !caseId ||
-      historyLoading ||
-      historyError ||
-      objectivePrefillCaseRef.current === caseId
-    ) {
-      return;
-    }
     const hasExistingRun =
       historySummary?.runs.some(
         (item) =>
           !item.terminal ||
           (item.result_status === "available" && Boolean(item.result))
       ) ?? false;
-    if (hasExistingRun || input.trim()) {
-      objectivePrefillCaseRef.current = caseId;
-      return;
+    const decision = deriveInvestigationObjectivePrefill({
+      caseId,
+      currentInput: input,
+      pendingObjective: pendingInvestigationObjective,
+      bootstrapObjective: durableInvestigationObjective,
+      historyLoading,
+      historyError: Boolean(historyError),
+      hasExistingRun,
+      alreadyHandled: objectivePrefillCaseRef.current === caseId
+    });
+    if (decision.nextInput !== null) {
+      setInput(decision.nextInput);
     }
-    setInput(bootstrapObjective);
-    objectivePrefillCaseRef.current = caseId;
+    if (decision.markHandled) {
+      objectivePrefillCaseRef.current = caseId;
+    }
+    if (decision.consumePending) {
+      clearPendingInvestigationObjective(caseId);
+    }
   }, [
-    caseBootstrap,
     caseId,
     clearPendingInvestigationObjective,
     historyError,
     historyLoading,
     historySummary,
     input,
-    pendingInvestigationObjective
+    pendingInvestigationObjective,
+    durableInvestigationObjective
   ]);
 
   const refreshAttachments = async (
-    generation = attachmentGeneration.current
+    generation = attachmentGeneration.current,
+    targetCaseId = caseId
   ) => {
-    const response = await listAgentAttachments(caseId);
-    if (attachmentGeneration.current === generation) {
-      setAttachments(response.attachments);
+    const readGeneration = attachmentReadGeneration.current + 1;
+    attachmentReadGeneration.current = readGeneration;
+    let response: Awaited<ReturnType<typeof listAgentAttachments>>;
+    try {
+      response = await listAgentAttachments(targetCaseId);
+      response.attachments.forEach((attachment) =>
+        assertCaseIdentity(attachment, targetCaseId)
+      );
+    } catch (currentError) {
+      if (
+        attachmentReadGeneration.current !== readGeneration ||
+        attachmentGeneration.current !== generation ||
+        activeCaseRef.current !== targetCaseId
+      ) {
+        return null;
+      }
+      throw currentError;
+    } finally {
+      if (
+        attachmentReadGeneration.current === readGeneration &&
+        attachmentGeneration.current === generation &&
+        activeCaseRef.current === targetCaseId
+      ) {
+        setAttachmentLoading(false);
+      }
     }
+    if (
+      attachmentReadGeneration.current === readGeneration &&
+      attachmentGeneration.current === generation &&
+      activeCaseRef.current === targetCaseId
+    ) {
+      setAttachments(response.attachments);
+      setAttachmentError(null);
+      return response;
+    }
+    return null;
+  };
+
+  const addAttachmentToTurn = (attachment: StagedAttachment) => {
+    if (
+      turnMaterials.some(
+        (item) => item.kind === "attachment" && item.id === attachment.attachment_id
+      )
+    ) {
+      return;
+    }
+    if (turnMaterials.length >= MAX_ATTACHMENT_FILES_PER_INTAKE) {
+      messageApi.warning(
+        t("console.attachment.turnSelectionFull", {
+          max: MAX_ATTACHMENT_FILES_PER_INTAKE
+        })
+      );
+      setAttachmentIntakeError(
+        t("console.attachment.turnSelectionFull", {
+          max: MAX_ATTACHMENT_FILES_PER_INTAKE
+        })
+      );
+      return;
+    }
+    setAttachmentIntakeError(null);
+    setTurnMaterials((current) =>
+      mergeTurnMaterials(current, [attachmentTurnMaterial(attachment)])
+    );
+  };
+
+  const removeTurnMaterial = (item: TurnMaterialSelection) => {
+    const key = turnMaterialKey(item);
+    setTurnMaterials((current) =>
+      current.filter((candidate) => turnMaterialKey(candidate) !== key)
+    );
   };
 
   const refreshConfirmations = async (
-    generation = confirmationGeneration.current
+    generation = confirmationGeneration.current,
+    targetCaseId = caseId
   ) => {
-    const response = await listAgentConfirmations(caseId);
-    if (confirmationGeneration.current === generation) {
+    const readGeneration = confirmationReadGeneration.current + 1;
+    confirmationReadGeneration.current = readGeneration;
+    let response: Awaited<ReturnType<typeof listAgentConfirmations>>;
+    try {
+      response = assertCaseIdentity(
+        await listAgentConfirmations(targetCaseId),
+        targetCaseId
+      );
+    } catch (currentError) {
+      if (
+        confirmationReadGeneration.current !== readGeneration ||
+        confirmationGeneration.current !== generation ||
+        activeCaseRef.current !== targetCaseId
+      ) {
+        return null;
+      }
+      throw currentError;
+    } finally {
+      if (
+        confirmationReadGeneration.current === readGeneration &&
+        confirmationGeneration.current === generation &&
+        activeCaseRef.current === targetCaseId
+      ) {
+        setConfirmationLoading(false);
+      }
+    }
+    if (
+      confirmationReadGeneration.current === readGeneration &&
+      confirmationGeneration.current === generation &&
+      activeCaseRef.current === targetCaseId
+    ) {
       setConfirmations(response.confirmations);
       setConfirmationError(
         response.invalid_count > 0
@@ -345,14 +775,51 @@ function AIInvestigationConsole() {
             })
           : null
       );
+      return response;
     }
+    return null;
   };
 
   const refreshActionApprovals = async (
-    generation = actionApprovalGeneration.current
+    generation = actionApprovalGeneration.current,
+    targetCaseId = caseId
   ) => {
-    const response = await listActionApprovals(caseId);
-    if (actionApprovalGeneration.current === generation) {
+    const readGeneration = actionApprovalReadGeneration.current + 1;
+    actionApprovalReadGeneration.current = readGeneration;
+    let response: Awaited<ReturnType<typeof listActionApprovals>>;
+    try {
+      response = assertCaseIdentity(
+        await listActionApprovals(targetCaseId),
+        targetCaseId
+      );
+      response.approvals.forEach((approval) => {
+        if (approval.case_id !== undefined) {
+          assertCaseIdentity(approval, targetCaseId);
+        }
+      });
+    } catch (currentError) {
+      if (
+        actionApprovalReadGeneration.current !== readGeneration ||
+        actionApprovalGeneration.current !== generation ||
+        activeCaseRef.current !== targetCaseId
+      ) {
+        return null;
+      }
+      throw currentError;
+    } finally {
+      if (
+        actionApprovalReadGeneration.current === readGeneration &&
+        actionApprovalGeneration.current === generation &&
+        activeCaseRef.current === targetCaseId
+      ) {
+        setActionApprovalLoading(false);
+      }
+    }
+    if (
+      actionApprovalReadGeneration.current === readGeneration &&
+      actionApprovalGeneration.current === generation &&
+      activeCaseRef.current === targetCaseId
+    ) {
       setActionApprovals(response.approvals);
       setActionApprovalError(
         response.invalid_count > 0
@@ -361,27 +828,458 @@ function AIInvestigationConsole() {
             })
           : null
       );
+      return response;
     }
+    return null;
   };
 
   const refreshHistorySummary = async (
     generation = requestGeneration.current,
     targetCaseId = caseId
   ) => {
-    const history = await listAgentRuns(targetCaseId, MAX_CONVERSATION_TIMELINE_TURNS);
+    const readGeneration = historyReadGeneration.current + 1;
+    historyReadGeneration.current = readGeneration;
+    let history: AgentRunHistoryResponse;
+    try {
+      history = assertRunHistoryIdentity(
+        await listAgentRuns(targetCaseId, MAX_CONVERSATION_TIMELINE_TURNS),
+        targetCaseId
+      );
+    } catch (currentError) {
+      if (
+        historyReadGeneration.current !== readGeneration ||
+        requestGeneration.current !== generation ||
+        activeCaseRef.current !== targetCaseId
+      ) {
+        return null;
+      }
+      throw currentError;
+    }
     if (
+      historyReadGeneration.current === readGeneration &&
       requestGeneration.current === generation &&
       activeCaseRef.current === targetCaseId
     ) {
       setHistorySummary(history);
       setHistoryError(null);
+      return history;
     }
-    return history;
+    return null;
+  };
+
+  const refreshNextStepProjections = async () => {
+    const targetCaseId = caseId;
+    const generation = requestGeneration.current;
+    const attachmentToken = attachmentGeneration.current;
+    const refreshToken = nextStepRefreshGeneration.current + 1;
+    nextStepRefreshGeneration.current = refreshToken;
+    if (!targetCaseId || activeCaseRef.current !== targetCaseId) {
+      return;
+    }
+    setNextStepRefreshing(true);
+    try {
+      // Async helpers advance their read epoch synchronously before the first
+      // await. Capture each exact epoch so a delayed allSettled consumer cannot
+      // commit an older failure after a newer same-Case read succeeds.
+      const missionRequest = refreshMission(generation, targetCaseId);
+      const missionFence = readFence(
+        targetCaseId,
+        generation,
+        missionReadGeneration.current
+      );
+      const historyRequest = refreshHistorySummary(generation, targetCaseId);
+      const historyFence = readFence(
+        targetCaseId,
+        generation,
+        historyReadGeneration.current
+      );
+      const attachmentRequest = refreshAttachments(
+        attachmentToken,
+        targetCaseId
+      );
+      const attachmentFence = readFence(
+        targetCaseId,
+        attachmentToken,
+        attachmentReadGeneration.current
+      );
+      const findingsRequest = refreshFindings(generation, targetCaseId);
+      const results = await Promise.allSettled([
+        missionRequest,
+        historyRequest,
+        attachmentRequest,
+        findingsRequest
+      ]);
+      if (
+        nextStepRefreshGeneration.current !== refreshToken ||
+        requestGeneration.current !== generation ||
+        attachmentGeneration.current !== attachmentToken ||
+        activeCaseRef.current !== targetCaseId
+      ) {
+        return;
+      }
+      if (
+        results[0].status === "rejected" &&
+        isCurrentReadFence(
+          missionFence,
+          activeCaseRef.current,
+          requestGeneration.current,
+          missionReadGeneration.current
+        )
+      ) {
+        setMissionError(
+          results[0].reason instanceof Error
+            ? results[0].reason.message
+            : t("console.mission.loadFailed")
+        );
+      }
+      if (
+        results[1].status === "rejected" &&
+        isCurrentReadFence(
+          historyFence,
+          activeCaseRef.current,
+          requestGeneration.current,
+          historyReadGeneration.current
+        )
+      ) {
+        setHistoryError(
+          results[1].reason instanceof Error
+            ? results[1].reason.message
+            : t("console.error.historyRecovery")
+        );
+      }
+      if (
+        results[2].status === "rejected" &&
+        isCurrentReadFence(
+          attachmentFence,
+          activeCaseRef.current,
+          attachmentGeneration.current,
+          attachmentReadGeneration.current
+        )
+      ) {
+        setAttachmentError(
+          results[2].reason instanceof Error
+            ? results[2].reason.message
+            : t("console.attachment.listFailed")
+        );
+      }
+    } finally {
+      if (
+        nextStepRefreshGeneration.current === refreshToken &&
+        activeCaseRef.current === targetCaseId
+      ) {
+        setNextStepRefreshing(false);
+      }
+    }
+  };
+
+  const retryHistoryRecovery = async () => {
+    const targetCaseId = caseId;
+    const generation = requestGeneration.current;
+    const retryToken = nextStepRefreshGeneration.current + 1;
+    nextStepRefreshGeneration.current = retryToken;
+    if (!targetCaseId || activeCaseRef.current !== targetCaseId) {
+      return;
+    }
+    setNextStepRefreshing(true);
+    const historyRequest = refreshHistorySummary(generation, targetCaseId);
+    const historyFence = readFence(
+      targetCaseId,
+      generation,
+      historyReadGeneration.current
+    );
+    try {
+      const history = await historyRequest;
+      if (
+        !history ||
+        nextStepRefreshGeneration.current !== retryToken ||
+        !isCurrentReadFence(
+          historyFence,
+          activeCaseRef.current,
+          requestGeneration.current,
+          historyReadGeneration.current
+        )
+      ) {
+        return;
+      }
+      const restoredTurns = history.runs
+        .filter(
+          (item) => item.result_status === "available" && Boolean(item.result)
+        )
+        .map((item) => item.result!)
+        .slice(0, MAX_CONVERSATION_TIMELINE_TURNS);
+      setTurns((current) => mergeTurns(current, restoredTurns));
+      setSelectedTurnId(
+        (current) => current ?? restoredTurns[0]?.turn_id ?? null
+      );
+    } catch (currentError) {
+      if (
+        nextStepRefreshGeneration.current === retryToken &&
+        isCurrentReadFence(
+          historyFence,
+          activeCaseRef.current,
+          requestGeneration.current,
+          historyReadGeneration.current
+        )
+      ) {
+        setHistoryError(
+          currentError instanceof Error
+            ? currentError.message
+            : t("console.error.historyRecovery")
+        );
+      }
+    } finally {
+      if (
+        nextStepRefreshGeneration.current === retryToken &&
+        activeCaseRef.current === targetCaseId
+      ) {
+        setNextStepRefreshing(false);
+      }
+    }
+  };
+
+  const refreshHistoryAfterMutation = (
+    generation: number,
+    targetCaseId: string
+  ) => {
+    const historyRequest = refreshHistorySummary(generation, targetCaseId);
+    const historyFence = readFence(
+      targetCaseId,
+      generation,
+      historyReadGeneration.current
+    );
+    void historyRequest.catch(() => {
+      if (
+        isCurrentReadFence(
+          historyFence,
+          activeCaseRef.current,
+          requestGeneration.current,
+          historyReadGeneration.current
+        )
+      ) {
+        setHistoryError(t("console.error.historyRecovery"));
+      }
+    });
+  };
+
+  const refreshMissionAfterMutation = (
+    generation: number,
+    targetCaseId: string
+  ) => {
+    const missionRequest = refreshMission(generation, targetCaseId);
+    const missionFence = readFence(
+      targetCaseId,
+      generation,
+      missionReadGeneration.current
+    );
+    void missionRequest.catch(() => {
+      if (
+        isCurrentReadFence(
+          missionFence,
+          activeCaseRef.current,
+          requestGeneration.current,
+          missionReadGeneration.current
+        )
+      ) {
+        setMissionError(t("console.mission.refreshFailed"));
+      }
+    });
+  };
+
+  const refreshPostTurnAuthorities = (targetCaseId: string) => {
+    const attachmentToken = attachmentGeneration.current;
+    const confirmationToken = confirmationGeneration.current;
+    const approvalToken = actionApprovalGeneration.current;
+    const attachmentRequest = refreshAttachments(attachmentToken, targetCaseId);
+    const attachmentFence = readFence(
+      targetCaseId,
+      attachmentToken,
+      attachmentReadGeneration.current
+    );
+    const confirmationRequest = refreshConfirmations(
+      confirmationToken,
+      targetCaseId
+    );
+    const confirmationFence = readFence(
+      targetCaseId,
+      confirmationToken,
+      confirmationReadGeneration.current
+    );
+    const approvalRequest = refreshActionApprovals(approvalToken, targetCaseId);
+    const approvalFence = readFence(
+      targetCaseId,
+      approvalToken,
+      actionApprovalReadGeneration.current
+    );
+    void attachmentRequest.catch(() => {
+      if (
+        isCurrentReadFence(
+          attachmentFence,
+          activeCaseRef.current,
+          attachmentGeneration.current,
+          attachmentReadGeneration.current
+        )
+      ) {
+        setAttachmentError(t("console.error.attachmentRefreshAfterTurn"));
+      }
+    });
+    void confirmationRequest.catch(() => {
+      if (
+        isCurrentReadFence(
+          confirmationFence,
+          activeCaseRef.current,
+          confirmationGeneration.current,
+          confirmationReadGeneration.current
+        )
+      ) {
+        setConfirmationError(t("console.error.confirmationRefreshAfterTurn"));
+      }
+    });
+    void approvalRequest.catch(() => {
+      if (
+        isCurrentReadFence(
+          approvalFence,
+          activeCaseRef.current,
+          actionApprovalGeneration.current,
+          actionApprovalReadGeneration.current
+        )
+      ) {
+        setActionApprovalError(t("console.error.approvalRefreshAfterTurn"));
+      }
+    });
+  };
+
+  const openTaskDrawer = (target: InvestigationDetailsTarget = "overview") => {
+    focusComposerAfterDrawerCloseRef.current = null;
+    setDetailsTarget(target);
+    setDrawerTechnicalOpen(
+      target === "overview" ||
+        target === "decision" ||
+        target === "materials" ||
+        target === "delivery"
+    );
+    setTaskDrawerOpen(true);
+  };
+
+  const blockerContinuationReadGeneration =
+    mission?.case_id === caseId &&
+    !missionLoading &&
+    !missionError &&
+    !nextStepRefreshing
+      ? missionReadGeneration.current
+      : null;
+
+  const currentMaterialBlocker = (
+    taskId: string
+  ): ReturnType<typeof deriveBeginnerBlockerContinuation> => {
+    const targetCaseId = caseId;
+    if (
+      !targetCaseId ||
+      blockerContinuationReadGeneration === null ||
+      missionReadGeneration.current !== blockerContinuationReadGeneration ||
+      missionLoading ||
+      Boolean(missionError) ||
+      nextStepRefreshing ||
+      activeCaseRef.current !== targetCaseId ||
+      mission?.case_id !== targetCaseId
+    ) {
+      return null;
+    }
+    const blocker = mission.blockers.find(
+      (candidate: MissionBlocker) => candidate.task_id === taskId
+    );
+    return deriveBeginnerBlockerContinuation(blocker);
+  };
+
+  const addCurrentBlockerMaterials = (taskId: string) => {
+    if (!currentMaterialBlocker(taskId)) {
+      return;
+    }
+    const instructionStatus = prepareBlockerComposerInstruction(
+      "console.detailsTarget.blockerAddDraft"
+    );
+    if (instructionStatus === "full") {
+      focusComposerAfterDrawerCloseRef.current =
+        "console.detailsTarget.blockerDraftFull";
+      setTaskDrawerOpen(false);
+      return;
+    }
+    setTaskDrawerOpen(false);
+    attachmentInputRef.current?.click();
+  };
+
+  const deferCurrentBlockerMaterials = (taskId: string) => {
+    const blocker = currentMaterialBlocker(taskId);
+    if (!blocker) {
+      return;
+    }
+    const instructionStatus = prepareBlockerComposerInstruction(
+      "console.detailsTarget.blockerDeferDraft"
+    );
+    focusComposerAfterDrawerCloseRef.current =
+      instructionStatus === "full"
+        ? "console.detailsTarget.blockerDraftFull"
+        : "console.detailsTarget.blockerDeferPrepared";
+    setTaskDrawerOpen(false);
+  };
+
+  const focusCurrentBlockerComposer = (taskId: string) => {
+    if (!currentMaterialBlocker(taskId) || turnMaterials.length === 0) {
+      return;
+    }
+    focusComposerAfterDrawerCloseRef.current =
+      "console.detailsTarget.blockerMaterialsReadyPrepared";
+    setTaskDrawerOpen(false);
+  };
+
+  const handleNextStepAction = (action: InvestigationNextStepAction) => {
+    const targetCaseId = caseId;
+    if (!targetCaseId || activeCaseRef.current !== targetCaseId) {
+      return;
+    }
+    if (action.kind === "none") {
+      return;
+    }
+    if (action.kind === "refresh") {
+      void refreshNextStepProjections();
+      return;
+    }
+    if (action.kind === "open_details") {
+      openTaskDrawer(action.target);
+      return;
+    }
+    if (action.kind === "add_materials") {
+      attachmentInputRef.current?.click();
+      return;
+    }
+    if (action.kind === "focus_composer") {
+      focusComposer("console.nextStep.composerFocused");
+      return;
+    }
+    const trustedRun =
+      (activeRun?.case_id === targetCaseId &&
+        activeRun.run_id === action.runId) ||
+      (historySummary?.case_id === targetCaseId &&
+        historySummary.runs.some(
+          (run) =>
+            run.case_id === targetCaseId && run.run_id === action.runId
+        ));
+    if (!trustedRun) {
+      openTaskDrawer("authority");
+      return;
+    }
+    void openMissionRun(action.runId);
   };
 
   useEffect(() => {
     const generation = requestGeneration.current + 1;
     requestGeneration.current = generation;
+    nextStepRefreshGeneration.current += 1;
+    missionReadGeneration.current += 1;
+    findingsReadGeneration.current += 1;
+    historyReadGeneration.current += 1;
+    attachmentReadGeneration.current += 1;
+    confirmationReadGeneration.current += 1;
+    actionApprovalReadGeneration.current += 1;
     const runToken = runGeneration.current + 1;
     runGeneration.current = runToken;
     const historyGeneration = historyLoadGeneration.current + 1;
@@ -402,8 +1300,12 @@ function AIInvestigationConsole() {
     setTurns([]);
     setSelectedTurnId(null);
     setActiveRun(null);
+    focusComposerAfterDrawerCloseRef.current = null;
     setTaskDrawerOpen(false);
+    setDetailsTarget("overview");
+    setDrawerTechnicalOpen(false);
     setInput(getComposerDraft(caseId));
+    setComposerPlacementNoticeKey(null);
     setLoading(false);
     setError(null);
     setInputRequired(false);
@@ -413,16 +1315,31 @@ function AIInvestigationConsole() {
     setMission(null);
     setMissionLoading(true);
     setMissionError(null);
+    setNextStepRefreshing(false);
     setFindings(null);
+    setFindingEvidenceMetadata([]);
     setFindingsLoading(true);
     setFindingsError(null);
     setDossier(null);
     setDossierLoading(true);
     setDossierError(null);
     const persistedRunId = readActiveRunId(caseId);
-    void refreshMission(generation, caseId)
+    const missionRequest = refreshMission(generation, caseId);
+    const missionFence = readFence(
+      caseId,
+      generation,
+      missionReadGeneration.current
+    );
+    void missionRequest
       .catch((currentError) => {
-        if (requestGeneration.current === generation) {
+        if (
+          isCurrentReadFence(
+            missionFence,
+            activeCaseRef.current,
+            requestGeneration.current,
+            missionReadGeneration.current
+          )
+        ) {
           setMissionError(
             currentError instanceof Error
               ? currentError.message
@@ -431,25 +1348,18 @@ function AIInvestigationConsole() {
         }
       })
       .finally(() => {
-        if (requestGeneration.current === generation) {
+        if (
+          isCurrentReadFence(
+            missionFence,
+            activeCaseRef.current,
+            requestGeneration.current,
+            missionReadGeneration.current
+          )
+        ) {
           setMissionLoading(false);
         }
       });
-    void refreshFindings(generation, caseId)
-      .catch((currentError) => {
-        if (requestGeneration.current === generation) {
-          setFindingsError(
-            currentError instanceof Error
-              ? currentError.message
-              : t("console.findings.loadFailed")
-          );
-        }
-      })
-      .finally(() => {
-        if (requestGeneration.current === generation) {
-          setFindingsLoading(false);
-        }
-      });
+    void refreshFindings(generation, caseId, "console.findings.loadFailed");
     void refreshDossier(generation, caseId)
       .catch((currentError) => {
         if (requestGeneration.current === generation) {
@@ -466,7 +1376,8 @@ function AIInvestigationConsole() {
         }
       });
     void listAgentRuns(caseId, 20)
-      .then(async (history) => {
+      .then(async (historyPayload) => {
+        const history = assertRunHistoryIdentity(historyPayload, caseId);
         if (isCurrentHistoryLoad()) {
           setHistorySummary(history);
           const restoredTurns = history.runs
@@ -546,6 +1457,7 @@ function AIInvestigationConsole() {
 
     return () => {
       historyLoadGeneration.current += 1;
+      findingsReadGeneration.current += 1;
       historyReadyGenerationRef.current = 0;
       historyReadyCaseRef.current = null;
     };
@@ -566,21 +1478,23 @@ function AIInvestigationConsole() {
     setResolvingConfirmationId(null);
     setConfirmationError(null);
     setConfirmationLoading(true);
-    void listAgentConfirmations(caseId)
-      .then((response) => {
-        if (!cancelled && confirmationGeneration.current === generation) {
-          setConfirmations(response.confirmations);
-          if (response.invalid_count > 0) {
-            setConfirmationError(
-              t("console.error.confirmationAuthority", {
-                count: response.invalid_count
-              })
-            );
-          }
-        }
-      })
+    const confirmationRequest = refreshConfirmations(generation, caseId);
+    const confirmationFence = readFence(
+      caseId,
+      generation,
+      confirmationReadGeneration.current
+    );
+    void confirmationRequest
       .catch((currentError) => {
-        if (!cancelled && confirmationGeneration.current === generation) {
+        if (
+          !cancelled &&
+          isCurrentReadFence(
+            confirmationFence,
+            activeCaseRef.current,
+            confirmationGeneration.current,
+            confirmationReadGeneration.current
+          )
+        ) {
           setConfirmationError(
             currentError instanceof Error
               ? currentError.message
@@ -589,7 +1503,15 @@ function AIInvestigationConsole() {
         }
       })
       .finally(() => {
-        if (!cancelled && confirmationGeneration.current === generation) {
+        if (
+          !cancelled &&
+          isCurrentReadFence(
+            confirmationFence,
+            activeCaseRef.current,
+            confirmationGeneration.current,
+            confirmationReadGeneration.current
+          )
+        ) {
           setConfirmationLoading(false);
         }
       });
@@ -610,21 +1532,23 @@ function AIInvestigationConsole() {
     setOperatorLabel("");
     setActionDecisionNote("");
     setActionApprovalLoading(true);
-    void listActionApprovals(caseId)
-      .then((response) => {
-        if (!cancelled && actionApprovalGeneration.current === generation) {
-          setActionApprovals(response.approvals);
-          if (response.invalid_count > 0) {
-            setActionApprovalError(
-              t("console.error.approvalAuthority", {
-                count: response.invalid_count
-              })
-            );
-          }
-        }
-      })
+    const approvalRequest = refreshActionApprovals(generation, caseId);
+    const approvalFence = readFence(
+      caseId,
+      generation,
+      actionApprovalReadGeneration.current
+    );
+    void approvalRequest
       .catch((currentError) => {
-        if (!cancelled && actionApprovalGeneration.current === generation) {
+        if (
+          !cancelled &&
+          isCurrentReadFence(
+            approvalFence,
+            activeCaseRef.current,
+            actionApprovalGeneration.current,
+            actionApprovalReadGeneration.current
+          )
+        ) {
           setActionApprovalError(
             currentError instanceof Error
               ? currentError.message
@@ -633,7 +1557,15 @@ function AIInvestigationConsole() {
         }
       })
       .finally(() => {
-        if (!cancelled && actionApprovalGeneration.current === generation) {
+        if (
+          !cancelled &&
+          isCurrentReadFence(
+            approvalFence,
+            activeCaseRef.current,
+            actionApprovalGeneration.current,
+            actionApprovalReadGeneration.current
+          )
+        ) {
           setActionApprovalLoading(false);
         }
       });
@@ -661,6 +1593,7 @@ function AIInvestigationConsole() {
     attachmentUploadQueueRef.current = [];
     attachmentDragDepthRef.current = 0;
     setAttachments([]);
+    setTurnMaterials([]);
     setAttachmentUploads([]);
     setAttachmentIntakeError(null);
     setAttachmentDragActive(false);
@@ -668,14 +1601,36 @@ function AIInvestigationConsole() {
     setZipAttachmentIntent("archive");
     setAttachmentError(null);
     setAttachmentLoading(true);
-    void listAgentAttachments(caseId)
-      .then((response) => {
-        if (!cancelled && attachmentGeneration.current === generation) {
-          setAttachments(response.attachments);
+    const attachmentRequest = refreshAttachments(generation, caseId);
+    const attachmentFence = readFence(
+      caseId,
+      generation,
+      attachmentReadGeneration.current
+    );
+    void attachmentRequest
+      .then(() => {
+        if (
+          !cancelled &&
+          isCurrentReadFence(
+            attachmentFence,
+            activeCaseRef.current,
+            attachmentGeneration.current,
+            attachmentReadGeneration.current
+          )
+        ) {
+          setAttachmentError(null);
         }
       })
       .catch((currentError) => {
-        if (!cancelled && attachmentGeneration.current === generation) {
+        if (
+          !cancelled &&
+          isCurrentReadFence(
+            attachmentFence,
+            activeCaseRef.current,
+            attachmentGeneration.current,
+            attachmentReadGeneration.current
+          )
+        ) {
           setAttachmentError(
             currentError instanceof Error
               ? currentError.message
@@ -684,7 +1639,15 @@ function AIInvestigationConsole() {
         }
       })
       .finally(() => {
-        if (!cancelled && attachmentGeneration.current === generation) {
+        if (
+          !cancelled &&
+          isCurrentReadFence(
+            attachmentFence,
+            activeCaseRef.current,
+            attachmentGeneration.current,
+            attachmentReadGeneration.current
+          )
+        ) {
           setAttachmentLoading(false);
         }
       });
@@ -719,10 +1682,16 @@ function AIInvestigationConsole() {
       ) {
         return;
       }
-      const status = await getAgentRun(accepted.run_id);
+      const statusPayload = await getAgentRun(accepted.run_id);
+      if (statusPayload.case_id !== accepted.case_id) {
+        clearActiveRunId(accepted.case_id, accepted.run_id);
+        throw new Error(t("console.error.crossCaseRun"));
+      }
+      const status = assertRunStatusIdentity(statusPayload, accepted.case_id);
       if (
         requestGeneration.current !== generation ||
-        runGeneration.current !== runToken
+        runGeneration.current !== runToken ||
+        activeCaseRef.current !== accepted.case_id
       ) {
         return;
       }
@@ -743,21 +1712,9 @@ function AIInvestigationConsole() {
         }
         setTurns((current) => prependUniqueTurn(current, status.result!));
         setSelectedTurnId(status.result.turn_id);
-        void refreshHistorySummary(generation, caseId).catch(() => {
-          if (requestGeneration.current === generation) {
-            setHistoryError(t("console.error.historyRecovery"));
-          }
-        });
-        void refreshMission(generation, caseId).catch(() => {
-          if (requestGeneration.current === generation) {
-            setMissionError(t("console.mission.refreshFailed"));
-          }
-        });
-        void refreshFindings(generation, caseId).catch(() => {
-          if (requestGeneration.current === generation) {
-            setFindingsError(t("console.findings.refreshFailed"));
-          }
-        });
+        refreshHistoryAfterMutation(generation, caseId);
+        refreshMissionAfterMutation(generation, caseId);
+        void refreshFindings(generation, caseId);
         void refreshDossier(generation, caseId).catch(() => {
           if (requestGeneration.current === generation) {
             setDossierError(t("console.dossier.refreshFailed"));
@@ -767,15 +1724,7 @@ function AIInvestigationConsole() {
           setReviewRefreshToken((value) => value + 1);
         }
         setResponseGuidanceRefreshToken((value) => value + 1);
-        void refreshAttachments().catch(() => {
-          setAttachmentError(t("console.error.attachmentRefreshAfterTurn"));
-        });
-        void refreshConfirmations().catch(() => {
-          setConfirmationError(t("console.error.confirmationRefreshAfterTurn"));
-        });
-        void refreshActionApprovals().catch(() => {
-          setActionApprovalError(t("console.error.approvalRefreshAfterTurn"));
-        });
+        refreshPostTurnAuthorities(accepted.case_id);
         clearActiveRunId(caseId, accepted.run_id);
         setCancelLoading(false);
         setLoading(false);
@@ -797,16 +1746,19 @@ function AIInvestigationConsole() {
     generation: number,
     runToken: number
   ) => {
-    const status = await getAgentRun(runId);
+    const targetCaseId = caseId;
+    const statusPayload = await getAgentRun(runId);
+    if (statusPayload.case_id !== targetCaseId) {
+      clearActiveRunId(targetCaseId, runId);
+      throw new Error(t("console.error.crossCaseRun"));
+    }
+    const status = assertRunStatusIdentity(statusPayload, targetCaseId);
     if (
       requestGeneration.current !== generation ||
-      runGeneration.current !== runToken
+      runGeneration.current !== runToken ||
+      activeCaseRef.current !== targetCaseId
     ) {
       return;
-    }
-    if (status.case_id !== caseId) {
-      clearActiveRunId(caseId, runId);
-      throw new Error(t("console.error.crossCaseRun"));
     }
     setActiveRun(status);
     if (status.terminal) {
@@ -825,21 +1777,9 @@ function AIInvestigationConsole() {
       }
       setTurns((current) => prependUniqueTurn(current, status.result!));
       setSelectedTurnId(status.result.turn_id);
-      void refreshHistorySummary(generation, caseId).catch(() => {
-        if (requestGeneration.current === generation) {
-          setHistoryError(t("console.error.historyRecovery"));
-        }
-      });
-      void refreshMission(generation, caseId).catch(() => {
-        if (requestGeneration.current === generation) {
-          setMissionError(t("console.mission.refreshFailed"));
-        }
-      });
-      void refreshFindings(generation, caseId).catch(() => {
-        if (requestGeneration.current === generation) {
-          setFindingsError(t("console.findings.refreshFailed"));
-        }
-      });
+      refreshHistoryAfterMutation(generation, caseId);
+      refreshMissionAfterMutation(generation, caseId);
+      void refreshFindings(generation, caseId);
       void refreshDossier(generation, caseId).catch(() => {
         if (requestGeneration.current === generation) {
           setDossierError(t("console.dossier.refreshFailed"));
@@ -849,15 +1789,7 @@ function AIInvestigationConsole() {
         setReviewRefreshToken((value) => value + 1);
       }
       setResponseGuidanceRefreshToken((value) => value + 1);
-      void refreshAttachments().catch(() => {
-        setAttachmentError(t("console.error.attachmentRefreshAfterTurn"));
-      });
-      void refreshConfirmations().catch(() => {
-        setConfirmationError(t("console.error.confirmationRefreshAfterTurn"));
-      });
-      void refreshActionApprovals().catch(() => {
-        setActionApprovalError(t("console.error.approvalRefreshAfterTurn"));
-      });
+      refreshPostTurnAuthorities(targetCaseId);
       clearActiveRunId(caseId, runId);
       setCancelLoading(false);
       setLoading(false);
@@ -879,8 +1811,15 @@ function AIInvestigationConsole() {
   };
 
   const openMissionRun = async (runId: string) => {
+    const targetCaseId = caseId;
     const generation = requestGeneration.current;
-    runStreamRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    runStreamRef.current?.focus({ preventScroll: true });
+    runStreamRef.current?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+      block: "start"
+    });
     if (!activeRun || activeRun.run_id !== runId || activeRun.terminal) {
       const runToken = runGeneration.current + 1;
       runGeneration.current = runToken;
@@ -889,7 +1828,11 @@ function AIInvestigationConsole() {
       try {
         await resumeRun(runId, generation, runToken);
       } catch (currentError) {
-        if (requestGeneration.current === generation) {
+        if (
+          requestGeneration.current === generation &&
+          runGeneration.current === runToken &&
+          activeCaseRef.current === targetCaseId
+        ) {
           setError(
             currentError instanceof Error
               ? currentError.message
@@ -897,7 +1840,11 @@ function AIInvestigationConsole() {
           );
         }
       } finally {
-        if (requestGeneration.current === generation) {
+        if (
+          requestGeneration.current === generation &&
+          runGeneration.current === runToken &&
+          activeCaseRef.current === targetCaseId
+        ) {
           setLoading(false);
         }
       }
@@ -925,6 +1872,10 @@ function AIInvestigationConsole() {
     }
     const dispatchedContinuation =
       typeof messageOverride === "string" && messageOverride === continuationDraft;
+    const dispatchedMaterials = turnMaterials.map(({ kind, id }) => ({ kind, id }));
+    const dispatchedMaterialKeys = new Set(
+      dispatchedMaterials.map((item) => turnMaterialKey(item))
+    );
 
     setLoading(true);
     setError(null);
@@ -933,13 +1884,24 @@ function AIInvestigationConsole() {
     const runToken = runGeneration.current + 1;
     runGeneration.current = runToken;
     try {
-      const response = await sendAgentChat({
-        case_id: caseId,
-        message: trimmedMessage,
-        conversation_context: turns.slice(0, 3).map((turn) => ({
-          turn_id: turn.turn_id
-        }))
-      });
+      const response = assertCaseIdentity(
+        await sendAgentChat({
+          case_id: caseId,
+          message: trimmedMessage,
+          conversation_context: turns.slice(0, 3).map((turn) => ({
+            turn_id: turn.turn_id
+          })),
+          material_refs: dispatchedMaterials.length ? dispatchedMaterials : undefined
+        }),
+        caseId
+      );
+      if (
+        requestGeneration.current !== generation ||
+        runGeneration.current !== runToken ||
+        activeCaseRef.current !== caseId
+      ) {
+        return;
+      }
       if (isAgentRunAccepted(response)) {
         if (dispatchedContinuation) {
           setContinuationDraft(null);
@@ -948,28 +1910,29 @@ function AIInvestigationConsole() {
         persistActiveRunId(caseId, response.run_id);
         messageApi.info(t("console.run.accepted", { runId: response.run_id }));
         await pollRun(response, generation, runToken);
+        if (
+          requestGeneration.current === generation &&
+          activeCaseRef.current === caseId
+        ) {
+          setTurnMaterials((current) =>
+            current.filter(
+              (item) => !dispatchedMaterialKeys.has(turnMaterialKey(item))
+            )
+          );
+        }
         return;
       }
       if (dispatchedContinuation) {
         setContinuationDraft(null);
       }
+      setTurnMaterials((current) =>
+        current.filter((item) => !dispatchedMaterialKeys.has(turnMaterialKey(item)))
+      );
       setTurns((current) => prependUniqueTurn(current, response));
       setSelectedTurnId(response.turn_id);
-      void refreshHistorySummary(generation, caseId).catch(() => {
-        if (requestGeneration.current === generation) {
-          setHistoryError(t("console.error.historyRecovery"));
-        }
-      });
-      void refreshMission(generation, caseId).catch(() => {
-        if (requestGeneration.current === generation) {
-          setMissionError(t("console.mission.refreshFailed"));
-        }
-      });
-      void refreshFindings(generation, caseId).catch(() => {
-        if (requestGeneration.current === generation) {
-          setFindingsError(t("console.findings.refreshFailed"));
-        }
-      });
+      refreshHistoryAfterMutation(generation, caseId);
+      refreshMissionAfterMutation(generation, caseId);
+      void refreshFindings(generation, caseId);
       void refreshDossier(generation, caseId).catch(() => {
         if (requestGeneration.current === generation) {
           setDossierError(t("console.dossier.refreshFailed"));
@@ -979,24 +1942,22 @@ function AIInvestigationConsole() {
         setReviewRefreshToken((value) => value + 1);
       }
       setResponseGuidanceRefreshToken((value) => value + 1);
-      void refreshAttachments().catch(() => {
-        setAttachmentError(t("console.error.attachmentRefreshAfterTurn"));
-      });
-      void refreshConfirmations().catch(() => {
-        setConfirmationError(t("console.error.confirmationRefreshAfterTurn"));
-      });
-      void refreshActionApprovals().catch(() => {
-        setActionApprovalError(t("console.error.approvalRefreshAfterTurn"));
-      });
+      refreshPostTurnAuthorities(caseId);
       setActiveRun(null);
       clearActiveRunId(caseId);
       messageApi.success(t("console.run.completed", { id: response.turn_id }));
     } catch (currentError) {
-      setError(
-        currentError instanceof Error
-          ? currentError.message
-          : t("console.error.chatRequest")
-      );
+      if (
+        requestGeneration.current === generation &&
+        runGeneration.current === runToken &&
+        activeCaseRef.current === caseId
+      ) {
+        setError(
+          currentError instanceof Error
+            ? currentError.message
+            : t("console.error.chatRequest")
+        );
+      }
     } finally {
       if (
         requestGeneration.current === generation &&
@@ -1014,18 +1975,28 @@ function AIInvestigationConsole() {
     if (confirmation.status !== "pending" || resolvingConfirmationId) {
       return;
     }
+    const targetCaseId = caseId;
     const generation = confirmationGeneration.current;
+    const missionGeneration = requestGeneration.current;
     setResolvingConfirmationId(confirmation.confirmation_id);
     setConfirmationError(null);
     try {
       const response = await resolveAgentConfirmation(
-        caseId,
+        targetCaseId,
         confirmation.confirmation_id,
         decision
       );
-      if (confirmationGeneration.current !== generation) {
+      if (
+        confirmationGeneration.current !== generation ||
+        activeCaseRef.current !== targetCaseId
+      ) {
         return;
       }
+      confirmationReadGeneration.current += 1;
+      // The mutation response is now the newest Confirmation authority. It
+      // invalidates any in-flight list read and must also release loading that
+      // the invalidated read can no longer clear in its fenced finally block.
+      setConfirmationLoading(false);
       setConfirmations((current) => [
         response.confirmation,
         ...current.filter(
@@ -1033,6 +2004,7 @@ function AIInvestigationConsole() {
         )
       ]);
       setContinuationDraft(response.continuation_message);
+      refreshMissionAfterMutation(missionGeneration, targetCaseId);
       messageApi.success(
         t("console.confirmation.recorded", {
           id: confirmation.confirmation_id,
@@ -1040,14 +2012,35 @@ function AIInvestigationConsole() {
         })
       );
     } catch (currentError) {
-      if (confirmationGeneration.current === generation) {
+      if (
+        confirmationGeneration.current === generation &&
+        activeCaseRef.current === targetCaseId
+      ) {
         setConfirmationError(
-            currentError instanceof Error
-              ? currentError.message
-              : t("console.error.confirmationResolve")
+          currentError instanceof Error
+            ? currentError.message
+            : t("console.error.confirmationResolve")
         );
-        void refreshConfirmations(generation).catch(() => {
-          setConfirmationError(t("console.error.confirmationRefreshAfterResolve"));
+        const confirmationRequest = refreshConfirmations(
+          generation,
+          targetCaseId
+        );
+        const confirmationFence = readFence(
+          targetCaseId,
+          generation,
+          confirmationReadGeneration.current
+        );
+        void confirmationRequest.catch(() => {
+          if (
+            isCurrentReadFence(
+              confirmationFence,
+              activeCaseRef.current,
+              confirmationGeneration.current,
+              confirmationReadGeneration.current
+            )
+          ) {
+            setConfirmationError(t("console.error.confirmationRefreshAfterResolve"));
+          }
         });
       }
     } finally {
@@ -1079,20 +2072,32 @@ function AIInvestigationConsole() {
       return;
     }
     const generation = actionApprovalGeneration.current;
+    const missionGeneration = requestGeneration.current;
+    const targetCaseId = caseId;
     const { approval, decision } = actionDecisionDraft;
     setResolvingActionApprovalId(approval.approval_id);
     setActionApprovalError(null);
     try {
       const response = await resolveActionApproval(
-        caseId,
+        targetCaseId,
         approval.approval_id,
         decision,
         normalizedOperatorLabel,
         actionDecisionNote.trim()
       );
-      if (actionApprovalGeneration.current !== generation) {
+      if (response.approval.case_id !== undefined) {
+        assertCaseIdentity(response.approval, targetCaseId);
+      }
+      if (
+        actionApprovalGeneration.current !== generation ||
+        activeCaseRef.current !== targetCaseId
+      ) {
         return;
       }
+      actionApprovalReadGeneration.current += 1;
+      // As above, the authoritative mutation supersedes any pending list read
+      // and takes ownership of completing that read's loading lifecycle.
+      setActionApprovalLoading(false);
       setActionApprovals((current) => [
         response.approval,
         ...current.filter(
@@ -1102,6 +2107,7 @@ function AIInvestigationConsole() {
       setActionDecisionDraft(null);
       setOperatorLabel("");
       setActionDecisionNote("");
+      refreshMissionAfterMutation(missionGeneration, targetCaseId);
       messageApi.success(
         t("console.approval.recorded", {
           id: approval.approval_id,
@@ -1109,14 +2115,35 @@ function AIInvestigationConsole() {
         })
       );
     } catch (currentError) {
-      if (actionApprovalGeneration.current === generation) {
+      if (
+        actionApprovalGeneration.current === generation &&
+        activeCaseRef.current === targetCaseId
+      ) {
         setActionApprovalError(
-            currentError instanceof Error
-              ? currentError.message
-              : t("console.error.approvalResolve")
+          currentError instanceof Error
+            ? currentError.message
+            : t("console.error.approvalResolve")
         );
-        void refreshActionApprovals(generation).catch(() => {
-          setActionApprovalError(t("console.error.approvalRefreshAfterResolve"));
+        const approvalRequest = refreshActionApprovals(
+          generation,
+          targetCaseId
+        );
+        const approvalFence = readFence(
+          targetCaseId,
+          generation,
+          actionApprovalReadGeneration.current
+        );
+        void approvalRequest.catch(() => {
+          if (
+            isCurrentReadFence(
+              approvalFence,
+              activeCaseRef.current,
+              actionApprovalGeneration.current,
+              actionApprovalReadGeneration.current
+            )
+          ) {
+            setActionApprovalError(t("console.error.approvalRefreshAfterResolve"));
+          }
         });
       }
     } finally {
@@ -1137,14 +2164,6 @@ function AIInvestigationConsole() {
         "command, shell, timeout, cwd, Evidence refs, or Task refs."
     );
     messageApi.info(t("console.run.retryPrepared"));
-  };
-
-  const appendAttachmentInstruction = (instruction: string) => {
-    setInput((current) => {
-      const separator = current.trim() ? "\n" : "";
-      return `${current}${separator}${instruction}`.slice(0, MAX_COMPOSER_DRAFT_LENGTH);
-    });
-    setInputRequired(false);
   };
 
   const pumpAttachmentUploads = () => {
@@ -1191,16 +2210,22 @@ function AIInvestigationConsole() {
             if (item.generation !== attachmentGeneration.current) {
               return;
             }
-            const evidenceRefs = bundle.imported
-              .slice(0, MAX_ATTACHMENT_FILES_PER_INTAKE)
-              .map((entry) => entry.evidence_id)
-              .join(", ");
-            appendAttachmentInstruction(
+            setTurnMaterials((current) =>
+              mergeTurnMaterials(
+                current,
+                bundle.imported.map((entry) => ({
+                  kind: "evidence" as const,
+                  id: entry.evidence_id,
+                  label: entry.zip_entry,
+                  status: "evidence" as const
+                }))
+              )
+            );
+            appendComposerInstruction(
               t("console.attachment.bundleDraft", {
                 filename: item.file.name,
                 count: bundle.imported.length,
-                skipped: bundle.skipped.length,
-                evidenceRefs: evidenceRefs || t("console.attachment.noEvidenceRefs")
+                skipped: bundle.skipped.length
               })
             );
             messageApi.success(
@@ -1220,6 +2245,9 @@ function AIInvestigationConsole() {
                 (attachment) => attachment.attachment_id !== staged.attachment_id
               )
             ]);
+            setTurnMaterials((current) =>
+              mergeTurnMaterials(current, [attachmentTurnMaterial(staged)])
+            );
             if (!item.zipIntent) {
               setInput((current) =>
                 current.trim() ? current : t("console.attachment.defaultDraft")
@@ -1227,13 +2255,13 @@ function AIInvestigationConsole() {
               setInputRequired(false);
             }
             if (item.zipIntent === "archive") {
-              appendAttachmentInstruction(
+              appendComposerInstruction(
                 t("console.attachment.zipArchiveDraft", {
                   filename: staged.original_filename
                 })
               );
             } else if (item.zipIntent === "yara_ruleset") {
-              appendAttachmentInstruction(
+              appendComposerInstruction(
                 t("console.attachment.zipRulesetDraft", {
                   filename: staged.original_filename
                 })
@@ -1523,16 +2551,33 @@ function AIInvestigationConsole() {
     <section
       className="page-section investigation-console"
       id="ai-investigation-console"
+      data-beginner-start={showBeginnerStart}
+      data-conversation-first={conversationFirst ? "true" : "false"}
     >
       {messageContextHolder}
       <div className="console-chat-header console-chat-toolbar">
         <Space wrap className="console-chat-actions">
-          <Tag
-            className="console-policy-tag"
-            color={actionPolicyProfile === "commercial_5a" ? "gold" : "blue"}
+          <div
+            className="console-policy-summary"
+            data-profile={actionPolicyProfile}
+            data-tone={actionPolicyPresentation.tone}
           >
-            {t("console.policy")}: {actionPolicyProfile}
-          </Tag>
+            <Tag
+              className="console-policy-tag"
+              color={
+                actionPolicyPresentation.tone === "warning"
+                  ? "orange"
+                  : actionPolicyPresentation.tone === "controlled"
+                    ? "gold"
+                    : "default"
+              }
+            >
+              {t(actionPolicyPresentation.labelKey)}
+            </Tag>
+            <Typography.Text type="secondary">
+              {t(actionPolicyPresentation.descriptionKey)}
+            </Typography.Text>
+          </div>
           <Button
             type={
               pendingActionApprovals.length > 0 || pendingConfirmations.length > 0
@@ -1540,7 +2585,11 @@ function AIInvestigationConsole() {
                 : "default"
             }
             ghost={pendingActionApprovals.length > 0 || pendingConfirmations.length > 0}
-            onClick={() => setTaskDrawerOpen(true)}
+            onClick={() => openTaskDrawer(
+              pendingActionApprovals.length > 0 || pendingConfirmations.length > 0
+                ? "decision"
+                : "overview"
+            )}
           >
             {pendingActionApprovals.length > 0 || pendingConfirmations.length > 0
               ? `${t("console.chat.openTasks")} · ${
@@ -1551,7 +2600,14 @@ function AIInvestigationConsole() {
         </Space>
       </div>
 
+      <InvestigationNextStepStrip
+        model={nextStepModel}
+        onAction={handleNextStepAction}
+        hideAction={showBeginnerStart && nextStepModel.action.kind === "add_materials"}
+      />
+
       <div
+        ref={composerPanelRef}
         className="panel console-composer"
         data-drag-active={attachmentDragActive ? "true" : "false"}
         onDragEnter={(event) => {
@@ -1600,12 +2656,14 @@ function AIInvestigationConsole() {
           </div>
         )}
         <Input.TextArea
+          ref={composerInputRef}
           className="console-input"
           autoSize={{ minRows: 2, maxRows: 8 }}
           maxLength={MAX_COMPOSER_DRAFT_LENGTH}
           value={input}
           onChange={(event) => {
             setInput(event.target.value);
+            setComposerPlacementNoticeKey(null);
             if (event.target.value.trim()) {
               setInputRequired(false);
             }
@@ -1629,9 +2687,15 @@ function AIInvestigationConsole() {
           }}
           placeholder={t("console.composer.placeholder")}
         />
-        {(attachments.length > 0 ||
+        <span
+          className="trace-visually-hidden"
+          role="status"
+          aria-live="polite"
+        >
+          {composerPlacementNoticeKey ? t(composerPlacementNoticeKey) : ""}
+        </span>
+        {(turnMaterials.length > 0 ||
           attachmentUploads.length > 0 ||
-          attachmentLoading ||
           attachmentError ||
           attachmentIntakeError) && (
           <div className="console-composer-attachments" aria-live="polite">
@@ -1667,15 +2731,21 @@ function AIInvestigationConsole() {
                 />
               </Suspense>
             )}
-            {attachments.length > 0 && (
-              <div className="console-attachment-authority-list">
-                <Typography.Text strong>{t("console.attachment.caseMaterials")}</Typography.Text>
-                <Space wrap size={[6, 6]}>
-                  {attachments.map((item) => (
-                    <AttachmentChip key={item.attachment_id} attachment={item} />
-                  ))}
-                </Space>
-              </div>
+            {turnMaterials.length > 0 && (
+              <Suspense
+                fallback={
+                  <Typography.Text type="secondary">
+                    {t("console.attachment.controlsLoading")}
+                  </Typography.Text>
+                }
+              >
+                <LazyConversationMaterialSurface
+                  surface="current-turn"
+                  items={turnMaterials}
+                  disabled={loading}
+                  onRemove={removeTurnMaterial}
+                />
+              </Suspense>
             )}
           </div>
         )}
@@ -1694,12 +2764,14 @@ function AIInvestigationConsole() {
                 event.target.value = "";
               }}
             />
-            <Button
-              icon={<UploadOutlined />}
-              onClick={() => attachmentInputRef.current?.click()}
-            >
-              {t("console.chat.attachmentButton")}
-            </Button>
+            {!nextStepOwnsMaterialAction && (
+              <Button
+                icon={<UploadOutlined />}
+                onClick={() => attachmentInputRef.current?.click()}
+              >
+                {t("console.chat.attachmentButton")}
+              </Button>
+            )}
             <Button
               type="primary"
               icon={<SendOutlined />}
@@ -1721,7 +2793,7 @@ function AIInvestigationConsole() {
           message={t("console.chat.tasksTitle")}
           description={t("console.chat.tasksDescription")}
           action={
-            <Button size="small" onClick={() => setTaskDrawerOpen(true)}>
+            <Button size="small" onClick={() => openTaskDrawer("decision")}>
               {t("console.chat.openTasks")}
             </Button>
           }
@@ -1733,8 +2805,9 @@ function AIInvestigationConsole() {
           ref={runStreamRef}
           className="console-run-stream"
           aria-label={t("console.workbench.runStream")}
+          tabIndex={-1}
         >
-          {(latestTurn || activeRun || loading) && (
+          {(activeRun || loading) && (
             <div className="console-workbench-heading console-run-heading">
               <Typography.Text type="secondary">
                 {loading
@@ -1803,63 +2876,57 @@ function AIInvestigationConsole() {
             />
           )}
 
-          <AgentConversationTimeline
-            turns={turns}
-            confirmations={confirmations}
-            actionApprovals={actionApprovals}
-            confirmationAuthorityState={confirmationAuthorityState}
-            actionApprovalAuthorityState={actionApprovalAuthorityState}
-            latestTurnId={latestTurn?.turn_id ?? null}
-            activeRun={activeRun}
-            historySummary={historySummary}
-            historyLoading={historyLoading}
-            historyError={historyError}
-            onSelectTurn={(turnId) => {
-              setSelectedTurnId(turnId);
-              setTaskDrawerOpen(true);
-            }}
-            onSuggestion={(suggestion) => {
-              setInput(suggestion);
-              setInputRequired(false);
-            }}
-            emptyContent={
-              <div className="panel console-empty-state">
-                <Empty
-                  description={
-                    <Space direction="vertical" size={10} className="console-empty-content">
-                      <Typography.Title level={5}>
-                        {t("console.empty.title")}
-                      </Typography.Title>
-                      <Typography.Text type="secondary">
-                        {t("console.empty.description")}
-                      </Typography.Text>
-                      <Typography.Text strong>
-                        {t("console.chat.examplesTitle")}
-                      </Typography.Text>
-                      <Space wrap className="console-starter-prompts">
-                        {[
-                          t("console.chat.example1"),
-                          t("console.chat.example2"),
-                          t("console.chat.example3")
-                        ].map((example) => (
-                          <Button
-                            key={example}
-                            type="link"
-                            onClick={() => {
-                              setInput(example);
-                              setInputRequired(false);
-                            }}
-                          >
-                            {example}
-                          </Button>
-                        ))}
-                      </Space>
-                    </Space>
-                  }
-                />
+          <Suspense
+            fallback={
+              <div className="console-timeline-loading" role="status">
+                {t("console.timeline.loading")}
               </div>
             }
-          />
+          >
+            <LazyAgentConversationTimeline
+              turns={turns}
+              confirmations={confirmations}
+              actionApprovals={actionApprovals}
+              confirmationAuthorityState={confirmationAuthorityState}
+              actionApprovalAuthorityState={actionApprovalAuthorityState}
+              caseId={caseId}
+              findings={findings}
+              evidenceMetadata={findingEvidenceMetadata}
+              latestTurnId={latestTurn?.turn_id ?? null}
+              activeRun={activeRun}
+              historySummary={historySummary}
+              historyLoading={historyLoading}
+              historyError={historyError}
+              historyRetrying={nextStepRefreshing}
+              onRetryHistory={() => void retryHistoryRecovery()}
+              onSelectTurn={(turnId) => {
+                setSelectedTurnId(turnId);
+                openTaskDrawer("overview");
+              }}
+              onOpenEvidence={openFindingEvidence}
+              onSuggestion={placeInComposer}
+              emptyContent={
+                showBeginnerStart ? (
+                  <div className="panel console-empty-state">
+                    <Suspense
+                      fallback={
+                        <div className="console-beginner-loading" role="status">
+                          {t("console.beginner.loading")}
+                        </div>
+                      }
+                    >
+                      <LazyBeginnerInvestigationStart
+                        investigationObjective={durableInvestigationObjective}
+                        materialState={beginnerMaterialState}
+                        onUseObjective={placeInComposer}
+                        onUsePrompt={placeInComposer}
+                      />
+                    </Suspense>
+                  </div>
+                ) : null
+              }
+            />
+          </Suspense>
         </section>
 
         <Drawer
@@ -1868,6 +2935,31 @@ function AIInvestigationConsole() {
           width="min(560px, 100vw)"
           open={taskDrawerOpen}
           onClose={() => setTaskDrawerOpen(false)}
+          afterOpenChange={(open) => {
+            if (!open) {
+              const noticeKey = focusComposerAfterDrawerCloseRef.current;
+              focusComposerAfterDrawerCloseRef.current = null;
+              if (noticeKey) {
+                focusComposer(noticeKey);
+              }
+              return;
+            }
+            window.requestAnimationFrame(() => {
+              const target =
+                detailsTarget === "materials"
+                  ? detailsMaterialsRef.current
+                  : detailsTarget === "overview"
+                    ? null
+                    : detailsTargetRef.current;
+              target?.focus({ preventScroll: true });
+              target?.scrollIntoView({
+                behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                  ? "auto"
+                  : "smooth",
+                block: "start"
+              });
+            });
+          }}
           destroyOnClose={false}
           title={
             <div>
@@ -1878,6 +2970,44 @@ function AIInvestigationConsole() {
             </div>
           }
         >
+          {detailsTarget !== "overview" && (
+            <div
+              ref={detailsTargetRef}
+              className="console-drawer-target-notice"
+              tabIndex={-1}
+            >
+              <Suspense fallback={null}>
+                <LazyInvestigationDetailsTargetNotice
+                  target={detailsTarget}
+                  blockers={
+                    blockerContinuationReadGeneration !== null &&
+                    mission?.case_id === caseId
+                      ? mission.blockers
+                      : []
+                  }
+                  onRefresh={() => void refreshNextStepProjections()}
+                  refreshing={nextStepRefreshing}
+                  selectedTurnMaterialCount={turnMaterials.length}
+                  onAddBlockerMaterials={addCurrentBlockerMaterials}
+                  onDeferBlockerMaterials={deferCurrentBlockerMaterials}
+                  onFocusBlockerComposer={focusCurrentBlockerComposer}
+                />
+              </Suspense>
+            </div>
+          )}
+          <details className="console-policy-technical-details">
+            <summary>{t("console.policy.technicalDetails")}</summary>
+            <Typography.Text code>{actionPolicyProfile}</Typography.Text>
+          </details>
+          <details
+            className="console-drawer-technical-disclosure"
+            open={drawerTechnicalOpen}
+            onToggle={(event) => {
+              setDrawerTechnicalOpen(event.currentTarget.open);
+            }}
+          >
+            <summary>{t("console.chat.showTechnicalDetails")}</summary>
+            <div className="console-drawer-technical-body">
           {(pendingActionApprovals.length > 0 || pendingConfirmations.length > 0) && (
             <Alert
               type="warning"
@@ -1948,28 +3078,39 @@ function AIInvestigationConsole() {
               </div>
               <Tag>{turns.length}</Tag>
             </div>
-            <Alert
-              type={
-                historyError || historySummary?.history_integrity_status === "degraded"
-                  ? "warning"
-                  : "info"
-              }
-              showIcon
-              className="console-rail-alert"
-              message={t("console.history.title")}
-              description={
-                historyLoading
-                  ? t("console.history.loading")
-                  : historyError
-                    ? historyError
+            {historyError ? (
+              <SafeReadErrorNotice
+                className="console-rail-alert"
+                title={t("console.timeline.historyError")}
+                description={t("console.timeline.historyErrorDescription")}
+                rawError={historyError}
+                technicalDetailsLabel={t("console.recovery.technicalDetails")}
+                retryLabel={t("console.timeline.retryHistory")}
+                onRetry={() => void retryHistoryRecovery()}
+                retrying={nextStepRefreshing}
+              />
+            ) : (
+              <Alert
+                type={
+                  historySummary?.history_integrity_status === "degraded"
+                    ? "warning"
+                    : "info"
+                }
+                showIcon
+                className="console-rail-alert"
+                message={t("console.history.title")}
+                description={
+                  historyLoading
+                    ? t("console.history.loading")
                     : historySummary?.history_integrity_status === "degraded"
                       ? t("console.history.degraded", {
                           count: turns.length,
                           invalid: historySummary.invalid_count
                         })
                       : t("console.history.recovered", { count: turns.length })
-              }
-            />
+                }
+              />
+            )}
             {turns.length > 0 && (
               <List
                 className="console-turn-list"
@@ -1989,7 +3130,7 @@ function AIInvestigationConsole() {
                         type={selectedTurn?.turn_id === turn.turn_id ? "primary" : "default"}
                         onClick={() => {
                           setSelectedTurnId(turn.turn_id);
-                          setTaskDrawerOpen(true);
+                          openTaskDrawer("overview");
                         }}
                       >
                         {t("console.history.view")}
@@ -2030,12 +3171,29 @@ function AIInvestigationConsole() {
                 icon={<ReloadOutlined />}
                 loading={actionApprovalLoading}
                 onClick={() => {
+                  const targetCaseId = caseId;
                   const generation = actionApprovalGeneration.current;
                   setActionApprovalLoading(true);
                   setActionApprovalError(null);
-                  void refreshActionApprovals(generation)
+                  const approvalRequest = refreshActionApprovals(
+                    generation,
+                    targetCaseId
+                  );
+                  const approvalFence = readFence(
+                    targetCaseId,
+                    generation,
+                    actionApprovalReadGeneration.current
+                  );
+                  void approvalRequest
                     .catch((currentError) => {
-                      if (actionApprovalGeneration.current === generation) {
+                      if (
+                        isCurrentReadFence(
+                          approvalFence,
+                          activeCaseRef.current,
+                          actionApprovalGeneration.current,
+                          actionApprovalReadGeneration.current
+                        )
+                      ) {
                         setActionApprovalError(
                           currentError instanceof Error
                             ? currentError.message
@@ -2044,7 +3202,14 @@ function AIInvestigationConsole() {
                       }
                     })
                     .finally(() => {
-                      if (actionApprovalGeneration.current === generation) {
+                      if (
+                        isCurrentReadFence(
+                          approvalFence,
+                          activeCaseRef.current,
+                          actionApprovalGeneration.current,
+                          actionApprovalReadGeneration.current
+                        )
+                      ) {
                         setActionApprovalLoading(false);
                       }
                     });
@@ -2101,12 +3266,29 @@ function AIInvestigationConsole() {
                 icon={<ReloadOutlined />}
                 loading={confirmationLoading}
                 onClick={() => {
+                  const targetCaseId = caseId;
                   const generation = confirmationGeneration.current;
                   setConfirmationLoading(true);
                   setConfirmationError(null);
-                  void refreshConfirmations(generation)
+                  const confirmationRequest = refreshConfirmations(
+                    generation,
+                    targetCaseId
+                  );
+                  const confirmationFence = readFence(
+                    targetCaseId,
+                    generation,
+                    confirmationReadGeneration.current
+                  );
+                  void confirmationRequest
                     .catch((currentError) => {
-                      if (confirmationGeneration.current === generation) {
+                      if (
+                        isCurrentReadFence(
+                          confirmationFence,
+                          activeCaseRef.current,
+                          confirmationGeneration.current,
+                          confirmationReadGeneration.current
+                        )
+                      ) {
                         setConfirmationError(
                           currentError instanceof Error
                             ? currentError.message
@@ -2115,7 +3297,14 @@ function AIInvestigationConsole() {
                       }
                     })
                     .finally(() => {
-                      if (confirmationGeneration.current === generation) {
+                      if (
+                        isCurrentReadFence(
+                          confirmationFence,
+                          activeCaseRef.current,
+                          confirmationGeneration.current,
+                          confirmationReadGeneration.current
+                        )
+                      ) {
                         setConfirmationLoading(false);
                       }
                     });
@@ -2154,7 +3343,13 @@ function AIInvestigationConsole() {
             )}
           </div>
 
-          <div className="panel console-rail-panel semantic-evidence">
+          <div
+            ref={detailsMaterialsRef}
+            className="panel console-rail-panel semantic-evidence"
+            role="region"
+            aria-label={t("console.attachment.title")}
+            tabIndex={-1}
+          >
             <div className="console-rail-panel-heading">
               <div>
                 <Typography.Title level={5}>{t("console.attachment.title")}</Typography.Title>
@@ -2168,17 +3363,48 @@ function AIInvestigationConsole() {
                 icon={<ReloadOutlined />}
                 disabled={attachmentLoading}
                 onClick={() => {
+                  const targetCaseId = caseId;
+                  const generation = attachmentGeneration.current;
                   setAttachmentLoading(true);
                   setAttachmentError(null);
-                  void refreshAttachments()
+                  const attachmentRequest = refreshAttachments(
+                    generation,
+                    targetCaseId
+                  );
+                  const attachmentFence = readFence(
+                    targetCaseId,
+                    generation,
+                    attachmentReadGeneration.current
+                  );
+                  void attachmentRequest
                     .catch((currentError) => {
-                      setAttachmentError(
-                        currentError instanceof Error
-                          ? currentError.message
-                          : t("console.attachment.listFailed")
-                      );
+                      if (
+                        isCurrentReadFence(
+                          attachmentFence,
+                          activeCaseRef.current,
+                          attachmentGeneration.current,
+                          attachmentReadGeneration.current
+                        )
+                      ) {
+                        setAttachmentError(
+                          currentError instanceof Error
+                            ? currentError.message
+                            : t("console.attachment.listFailed")
+                        );
+                      }
                     })
-                    .finally(() => setAttachmentLoading(false));
+                    .finally(() => {
+                      if (
+                        isCurrentReadFence(
+                          attachmentFence,
+                          activeCaseRef.current,
+                          attachmentGeneration.current,
+                          attachmentReadGeneration.current
+                        )
+                      ) {
+                        setAttachmentLoading(false);
+                      }
+                    });
                 }}
               >
                 {t("console.attachment.refresh")}
@@ -2194,11 +3420,22 @@ function AIInvestigationConsole() {
               />
             )}
             {attachments.length ? (
-              <Space wrap className="console-attachment-list">
-                {attachments.map((item) => (
-                  <AttachmentChip key={item.attachment_id} attachment={item} />
-                ))}
-              </Space>
+              <Suspense
+                fallback={
+                  <Typography.Text type="secondary">
+                    {t("console.attachment.controlsLoading")}
+                  </Typography.Text>
+                }
+              >
+                <LazyConversationMaterialSurface
+                  surface="case-selector"
+                  attachments={attachments}
+                  selectedIds={turnMaterials
+                    .filter((item) => item.kind === "attachment")
+                    .map((item) => item.id)}
+                  onSelect={addAttachmentToTurn}
+                />
+              </Suspense>
             ) : (
               <Typography.Text type="secondary">
                 {t("console.attachment.empty")}
@@ -2206,12 +3443,13 @@ function AIInvestigationConsole() {
             )}
           </div>
 
-          <InvestigationHandoffPanel
-            caseId={caseId}
-            compact
-            disabled={Boolean(activeRun && !activeRun.terminal)}
-            disabledReason={t("handoff.waitForRunDescription")}
-            onExported={(exportedCaseId) => {
+          <Suspense fallback={null}>
+            <InvestigationHandoffPanel
+              caseId={caseId}
+              compact
+              disabled={Boolean(activeRun && !activeRun.terminal)}
+              disabledReason={t("handoff.waitForRunDescription")}
+              onExported={(exportedCaseId) => {
               if (activeCaseRef.current !== exportedCaseId) {
                 return;
               }
@@ -2232,8 +3470,9 @@ function AIInvestigationConsole() {
                     setDossierLoading(false);
                   }
                 });
-            }}
-          />
+              }}
+            />
+          </Suspense>
 
           {taskDrawerOpen && (
             <Suspense fallback={null}>
@@ -2276,17 +3515,33 @@ function AIInvestigationConsole() {
         <details className="console-supporting-inspector">
           <summary>{t("console.mission.title")}</summary>
           <div className="console-supporting-inspector-body">
-      <MissionControlHeader
-        mission={mission}
-        loading={missionLoading}
-        error={missionError}
-        onOpenRun={(runId) => void openMissionRun(runId)}
-        onRefresh={() => {
+      {taskDrawerOpen && (
+        <Suspense fallback={null}>
+          <LazyMissionControlHeader
+            mission={mission}
+            loading={missionLoading}
+            error={missionError}
+            onOpenRun={(runId) => void openMissionRun(runId)}
+            onRefresh={() => {
+          const targetCaseId = caseId;
           const generation = requestGeneration.current;
           setMissionLoading(true);
-          void refreshMission(generation, caseId)
+          const missionRequest = refreshMission(generation, targetCaseId);
+          const missionFence = readFence(
+            targetCaseId,
+            generation,
+            missionReadGeneration.current
+          );
+          void missionRequest
             .catch((currentError) => {
-              if (requestGeneration.current === generation) {
+              if (
+                isCurrentReadFence(
+                  missionFence,
+                  activeCaseRef.current,
+                  requestGeneration.current,
+                  missionReadGeneration.current
+                )
+              ) {
                 setMissionError(
                   currentError instanceof Error
                     ? currentError.message
@@ -2295,43 +3550,41 @@ function AIInvestigationConsole() {
               }
             })
             .finally(() => {
-              if (requestGeneration.current === generation) {
+              if (
+                isCurrentReadFence(
+                  missionFence,
+                  activeCaseRef.current,
+                  requestGeneration.current,
+                  missionReadGeneration.current
+                )
+              ) {
                 setMissionLoading(false);
               }
             });
-        }}
-      />
+            }}
+          />
+        </Suspense>
+      )}
 
           </div>
         </details>
         <details className="console-supporting-inspector">
           <summary>{t("console.findings.title")}</summary>
           <div className="console-supporting-inspector-body">
-      <CaseFindingsPanel
-        findings={findings}
-        loading={findingsLoading}
-        error={findingsError}
-        onRefresh={() => {
+      {taskDrawerOpen && (
+        <Suspense fallback={null}>
+          <LazyCaseFindingsPanel
+            findings={findings}
+            loading={findingsLoading}
+            error={findingsError}
+            onRefresh={() => {
           const generation = requestGeneration.current;
-          setFindingsLoading(true);
-          void refreshFindings(generation, caseId)
-            .catch((currentError) => {
-              if (requestGeneration.current === generation) {
-                setFindingsError(
-                  currentError instanceof Error
-                    ? currentError.message
-                    : t("console.findings.refreshFailed")
-                );
-              }
-            })
-            .finally(() => {
-              if (requestGeneration.current === generation) {
-                setFindingsLoading(false);
-              }
-            });
-        }}
-        onOpenEvidence={openFindingEvidence}
-      />
+          void refreshFindings(generation, caseId);
+            }}
+            onOpenEvidence={openFindingEvidence}
+          />
+        </Suspense>
+      )}
 
           </div>
         </details>
@@ -2369,34 +3622,56 @@ function AIInvestigationConsole() {
         <details className="console-supporting-inspector">
           <summary>{t("console.reviewTrust.title")}</summary>
           <div className="console-supporting-inspector-body">
-      <ReviewDeliveryTrustPanel
-        caseId={caseId}
-        refreshToken={reviewRefreshToken}
-      />
-
+            <Suspense
+              fallback={
+                <Typography.Text type="secondary">
+                  {t("console.reviewTrust.loading")}
+                </Typography.Text>
+              }
+            >
+              <ReviewDeliveryTrustPanel
+                caseId={caseId}
+                refreshToken={reviewRefreshToken}
+              />
+            </Suspense>
           </div>
         </details>
         <details className="console-supporting-inspector">
           <summary>{t("console.responseGuidance.title")}</summary>
           <div className="console-supporting-inspector-body">
-      <ResponseGuidancePanel
-        caseId={caseId}
-        refreshToken={responseGuidanceRefreshToken}
-      />
-
+            <Suspense
+              fallback={
+                <Typography.Text type="secondary">
+                  {t("console.responseGuidance.loading")}
+                </Typography.Text>
+              }
+            >
+              <ResponseGuidancePanel
+                caseId={caseId}
+                refreshToken={responseGuidanceRefreshToken}
+              />
+            </Suspense>
           </div>
         </details>
         <details className="console-supporting-inspector">
           <summary>{t("console.finalReportTrust.title")}</summary>
           <div className="console-supporting-inspector-body">
-      <FinalReportDeliveryTrustPanel caseId={caseId} compact />
+            <Suspense
+              fallback={
+                <Typography.Text type="secondary">
+                  {t("console.finalReportTrust.loading")}
+                </Typography.Text>
+              }
+            >
+              <FinalReportDeliveryTrustPanel caseId={caseId} compact />
+            </Suspense>
           </div>
         </details>
       </section>
-
-
           </div>
         </aside>
+            </div>
+          </details>
         </Drawer>
       </div>
 
@@ -2493,67 +3768,6 @@ function AIInvestigationConsole() {
       />
     </section>
   );
-}
-
-function AttachmentChip({ attachment }: { attachment: StagedAttachment }) {
-  const { t } = useI18n();
-  const evidenceSuffix = attachment.evidence_id
-    ? ` · ${attachment.evidence_id}`
-    : "";
-  const guidance = attachmentGuidance(attachment, t);
-  return (
-    <Tag color={attachmentStatusColor(attachment.status)} title={guidance}>
-      {attachment.original_filename} · {formatBytes(attachment.size)} ·{" "}
-      {attachmentStatusLabel(attachment.status, t)}
-      {evidenceSuffix}
-    </Tag>
-  );
-}
-
-function attachmentStatusLabel(
-  status: StagedAttachment["status"],
-  t: ReturnType<typeof useI18n>["t"]
-): string {
-  return t(`console.attachment.status.${status}` as I18nKey);
-}
-
-function attachmentGuidance(
-  attachment: StagedAttachment,
-  t: ReturnType<typeof useI18n>["t"]
-): string {
-  if (attachment.status === "staged") {
-    return t("console.attachment.awaitingImport");
-  }
-  if (attachment.status === "importing") {
-    return t("console.attachment.importing");
-  }
-  if (attachment.status === "imported") {
-    return attachment.evidence_id
-      ? t("console.attachment.imported", {
-          evidenceId: attachment.evidence_id
-        })
-      : t("console.attachment.importedMissing");
-  }
-  if (attachment.status === "outcome_unknown") {
-    return t("console.attachment.unknown");
-  }
-  return attachment.error_code || t("console.attachment.invalid");
-}
-
-function attachmentStatusColor(status: StagedAttachment["status"]): string {
-  if (status === "imported") {
-    return "green";
-  }
-  if (status === "staged") {
-    return "blue";
-  }
-  if (status === "importing") {
-    return "processing";
-  }
-  if (status === "outcome_unknown") {
-    return "orange";
-  }
-  return "red";
 }
 
 function formatBytes(size: number): string {
@@ -3011,6 +4225,14 @@ function AgentTurnView({
               {t("console.turn.userMessage")}
             </Typography.Text>
             <Typography.Paragraph>{turn.user_message}</Typography.Paragraph>
+            {turn.runtime_context?.turn_materials?.refs.length ? (
+              <Suspense fallback={null}>
+                <LazyConversationMaterialSurface
+                  surface="turn-receipt"
+                  refs={turn.runtime_context.turn_materials.refs}
+                />
+              </Suspense>
+            ) : null}
           </div>
           <div
             className={`console-assistant-message ${
@@ -3609,458 +4831,11 @@ function deliveryActionOwnerLabel(
   return t(keys[owner] ?? "console.dossier.readiness.owner.unknown", { owner });
 }
 
-function CaseFindingsPanel({
-  findings,
-  loading,
-  error,
-  onRefresh,
-  onOpenEvidence
-}: {
-  findings: CaseFindingsResponse | null;
-  loading: boolean;
-  error: string | null;
-  onRefresh: () => void;
-  onOpenEvidence: (evidenceId: string) => void;
-}) {
-  const { t } = useI18n();
-
-  if (!findings) {
-    return (
-      <div className="panel console-findings is-loading">
-        <div className="console-findings-heading">
-          <div>
-            <Typography.Text className="console-findings-eyebrow">
-              {t("console.findings.eyebrow")}
-            </Typography.Text>
-            <Typography.Title level={4}>
-              {t("console.findings.title")}
-            </Typography.Title>
-          </div>
-          <Button
-            aria-label={t("console.findings.refresh")}
-            icon={<ReloadOutlined />}
-            loading={loading}
-            onClick={onRefresh}
-          />
-        </div>
-        <Alert
-          type={error ? "warning" : "info"}
-          showIcon
-          message={error ?? t("console.findings.loading")}
-          description={
-            error ? t("console.findings.loadFailed") : t("console.findings.boundary")
-          }
-        />
-      </div>
-    );
-  }
-
-  const { summary } = findings;
-  return (
-    <div className="panel console-findings">
-      <div className="console-findings-heading">
-        <div className="console-findings-title-block">
-          <Typography.Text className="console-findings-eyebrow">
-            {t("console.findings.eyebrow")}
-          </Typography.Text>
-          <Typography.Title level={4}>{t("console.findings.title")}</Typography.Title>
-          <Typography.Text type="secondary">
-            {t("console.findings.description")}
-          </Typography.Text>
-        </div>
-        <Space wrap>
-          <Tag color="green">
-            {t("console.findings.confirmed", { count: summary.confirmed_count })}
-          </Tag>
-          <Tag color="purple">
-            {t("console.findings.advisory", { count: summary.advisory_count })}
-          </Tag>
-          <Button
-            aria-label={t("console.findings.refresh")}
-            icon={<ReloadOutlined />}
-            loading={loading}
-            onClick={onRefresh}
-          />
-        </Space>
-      </div>
-
-      {findings.warnings.length > 0 && (
-        <Alert
-          type="warning"
-          showIcon
-          className="console-findings-warning"
-          message={t("console.findings.authorityWarning")}
-          description={t("console.findings.authorityWarningDescription")}
-        />
-      )}
-
-      {error && (
-        <Alert
-          type="warning"
-          showIcon
-          className="console-findings-refresh-warning"
-          message={error}
-          description={t("console.findings.refreshFailedDescription")}
-        />
-      )}
-
-      {findings.findings.length === 0 ? (
-        <Empty
-          image={Empty.PRESENTED_IMAGE_SIMPLE}
-          description={
-            <div>
-              <Typography.Text>{t("console.findings.empty")}</Typography.Text>
-              <Typography.Paragraph type="secondary">
-                {t("console.findings.emptyBoundary")}
-              </Typography.Paragraph>
-            </div>
-          }
-        />
-      ) : (
-        <List
-          className="console-findings-list"
-          dataSource={findings.findings}
-          renderItem={(item) => (
-            <List.Item key={item.finding_id}>
-              <CaseFindingCard finding={item} onOpenEvidence={onOpenEvidence} />
-            </List.Item>
-          )}
-        />
-      )}
-    </div>
-  );
-}
-
-function CaseFindingCard({
-  finding,
-  onOpenEvidence
-}: {
-  finding: CaseFinding;
-  onOpenEvidence: (evidenceId: string) => void;
-}) {
-  const { t } = useI18n();
-  const semantic = finding.finding;
-  const advisoryHypothesis = finding.advisory && !semantic;
-  const category =
-    semantic?.finding_category ??
-    (advisoryHypothesis ? "advisory_hypotheses" : "legacy_confirmed_facts");
-  const disposition =
-    semantic?.disposition ?? (advisoryHypothesis ? "hypothesis" : "confirmed_fact");
-  return (
-    <div
-      className={`console-finding-card ${
-        finding.confirmed_fact ? "is-confirmed" : "is-advisory"
-      }`}
-    >
-      <div className="console-finding-card-heading">
-        <Space wrap size={6}>
-          <Tag color={finding.confirmed_fact ? "green" : "purple"}>
-            {finding.confirmed_fact
-              ? t("console.findings.confirmedTag")
-              : t("console.findings.advisoryTag")}
-          </Tag>
-          <Tag>{findingCategoryLabel(category, t)}</Tag>
-          <Tag>{findingDispositionLabel(disposition, t)}</Tag>
-        </Space>
-        <Typography.Text code ellipsis={{ tooltip: finding.claim_id }}>
-          {finding.claim_id}
-        </Typography.Text>
-      </div>
-      <Typography.Paragraph className="console-finding-text">
-        {finding.text}
-      </Typography.Paragraph>
-      <div className="console-finding-card-footer">
-        <Space wrap size={4}>
-          <Typography.Text type="secondary">
-            {t("console.findings.evidenceRefs")}
-          </Typography.Text>
-          {finding.evidence_refs.length ? (
-            finding.evidence_refs.map((evidenceId) => (
-              <Button
-                key={evidenceId}
-                type="link"
-                size="small"
-                onClick={() => onOpenEvidence(evidenceId)}
-              >
-                {evidenceId}
-              </Button>
-            ))
-          ) : (
-            <Typography.Text type="secondary">
-              {t("console.findings.noEvidence")}
-            </Typography.Text>
-          )}
-        </Space>
-        <Typography.Text type="secondary" className="console-finding-authority">
-          {t("console.findings.authorityRef", {
-            run: finding.authority.run_id,
-            tool: finding.authority.tool_call_id
-          })}
-        </Typography.Text>
-      </div>
-    </div>
-  );
-}
-
-function findingCategoryLabel(
-  category: string,
-  t: ReturnType<typeof useI18n>["t"]
-): string {
-  const keys: Record<string, I18nKey> = {
-    incident_attribution: "console.findings.category.attribution",
-    independent_security_finding: "console.findings.category.independent",
-    negative_observation: "console.findings.category.negative",
-    control_validation: "console.findings.category.control",
-    advisory_hypotheses: "console.findings.category.hypothesis",
-    legacy_confirmed_facts: "console.findings.category.legacy"
-  };
-  return t(keys[category] ?? "console.findings.category.unknown");
-}
-
-function findingDispositionLabel(
-  disposition: string,
-  t: ReturnType<typeof useI18n>["t"]
-): string {
-  const keys: Record<string, I18nKey> = {
-    attributed: "console.findings.disposition.attributed",
-    unresolved_due_evidence_gap: "console.findings.disposition.unresolved",
-    excluded: "console.findings.disposition.excluded",
-    confirmed: "console.findings.disposition.confirmed",
-    suspected: "console.findings.disposition.suspected",
-    no_hit_observed: "console.findings.disposition.noHit",
-    effective_in_test_window: "console.findings.disposition.effective",
-    ineffective_in_test_window: "console.findings.disposition.ineffective",
-    inconclusive: "console.findings.disposition.inconclusive",
-    hypothesis: "console.findings.disposition.hypothesis",
-    confirmed_fact: "console.findings.disposition.legacy"
-  };
-  return t(keys[disposition] ?? "console.findings.disposition.unknown");
-}
-
-function MissionControlHeader({
-  mission,
-  loading,
-  error,
-  onOpenRun,
-  onRefresh
-}: {
-  mission: CaseMissionResponse | null;
-  loading: boolean;
-  error: string | null;
-  onOpenRun: (runId: string) => void;
-  onRefresh: () => void;
-}) {
-  const { locale, t } = useI18n();
-
-  if (!mission) {
-    return (
-      <div className="panel console-mission is-loading">
-        <div className="console-mission-heading">
-          <div>
-            <Typography.Text className="console-mission-eyebrow">
-              {t("console.mission.eyebrow")}
-            </Typography.Text>
-            <Typography.Title level={4}>
-              {loading ? t("console.mission.loading") : t("console.mission.unavailable")}
-            </Typography.Title>
-          </div>
-          <Button
-            aria-label={t("console.mission.refresh")}
-            icon={<ReloadOutlined />}
-            loading={loading}
-            onClick={onRefresh}
-          />
-        </div>
-        {error && <Alert type="warning" showIcon message={error} />}
-      </div>
-    );
-  }
-
-  const coverage = mission.coverage;
-  const firstAction = mission.next_actions[0];
-  const latestRunRef = mission.run_summary.latest_run_ref;
-  const missionColor = missionStatusColor(mission.status);
-  return (
-    <div className="panel console-mission">
-      <div className="console-mission-heading">
-        <div className="console-mission-title-block">
-          <Typography.Text className="console-mission-eyebrow">
-            {t("console.mission.eyebrow")}
-          </Typography.Text>
-          <Typography.Title level={4}>{t("console.mission.title")}</Typography.Title>
-          <Typography.Text type="secondary" className="console-mission-objective">
-            {mission.objective || t("console.mission.objectivePending")}
-          </Typography.Text>
-        </div>
-        <Space wrap className="console-mission-statuses">
-          <Tag color="cyan">{missionPhaseLabel(mission.phase, t)}</Tag>
-          <Tag color={missionColor}>{missionStatusLabel(mission.status, t)}</Tag>
-          <Button
-            aria-label={t("console.mission.refresh")}
-            icon={<ReloadOutlined />}
-            loading={loading}
-            onClick={onRefresh}
-          />
-        </Space>
-      </div>
-
-      <div className="console-mission-metrics">
-        <MissionMetric label={t("console.mission.metric.evidence")} value={coverage.evidence_count} />
-        <MissionMetric
-          label={t("console.mission.metric.claims")}
-          value={coverage.verified_claim_count}
-        />
-        <MissionMetric label={t("console.mission.metric.tasks")} value={coverage.task_count} />
-        <MissionMetric label={t("console.mission.metric.commands")} value={coverage.command_count} />
-        <MissionMetric
-          label={t("console.mission.metric.runs")}
-          value={mission.run_summary.total}
-        />
-        <MissionMetric
-          label={t("console.mission.metric.blockers")}
-          value={mission.blockers.length}
-          tone={mission.blockers.length > 0 ? "warning" : undefined}
-        />
-      </div>
-
-      <div className="console-mission-footer">
-        <div className="console-mission-footer-copy">
-          <Typography.Text strong>{t("console.mission.nextAction")}</Typography.Text>
-          <Typography.Text type="secondary">
-            {firstAction?.title ?? t("console.mission.noNextAction")}
-          </Typography.Text>
-        </div>
-        <Space wrap size={6}>
-          {firstAction?.requires_explicit_operator_action && (
-            <Tag color="blue">{t("console.mission.operatorAction")}</Tag>
-          )}
-          {mission.pending_confirmations.count > 0 && (
-            <Tag color="gold">
-              {t("console.mission.pendingConfirmations", {
-                count: mission.pending_confirmations.count
-              })}
-            </Tag>
-          )}
-          {mission.pending_approvals.count > 0 && (
-            <Tag color="gold">
-              {t("console.mission.pendingApprovals", {
-                count: mission.pending_approvals.count
-              })}
-            </Tag>
-          )}
-          {mission.warnings.length > 0 && (
-            <Tag color="orange">
-              {t("console.mission.authorityWarnings", {
-                count: mission.warnings.length
-              })}
-            </Tag>
-          )}
-        </Space>
-      </div>
-
-      {latestRunRef && (
-        <div className="console-mission-run-ref">
-          <Space wrap size={6}>
-            <Typography.Text type="secondary">
-              {t("console.mission.latestRun")}
-            </Typography.Text>
-            <Typography.Text code ellipsis={{ tooltip: latestRunRef.run_id }}>
-              {latestRunRef.run_id}
-            </Typography.Text>
-            <Tag color={statusColor(latestRunRef.status)}>
-              {runtimeRunStatusLabel(latestRunRef.status, t)}
-            </Tag>
-            <Typography.Text
-              type="secondary"
-              title={latestRunRef.updated_at}
-            >
-              {t("console.mission.latestRunUpdatedAt", {
-                value: formatRuntimeRunUpdatedAt(latestRunRef.updated_at, locale)
-              })}
-            </Typography.Text>
-            <Button
-              type="link"
-              size="small"
-              onClick={() => onOpenRun(latestRunRef.run_id)}
-            >
-              {t("console.mission.openRun")}
-            </Button>
-          </Space>
-        </div>
-      )}
-
-      {(mission.status === "degraded" || error) && (
-        <Alert
-          type="warning"
-          showIcon
-          className="console-mission-warning"
-          message={error ?? t("console.mission.degraded")}
-          description={t("console.mission.boundary")}
-        />
-      )}
-    </div>
-  );
-}
-
-function MissionMetric({
-  label,
-  value,
-  tone
-}: {
-  label: string;
-  value: number;
-  tone?: "warning";
-}) {
-  return (
-    <div className={tone === "warning" ? "console-mission-metric is-warning" : "console-mission-metric"}>
-      <strong>{value}</strong>
-      <span>{label}</span>
-    </div>
-  );
-}
-
-function missionPhaseLabel(
-  phase: string,
-  t: (key: I18nKey, values?: Record<string, string | number>) => string
-): string {
-  const keys: Record<string, string> = {
-    intake: "console.mission.phase.intake",
-    collection: "console.mission.phase.collection",
-    correlation: "console.mission.phase.correlation",
-    conclusion: "console.mission.phase.conclusion",
-    delivery: "console.mission.phase.delivery"
-  };
-  return t((keys[phase] ?? "console.mission.phase.unknown") as I18nKey);
-}
-
-function missionStatusLabel(
-  status: string,
-  t: (key: I18nKey, values?: Record<string, string | number>) => string
-): string {
-  const keys: Record<string, string> = {
-    idle: "console.mission.status.idle",
-    running: "console.mission.status.running",
-    waiting_input: "console.mission.status.waitingInput",
-    blocked: "console.mission.status.blocked",
-    completed: "console.mission.status.completed",
-    degraded: "console.mission.status.degraded"
-  };
-  return t((keys[status] ?? "console.mission.status.unknown") as I18nKey);
-}
-
-function missionStatusColor(status: string): string {
-  if (status === "completed") return "green";
-  if (status === "running") return "blue";
-  if (status === "waiting_input") return "gold";
-  if (status === "blocked" || status === "degraded") return "orange";
-  return "default";
-}
-
 function runtimeRunStatusLabel(
   status: string,
   t: (key: I18nKey, values?: Record<string, string | number>) => string
 ): string {
-  const keys: Record<string, string> = {
+  const keys: Record<string, I18nKey> = {
     created: "console.mission.runStatus.created",
     planning: "console.mission.runStatus.planning",
     running: "console.mission.runStatus.running",
@@ -4072,7 +4847,7 @@ function runtimeRunStatusLabel(
     failed: "console.mission.runStatus.failed",
     cancelled: "console.mission.runStatus.cancelled"
   };
-  return t((keys[status] ?? "console.mission.runStatus.unknown") as I18nKey);
+  return t(keys[status] ?? "console.mission.runStatus.unknown");
 }
 
 function cancellationPhaseLabel(

@@ -76,6 +76,22 @@ class AgentConversationContextRef(BaseModel):
     )
 
 
+class AgentTurnMaterialRef(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal["attachment", "evidence"]
+    id: str = Field(min_length=4, max_length=256)
+
+    @model_validator(mode="after")
+    def validate_id_for_kind(self):
+        if self.kind == "attachment":
+            if not self.id.startswith("ATT-") or len(self.id) != 36:
+                raise ValueError("attachment material id is invalid.")
+        elif not self.id.startswith("EV-"):
+            raise ValueError("evidence material id is invalid.")
+        return self
+
+
 class AgentChatRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -85,6 +101,10 @@ class AgentChatRequest(BaseModel):
         default=None,
         max_length=3,
     )
+    material_refs: list[AgentTurnMaterialRef] | None = Field(
+        default=None,
+        max_length=8,
+    )
 
     @model_validator(mode="after")
     def validate_unique_conversation_turns(self):
@@ -93,6 +113,11 @@ class AgentChatRequest(BaseModel):
         ]
         if len(set(turn_ids)) != len(turn_ids):
             raise ValueError("conversation_context turn_id values must be unique.")
+        material_identities = [
+            (item.kind, item.id) for item in (self.material_refs or [])
+        ]
+        if len(set(material_identities)) != len(material_identities):
+            raise ValueError("material_refs values must be unique.")
         return self
 
     def conversation_context_payload(self) -> list[dict[str, str]] | None:
@@ -102,6 +127,11 @@ class AgentChatRequest(BaseModel):
             item.model_dump(mode="json")
             for item in self.conversation_context
         ]
+
+    def material_refs_payload(self) -> list[dict[str, str]] | None:
+        if self.material_refs is None:
+            return None
+        return [item.model_dump(mode="json") for item in self.material_refs]
 
 
 class AgentRunCancelRequest(BaseModel):
@@ -448,6 +478,7 @@ async def chat(request: AgentChatRequest):
             case_id=request.case_id,
             user_message=request.message,
             conversation_context=request.conversation_context_payload(),
+            material_refs=request.material_refs_payload(),
         )
         return JSONResponse(status_code=status_code, content=payload)
     except (AgentChatBackendUnavailable, AgentChatConfigurationError) as exc:
@@ -471,6 +502,7 @@ async def create_run(request: AgentChatRequest):
             case_id=request.case_id,
             user_message=request.message,
             conversation_context=request.conversation_context_payload(),
+            material_refs=request.material_refs_payload(),
         )
     except (AgentChatBackendUnavailable, AgentChatConfigurationError) as exc:
         raise HTTPException(status_code=503, detail=_safe_detail(str(exc))) from exc

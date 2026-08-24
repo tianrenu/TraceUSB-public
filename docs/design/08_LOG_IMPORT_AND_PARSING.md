@@ -554,6 +554,20 @@ Runtime batch import 的服务端权威：单次前端 intake 最多 8 个文件
 Conversation UX follow-up 已补齐入口，未新增 Runtime Tool、DB schema、第二套 upload authority、自动
 provider file upload、Graph/Task/Claim 写入或跨文件 rollback。
 
+#### 4.11.2 Current-Turn Material Refs v1（2026-08-23）
+
+后续UX修复不再把`GET /api/agent/attachments`返回的current Case完整历史列表常驻Composer。新上传普通
+附件、clipboard截图与Evidence Bundle导入结果先保留原Case-bound authority，再以最多8个有序唯一
+`{kind: attachment|evidence, id}`作为本次消息焦点。解除关联只修改未发送的前端selection，不删除staged
+文件、Evidence、SHA256或Audit。
+
+Chat/Run API通过additive `material_refs`接收选择；服务端在provider preflight/Run reservation前验证
+current-Case membership与attachment可用状态，并把schema/count/ordered refs/canonical SHA256写入既有
+`InvestigationRun.bootstrap_refs`。Runtime只看到ID/kind与固定advisory boundary，不看到host path或raw bytes；
+Tool与Evidence Gate仍是后续解析/事实判断authority。terminal Turn把同一durable receipt投影回UI。未新增
+Runtime Tool、DB schema、upload endpoint或provider file upload；详细契约见
+`117_CURRENT_TURN_MATERIAL_TRAY_V1.md`。
+
 后续 Runtime conversational confirmation v1 只在同一closed manifest中新增`confirmation_request`与`confirmation_status_read`，使当前domain-tool总数从15增至17；本节batch Import的1–8项、256 MiB、preflight/partial/unknown、per-item Audit、exact replay和10-step Turn budget语义均不改变。Confirmation decision也不会自动触发或重放batch Import。
 
 再后续 Runtime Case Evidence Bundle Export v1 新增`case_evidence_bundle_generate`，使最新domain-tool总数从17增至18；它不改变batch Import、Confirmation或10-step budget，也不把已导入Raw Evidence bytes复制进bundle ZIP。
