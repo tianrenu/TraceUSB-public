@@ -53,6 +53,25 @@ const ACTION_KEYS: Record<Exclude<InvestigationNextStepAction["kind"], "none">, 
   focus_composer: "console.nextStep.action.focusComposer"
 };
 
+const DETAILS_ACTION_KEYS: Record<
+  Extract<InvestigationNextStepAction, { kind: "open_details" }>["target"],
+  I18nKey
+> = {
+  overview: "console.nextStep.action.openDetails",
+  authority: "console.nextStep.action.openAuthority",
+  decision: "console.nextStep.action.openDecision",
+  blocker: "console.nextStep.action.openBlocker",
+  delivery: "console.nextStep.action.openDelivery"
+};
+
+function actionLabelKey(
+  action: Exclude<InvestigationNextStepAction, { kind: "none" }>
+): I18nKey {
+  return action.kind === "open_details"
+    ? DETAILS_ACTION_KEYS[action.target]
+    : ACTION_KEYS[action.kind];
+}
+
 function StatusIcon({ model }: { model: InvestigationNextStepModel }) {
   if (model.state === "loading") {
     return <LoadingOutlined spin />;
@@ -108,7 +127,7 @@ export default function InvestigationNextStepStrip({
             onAction(model.action);
           }}
         >
-          {t(ACTION_KEYS[model.action.kind])}
+          {t(actionLabelKey(model.action))}
         </Button>
       ) : null}
     </section>

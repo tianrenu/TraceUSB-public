@@ -21,6 +21,7 @@ import { useI18n } from "../i18n/I18nContext";
 import type { I18nKey } from "../i18n/catalog";
 import AgentActivityGroup from "./AgentActivityGroup";
 import RuntimeFailureGuidance from "./RuntimeFailureGuidance";
+import SafeReadErrorNotice from "./SafeReadErrorNotice";
 import SafeMarkdown from "./SafeMarkdown";
 
 type ActiveRun = AgentRunAccepted | AgentRunStatus;
@@ -36,6 +37,8 @@ interface AgentConversationTimelineProps {
   historySummary: AgentRunHistoryResponse | null;
   historyLoading: boolean;
   historyError: string | null;
+  historyRetrying: boolean;
+  onRetryHistory: () => void;
   onSelectTurn: (turnId: string) => void;
   onSuggestion: (suggestion: string) => void;
   emptyContent: ReactNode;
@@ -127,6 +130,8 @@ export default function AgentConversationTimeline({
   historySummary,
   historyLoading,
   historyError,
+  historyRetrying,
+  onRetryHistory,
   onSelectTurn,
   onSuggestion,
   emptyContent
@@ -169,12 +174,15 @@ export default function AgentConversationTimeline({
         />
       )}
       {historyError && (
-        <Alert
-          type="warning"
-          showIcon
+        <SafeReadErrorNotice
           className="console-timeline-history-alert"
-          message={t("console.timeline.historyError")}
-          description={historyError}
+          title={t("console.timeline.historyError")}
+          description={t("console.timeline.historyErrorDescription")}
+          rawError={historyError}
+          technicalDetailsLabel={t("console.recovery.technicalDetails")}
+          retryLabel={t("console.timeline.retryHistory")}
+          onRetry={onRetryHistory}
+          retrying={historyRetrying}
         />
       )}
       {historySummary?.history_integrity_status === "degraded" && (

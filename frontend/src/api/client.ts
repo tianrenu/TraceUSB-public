@@ -3276,7 +3276,7 @@ export interface CaseMissionResponse {
     archive_exported: boolean;
     bundle_exported: boolean;
   };
-  blockers: Array<Record<string, unknown>>;
+  blockers: MissionBlocker[];
   pending_confirmations: { count: number; invalid_count: number };
   pending_approvals: {
     count: number;
@@ -3291,6 +3291,18 @@ export interface CaseMissionResponse {
   confirmed_fact: boolean;
   requires_operator_decision: boolean;
   side_effects: Record<string, boolean>;
+}
+
+export interface MissionBlocker {
+  type: string;
+  severity: string;
+  task_id: string;
+  title: string;
+  message: string;
+  evidence_ids: string[];
+  run_id?: string;
+  advisory?: boolean;
+  confirmed_fact?: boolean;
 }
 
 export interface CaseFindingCoverage {

@@ -10,7 +10,10 @@ export type InvestigationPhase =
 export type InvestigationNextStepAction =
   | { kind: "none" }
   | { kind: "refresh" }
-  | { kind: "open_details" }
+  | {
+      kind: "open_details";
+      target: "overview" | "authority" | "decision" | "blocker" | "delivery";
+    }
   | { kind: "open_run"; runId: string }
   | { kind: "add_materials" }
   | { kind: "focus_composer" };
@@ -67,7 +70,15 @@ interface NextStepMissionProjection {
     evidence_count: number;
     blocker_count: number;
   };
-  blockers: Array<Record<string, unknown>>;
+  blockers: Array<{
+    type: string;
+    severity: string;
+    task_id: string;
+    title: string;
+    message: string;
+    evidence_ids: string[];
+    run_id?: string;
+  }>;
   pending_confirmations: {
     count: number;
     invalid_count: number;
@@ -148,9 +159,15 @@ function missionContinuationAction(
     return hasStagedMaterial ? { kind: "focus_composer" } : { kind: "add_materials" };
   }
   if (actionType === "blocker_recovery" || actionType === "review_or_archive") {
-    return { kind: "open_details" };
+    return {
+      kind: "open_details",
+      target:
+        actionType === "blocker_recovery" && mission.blockers.length > 0
+          ? "blocker"
+          : "overview"
+    };
   }
-  return { kind: "open_details" };
+  return { kind: "open_details", target: "overview" };
 }
 
 export function deriveInvestigationNextStep({
@@ -233,7 +250,8 @@ export function deriveInvestigationNextStep({
     hasAuthorityWarning(mission);
   if (degradedAuthority) {
     return nextStep(phase, "authority_review", "warning", {
-      kind: "open_details"
+      kind: "open_details",
+      target: "authority"
     });
   }
 
@@ -263,7 +281,7 @@ export function deriveInvestigationNextStep({
       "warning",
       exactUnknownRun
         ? { kind: "open_run", runId: exactUnknownRun.run_id }
-        : { kind: "open_details" }
+        : { kind: "open_details", target: "authority" }
     );
   }
 
@@ -274,7 +292,8 @@ export function deriveInvestigationNextStep({
     mission.pending_approvals.count > 0
   ) {
     return nextStep(phase, "operator_decision", "warning", {
-      kind: "open_details"
+      kind: "open_details",
+      target: "decision"
     });
   }
 
@@ -292,7 +311,8 @@ export function deriveInvestigationNextStep({
   }
   if (mission.run_summary.active_count > 0) {
     return nextStep(phase, "authority_review", "warning", {
-      kind: "open_details"
+      kind: "open_details",
+      target: "authority"
     });
   }
 
@@ -309,7 +329,10 @@ export function deriveInvestigationNextStep({
     mission.coverage.blocker_count > 0 ||
     mission.blockers.length > 0
   ) {
-    return nextStep(phase, "blocked", "warning", { kind: "open_details" });
+    return nextStep(phase, "blocked", "warning", {
+      kind: "open_details",
+      target: mission.blockers.length > 0 ? "blocker" : "authority"
+    });
   }
 
   const evidenceCount = Math.max(0, mission.coverage.evidence_count);
@@ -349,7 +372,8 @@ export function deriveInvestigationNextStep({
 
   if (phase === "delivery" || mission.status === "completed") {
     return nextStep(phase, "delivery_review", "info", {
-      kind: "open_details"
+      kind: "open_details",
+      target: "delivery"
     });
   }
 

@@ -1,14 +1,24 @@
 # TraceUSB 开发路线图
 
 <!-- traceusb:runtime_tool_boundary exact=42 -->
-<!-- traceusb:latest_completed_slice id=investigation-next-step-strip-v1 -->
+<!-- traceusb:latest_completed_slice id=beginner-recovery-and-trust-language-v1 -->
 
 本文档用于记录 TraceUSB 的未来目标和优先级。它不是验收矩阵；已实现能力、测试证据和 release 证据以 `docs/design/22_P0_STATUS_MATRIX.md` 为准。当前位置和最近验证以 `docs/dev/CURRENT_STATE.md` 为准。
 
 ## 1. 更新时间
 
 * 更新时间：`2026-08-24 +08:00`
-* 最新完成切片：`Investigation Next Step Strip v1`。Console默认显示current phase、唯一普通语言下一步与最多
+* 最新完成切片：`Beginner Recovery and Trust Language v1`。默认首屏使用不弱化风险的普通语言Action Policy、
+  结论依据与AI建议边界；History/First-Run/Mission read failure只显示closed diagnostic及only-read恢复。blocker
+  single CTA直接显示并聚焦首项原因，技术工作台渐进披露；Case authority失败不再误写“没有案件”，并禁用继续/
+  创建/演示/恢复，成功重读后精确恢复原Case与草稿。frontend=`174 + 6 passed`、build/bundle=`pass`，Console=
+  `485634 bytes`、largest=`498237 bytes`；backend=`43 passed / 1 warning`。双语双视口正常/中断/恢复/blocker
+  Browser QA无横向溢出，fresh console=`0/0`，blocker CTA前后Audit=`3→3`、Run/Evidence/Command=`0→0`。
+  未调用provider/Claude Code，尚未push/remote CI。
+* 当前新手体验恢复点：继续用真实Browser验证一条provider-free简单调查闭环；优先审计空态中重复出现的材料CTA，
+  以及首次有效Turn后新手能否一眼看懂“得到了什么、还缺什么、下一句该问什么”。保持deterministic/read-only
+  guidance、single CTA、Evidence Gate、Case fencing与no-auto-action，不新增第43个Tool。
+* 前一完成切片：`Investigation Next Step Strip v1`。Console默认显示current phase、唯一普通语言下一步与最多
   一个CTA；Case/error/degraded/unknown/decision/Run/material/blocker/delivery按冻结优先级fail closed。最终审计
   修复真实CSS order、nested Run/poll/Confirmation/Approval与chat response Case fencing、同 Case latest-read epoch、
   mutation loading ownership、stale Mission pending count与stable live region/focus。frontend=`173 + 6 passed`、
@@ -16,8 +26,6 @@
   `498237 bytes`；backend focused=`43 passed / 1 warning`；双语、1280×720/390×844、single CTA、no-overflow、
   focus-only与Run=`0→0` Browser QA、compileall、docs governance与diff check通过。未调用provider/Claude Code，
   尚未push/remote CI。
-* 当前新手体验恢复点：继续用真实Browser按小白路径审计错误/阻塞恢复语言与技术细节渐进披露；保持
-  deterministic/read-only、single CTA、Evidence Gate、Case fencing和no-auto-action，不新增第43个Tool。
 * 前一完成切片：`Beginner Guided Investigation Start v1`。Browser实测的First-Run objective丢失race已关闭；
   existing Case draft优先，Case-bound pending/durable objective只预填不发送。空对话新增lazy三步普通语言
   起步面板，History/Run/material authority fail closed，无材料明确可选，移动端回填聚焦Composer。frontend=

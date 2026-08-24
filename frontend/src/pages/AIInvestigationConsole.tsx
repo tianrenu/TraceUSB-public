@@ -47,23 +47,23 @@ import {
   type AgentRunStatus,
   type AgentToolCall,
   type ArtifactViewRequest,
-  type CaseFinding,
   type CaseDossierResponse,
   type CaseFindingsResponse,
   type CaseMissionResponse,
   type StagedAttachment
 } from "../api/client";
 import ArtifactViewerDrawer from "../components/ArtifactViewerDrawer";
-import AgentConversationTimeline from "../components/AgentConversationTimeline";
 import {
   deriveBeginnerMaterialState,
-  deriveBeginnerStartMode
+  deriveBeginnerStartMode,
+  shouldShowBeginnerStart
 } from "../components/beginnerInvestigationState";
 import {
   deriveInvestigationNextStep,
   type InvestigationNextStepAction
 } from "../components/investigationNextStep";
 import InvestigationNextStepStrip from "../components/InvestigationNextStepStrip";
+import { deriveActionPolicyPresentation } from "../components/actionPolicyPresentation";
 import CaseSituationBar from "../components/CaseSituationBar";
 import type {
   AttachmentUploadItem,
@@ -72,7 +72,9 @@ import type {
 } from "../components/ConversationAttachmentIntake";
 import type { TurnMaterialSelection } from "../components/ConversationMaterialSurfaces";
 import RuntimeFailureGuidance from "../components/RuntimeFailureGuidance";
+import SafeReadErrorNotice from "../components/SafeReadErrorNotice";
 import SafeMarkdown from "../components/SafeMarkdown";
+import type { InvestigationDetailsTarget } from "../components/InvestigationDetailsTargetNotice";
 import { useI18n } from "../i18n/I18nContext";
 import type { I18nKey } from "../i18n/catalog";
 import {
@@ -115,6 +117,9 @@ const LazyAttachmentUploadQueue = lazy(() =>
     default: module.AttachmentUploadQueue
   }))
 );
+const LazyAgentConversationTimeline = lazy(
+  () => import("../components/AgentConversationTimeline")
+);
 const LazyZipAttachmentIntentModal = lazy(() =>
   import("../components/ConversationAttachmentIntake").then((module) => ({
     default: module.ZipAttachmentIntentModal
@@ -140,6 +145,15 @@ const FinalReportDeliveryTrustPanel = lazy(
 );
 const InvestigationHandoffPanel = lazy(
   () => import("../components/InvestigationHandoffPanel")
+);
+const LazyInvestigationDetailsTargetNotice = lazy(
+  () => import("../components/InvestigationDetailsTargetNotice")
+);
+const LazyCaseFindingsPanel = lazy(
+  () => import("../components/CaseFindingsPanel")
+);
+const LazyMissionControlHeader = lazy(
+  () => import("../components/MissionControlHeader")
 );
 
 function turnGeneratedInvestigationReview(turn: AgentChatResponse | null | undefined) {
@@ -276,6 +290,9 @@ function AIInvestigationConsole() {
   const [actionDecisionNote, setActionDecisionNote] = useState("");
   const [actionPolicyProfile, setActionPolicyProfile] = useState("unknown");
   const [taskDrawerOpen, setTaskDrawerOpen] = useState(false);
+  const [detailsTarget, setDetailsTarget] =
+    useState<InvestigationDetailsTarget>("overview");
+  const [drawerTechnicalOpen, setDrawerTechnicalOpen] = useState(false);
   const [findingArtifactOpen, setFindingArtifactOpen] = useState(false);
   const [findingArtifactRequest, setFindingArtifactRequest] =
     useState<ArtifactViewRequest | null>(null);
@@ -300,6 +317,7 @@ function AIInvestigationConsole() {
   const attachmentDragDepthRef = useRef(0);
   const objectivePrefillCaseRef = useRef<string | null>(null);
   const runStreamRef = useRef<HTMLElement | null>(null);
+  const detailsTargetRef = useRef<HTMLDivElement | null>(null);
   const historyLoadGeneration = useRef(0);
   const historyReadyGenerationRef = useRef(0);
   const historyReadyCaseRef = useRef<string | null>(null);
@@ -334,12 +352,9 @@ function AIInvestigationConsole() {
     : actionApprovalError
       ? "degraded"
       : "available";
-  const actionPolicyDisplayName =
-    actionPolicyProfile === "prototype_full_access"
-      ? t("console.policy.prototypeFullAccess")
-      : actionPolicyProfile === "commercial_5a"
-        ? t("console.policy.commercial5a")
-        : t("console.policy.unknown");
+  const actionPolicyPresentation = deriveActionPolicyPresentation(
+    actionPolicyProfile
+  );
   const durableInvestigationObjective =
     caseBootstrap?.case_id === caseId &&
     caseBootstrap.status === "completed" &&
@@ -388,6 +403,10 @@ function AIInvestigationConsole() {
     pendingApprovalCount: pendingActionApprovals.length,
     approvalAuthorityState: actionApprovalAuthorityState
   });
+  const showBeginnerStart = shouldShowBeginnerStart(
+    beginnerStartMode,
+    nextStepModel.state
+  );
 
   const refreshMission = async (
     generation = requestGeneration.current,
@@ -836,6 +855,71 @@ function AIInvestigationConsole() {
     }
   };
 
+  const retryHistoryRecovery = async () => {
+    const targetCaseId = caseId;
+    const generation = requestGeneration.current;
+    const retryToken = nextStepRefreshGeneration.current + 1;
+    nextStepRefreshGeneration.current = retryToken;
+    if (!targetCaseId || activeCaseRef.current !== targetCaseId) {
+      return;
+    }
+    setNextStepRefreshing(true);
+    const historyRequest = refreshHistorySummary(generation, targetCaseId);
+    const historyFence = readFence(
+      targetCaseId,
+      generation,
+      historyReadGeneration.current
+    );
+    try {
+      const history = await historyRequest;
+      if (
+        !history ||
+        nextStepRefreshGeneration.current !== retryToken ||
+        !isCurrentReadFence(
+          historyFence,
+          activeCaseRef.current,
+          requestGeneration.current,
+          historyReadGeneration.current
+        )
+      ) {
+        return;
+      }
+      const restoredTurns = history.runs
+        .filter(
+          (item) => item.result_status === "available" && Boolean(item.result)
+        )
+        .map((item) => item.result!)
+        .slice(0, MAX_CONVERSATION_TIMELINE_TURNS);
+      setTurns((current) => mergeTurns(current, restoredTurns));
+      setSelectedTurnId(
+        (current) => current ?? restoredTurns[0]?.turn_id ?? null
+      );
+    } catch (currentError) {
+      if (
+        nextStepRefreshGeneration.current === retryToken &&
+        isCurrentReadFence(
+          historyFence,
+          activeCaseRef.current,
+          requestGeneration.current,
+          historyReadGeneration.current
+        )
+      ) {
+        setHistoryError(
+          currentError instanceof Error
+            ? currentError.message
+            : t("console.error.historyRecovery")
+        );
+      }
+    } finally {
+      if (
+        nextStepRefreshGeneration.current === retryToken &&
+        activeCaseRef.current === targetCaseId
+      ) {
+        setNextStepRefreshing(false);
+      }
+    }
+  };
+
   const refreshHistoryAfterMutation = (
     generation: number,
     targetCaseId: string
@@ -947,6 +1031,14 @@ function AIInvestigationConsole() {
     });
   };
 
+  const openTaskDrawer = (target: InvestigationDetailsTarget = "overview") => {
+    setDetailsTarget(target);
+    setDrawerTechnicalOpen(
+      target === "overview" || target === "decision" || target === "delivery"
+    );
+    setTaskDrawerOpen(true);
+  };
+
   const handleNextStepAction = (action: InvestigationNextStepAction) => {
     const targetCaseId = caseId;
     if (!targetCaseId || activeCaseRef.current !== targetCaseId) {
@@ -960,7 +1052,7 @@ function AIInvestigationConsole() {
       return;
     }
     if (action.kind === "open_details") {
-      setTaskDrawerOpen(true);
+      openTaskDrawer(action.target);
       return;
     }
     if (action.kind === "add_materials") {
@@ -980,7 +1072,7 @@ function AIInvestigationConsole() {
             run.case_id === targetCaseId && run.run_id === action.runId
         ));
     if (!trustedRun) {
-      setTaskDrawerOpen(true);
+      openTaskDrawer("authority");
       return;
     }
     void openMissionRun(action.runId);
@@ -1016,6 +1108,8 @@ function AIInvestigationConsole() {
     setSelectedTurnId(null);
     setActiveRun(null);
     setTaskDrawerOpen(false);
+    setDetailsTarget("overview");
+    setDrawerTechnicalOpen(false);
     setInput(getComposerDraft(caseId));
     setComposerPlacementNoticeKey(null);
     setLoading(false);
@@ -2295,18 +2389,32 @@ function AIInvestigationConsole() {
     <section
       className="page-section investigation-console"
       id="ai-investigation-console"
-      data-beginner-start={beginnerStartMode.kind === "start"}
+      data-beginner-start={showBeginnerStart}
     >
       {messageContextHolder}
       <div className="console-chat-header console-chat-toolbar">
         <Space wrap className="console-chat-actions">
-          <Tag
-            className="console-policy-tag"
-            color={actionPolicyProfile === "commercial_5a" ? "gold" : "blue"}
+          <div
+            className="console-policy-summary"
             data-profile={actionPolicyProfile}
+            data-tone={actionPolicyPresentation.tone}
           >
-            {t("console.policy")}: {actionPolicyDisplayName}
-          </Tag>
+            <Tag
+              className="console-policy-tag"
+              color={
+                actionPolicyPresentation.tone === "warning"
+                  ? "orange"
+                  : actionPolicyPresentation.tone === "controlled"
+                    ? "gold"
+                    : "default"
+              }
+            >
+              {t(actionPolicyPresentation.labelKey)}
+            </Tag>
+            <Typography.Text type="secondary">
+              {t(actionPolicyPresentation.descriptionKey)}
+            </Typography.Text>
+          </div>
           <Button
             type={
               pendingActionApprovals.length > 0 || pendingConfirmations.length > 0
@@ -2314,7 +2422,11 @@ function AIInvestigationConsole() {
                 : "default"
             }
             ghost={pendingActionApprovals.length > 0 || pendingConfirmations.length > 0}
-            onClick={() => setTaskDrawerOpen(true)}
+            onClick={() => openTaskDrawer(
+              pendingActionApprovals.length > 0 || pendingConfirmations.length > 0
+                ? "decision"
+                : "overview"
+            )}
           >
             {pendingActionApprovals.length > 0 || pendingConfirmations.length > 0
               ? `${t("console.chat.openTasks")} · ${
@@ -2515,7 +2627,7 @@ function AIInvestigationConsole() {
           message={t("console.chat.tasksTitle")}
           description={t("console.chat.tasksDescription")}
           action={
-            <Button size="small" onClick={() => setTaskDrawerOpen(true)}>
+            <Button size="small" onClick={() => openTaskDrawer("decision")}>
               {t("console.chat.openTasks")}
             </Button>
           }
@@ -2598,44 +2710,54 @@ function AIInvestigationConsole() {
             />
           )}
 
-          <AgentConversationTimeline
-            turns={turns}
-            confirmations={confirmations}
-            actionApprovals={actionApprovals}
-            confirmationAuthorityState={confirmationAuthorityState}
-            actionApprovalAuthorityState={actionApprovalAuthorityState}
-            latestTurnId={latestTurn?.turn_id ?? null}
-            activeRun={activeRun}
-            historySummary={historySummary}
-            historyLoading={historyLoading}
-            historyError={historyError}
-            onSelectTurn={(turnId) => {
-              setSelectedTurnId(turnId);
-              setTaskDrawerOpen(true);
-            }}
-            onSuggestion={placeInComposer}
-            emptyContent={
-              beginnerStartMode.kind === "start" ? (
-                <div className="panel console-empty-state">
-                  <Suspense
-                    fallback={
-                      <div className="console-beginner-loading" role="status">
-                        {t("console.beginner.loading")}
-                      </div>
-                    }
-                  >
-                    <LazyBeginnerInvestigationStart
-                      investigationObjective={durableInvestigationObjective}
-                      materialState={beginnerMaterialState}
-                      onUseObjective={placeInComposer}
-                      onAddMaterials={() => attachmentInputRef.current?.click()}
-                      onUsePrompt={placeInComposer}
-                    />
-                  </Suspense>
-                </div>
-              ) : null
+          <Suspense
+            fallback={
+              <div className="console-timeline-loading" role="status">
+                {t("console.timeline.loading")}
+              </div>
             }
-          />
+          >
+            <LazyAgentConversationTimeline
+              turns={turns}
+              confirmations={confirmations}
+              actionApprovals={actionApprovals}
+              confirmationAuthorityState={confirmationAuthorityState}
+              actionApprovalAuthorityState={actionApprovalAuthorityState}
+              latestTurnId={latestTurn?.turn_id ?? null}
+              activeRun={activeRun}
+              historySummary={historySummary}
+              historyLoading={historyLoading}
+              historyError={historyError}
+              historyRetrying={nextStepRefreshing}
+              onRetryHistory={() => void retryHistoryRecovery()}
+              onSelectTurn={(turnId) => {
+                setSelectedTurnId(turnId);
+                openTaskDrawer("overview");
+              }}
+              onSuggestion={placeInComposer}
+              emptyContent={
+                showBeginnerStart ? (
+                  <div className="panel console-empty-state">
+                    <Suspense
+                      fallback={
+                        <div className="console-beginner-loading" role="status">
+                          {t("console.beginner.loading")}
+                        </div>
+                      }
+                    >
+                      <LazyBeginnerInvestigationStart
+                        investigationObjective={durableInvestigationObjective}
+                        materialState={beginnerMaterialState}
+                        onUseObjective={placeInComposer}
+                        onAddMaterials={() => attachmentInputRef.current?.click()}
+                        onUsePrompt={placeInComposer}
+                      />
+                    </Suspense>
+                  </div>
+                ) : null
+              }
+            />
+          </Suspense>
         </section>
 
         <Drawer
@@ -2644,6 +2766,20 @@ function AIInvestigationConsole() {
           width="min(560px, 100vw)"
           open={taskDrawerOpen}
           onClose={() => setTaskDrawerOpen(false)}
+          afterOpenChange={(open) => {
+            if (!open || detailsTarget === "overview") {
+              return;
+            }
+            window.requestAnimationFrame(() => {
+              detailsTargetRef.current?.focus({ preventScroll: true });
+              detailsTargetRef.current?.scrollIntoView({
+                behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                  ? "auto"
+                  : "smooth",
+                block: "start"
+              });
+            });
+          }}
           destroyOnClose={false}
           title={
             <div>
@@ -2654,6 +2790,35 @@ function AIInvestigationConsole() {
             </div>
           }
         >
+          {detailsTarget !== "overview" && (
+            <div
+              ref={detailsTargetRef}
+              className="console-drawer-target-notice"
+              tabIndex={-1}
+            >
+              <Suspense fallback={null}>
+                <LazyInvestigationDetailsTargetNotice
+                  target={detailsTarget}
+                  blockers={mission?.case_id === caseId ? mission.blockers : []}
+                  onRefresh={() => void refreshNextStepProjections()}
+                  refreshing={nextStepRefreshing}
+                />
+              </Suspense>
+            </div>
+          )}
+          <details className="console-policy-technical-details">
+            <summary>{t("console.policy.technicalDetails")}</summary>
+            <Typography.Text code>{actionPolicyProfile}</Typography.Text>
+          </details>
+          <details
+            className="console-drawer-technical-disclosure"
+            open={drawerTechnicalOpen}
+            onToggle={(event) => {
+              setDrawerTechnicalOpen(event.currentTarget.open);
+            }}
+          >
+            <summary>{t("console.chat.showTechnicalDetails")}</summary>
+            <div className="console-drawer-technical-body">
           {(pendingActionApprovals.length > 0 || pendingConfirmations.length > 0) && (
             <Alert
               type="warning"
@@ -2724,28 +2889,39 @@ function AIInvestigationConsole() {
               </div>
               <Tag>{turns.length}</Tag>
             </div>
-            <Alert
-              type={
-                historyError || historySummary?.history_integrity_status === "degraded"
-                  ? "warning"
-                  : "info"
-              }
-              showIcon
-              className="console-rail-alert"
-              message={t("console.history.title")}
-              description={
-                historyLoading
-                  ? t("console.history.loading")
-                  : historyError
-                    ? historyError
+            {historyError ? (
+              <SafeReadErrorNotice
+                className="console-rail-alert"
+                title={t("console.timeline.historyError")}
+                description={t("console.timeline.historyErrorDescription")}
+                rawError={historyError}
+                technicalDetailsLabel={t("console.recovery.technicalDetails")}
+                retryLabel={t("console.timeline.retryHistory")}
+                onRetry={() => void retryHistoryRecovery()}
+                retrying={nextStepRefreshing}
+              />
+            ) : (
+              <Alert
+                type={
+                  historySummary?.history_integrity_status === "degraded"
+                    ? "warning"
+                    : "info"
+                }
+                showIcon
+                className="console-rail-alert"
+                message={t("console.history.title")}
+                description={
+                  historyLoading
+                    ? t("console.history.loading")
                     : historySummary?.history_integrity_status === "degraded"
                       ? t("console.history.degraded", {
                           count: turns.length,
                           invalid: historySummary.invalid_count
                         })
                       : t("console.history.recovered", { count: turns.length })
-              }
-            />
+                }
+              />
+            )}
             {turns.length > 0 && (
               <List
                 className="console-turn-list"
@@ -2765,7 +2941,7 @@ function AIInvestigationConsole() {
                         type={selectedTurn?.turn_id === turn.turn_id ? "primary" : "default"}
                         onClick={() => {
                           setSelectedTurnId(turn.turn_id);
-                          setTaskDrawerOpen(true);
+                          openTaskDrawer("overview");
                         }}
                       >
                         {t("console.history.view")}
@@ -3144,12 +3320,14 @@ function AIInvestigationConsole() {
         <details className="console-supporting-inspector">
           <summary>{t("console.mission.title")}</summary>
           <div className="console-supporting-inspector-body">
-      <MissionControlHeader
-        mission={mission}
-        loading={missionLoading}
-        error={missionError}
-        onOpenRun={(runId) => void openMissionRun(runId)}
-        onRefresh={() => {
+      {taskDrawerOpen && (
+        <Suspense fallback={null}>
+          <LazyMissionControlHeader
+            mission={mission}
+            loading={missionLoading}
+            error={missionError}
+            onOpenRun={(runId) => void openMissionRun(runId)}
+            onRefresh={() => {
           const targetCaseId = caseId;
           const generation = requestGeneration.current;
           setMissionLoading(true);
@@ -3188,19 +3366,23 @@ function AIInvestigationConsole() {
                 setMissionLoading(false);
               }
             });
-        }}
-      />
+            }}
+          />
+        </Suspense>
+      )}
 
           </div>
         </details>
         <details className="console-supporting-inspector">
           <summary>{t("console.findings.title")}</summary>
           <div className="console-supporting-inspector-body">
-      <CaseFindingsPanel
-        findings={findings}
-        loading={findingsLoading}
-        error={findingsError}
-        onRefresh={() => {
+      {taskDrawerOpen && (
+        <Suspense fallback={null}>
+          <LazyCaseFindingsPanel
+            findings={findings}
+            loading={findingsLoading}
+            error={findingsError}
+            onRefresh={() => {
           const generation = requestGeneration.current;
           setFindingsLoading(true);
           void refreshFindings(generation, caseId)
@@ -3218,9 +3400,11 @@ function AIInvestigationConsole() {
                 setFindingsLoading(false);
               }
             });
-        }}
-        onOpenEvidence={openFindingEvidence}
-      />
+            }}
+            onOpenEvidence={openFindingEvidence}
+          />
+        </Suspense>
+      )}
 
           </div>
         </details>
@@ -3306,6 +3490,8 @@ function AIInvestigationConsole() {
       </section>
           </div>
         </aside>
+            </div>
+          </details>
         </Drawer>
       </div>
 
@@ -4465,458 +4651,11 @@ function deliveryActionOwnerLabel(
   return t(keys[owner] ?? "console.dossier.readiness.owner.unknown", { owner });
 }
 
-function CaseFindingsPanel({
-  findings,
-  loading,
-  error,
-  onRefresh,
-  onOpenEvidence
-}: {
-  findings: CaseFindingsResponse | null;
-  loading: boolean;
-  error: string | null;
-  onRefresh: () => void;
-  onOpenEvidence: (evidenceId: string) => void;
-}) {
-  const { t } = useI18n();
-
-  if (!findings) {
-    return (
-      <div className="panel console-findings is-loading">
-        <div className="console-findings-heading">
-          <div>
-            <Typography.Text className="console-findings-eyebrow">
-              {t("console.findings.eyebrow")}
-            </Typography.Text>
-            <Typography.Title level={4}>
-              {t("console.findings.title")}
-            </Typography.Title>
-          </div>
-          <Button
-            aria-label={t("console.findings.refresh")}
-            icon={<ReloadOutlined />}
-            loading={loading}
-            onClick={onRefresh}
-          />
-        </div>
-        <Alert
-          type={error ? "warning" : "info"}
-          showIcon
-          message={error ?? t("console.findings.loading")}
-          description={
-            error ? t("console.findings.loadFailed") : t("console.findings.boundary")
-          }
-        />
-      </div>
-    );
-  }
-
-  const { summary } = findings;
-  return (
-    <div className="panel console-findings">
-      <div className="console-findings-heading">
-        <div className="console-findings-title-block">
-          <Typography.Text className="console-findings-eyebrow">
-            {t("console.findings.eyebrow")}
-          </Typography.Text>
-          <Typography.Title level={4}>{t("console.findings.title")}</Typography.Title>
-          <Typography.Text type="secondary">
-            {t("console.findings.description")}
-          </Typography.Text>
-        </div>
-        <Space wrap>
-          <Tag color="green">
-            {t("console.findings.confirmed", { count: summary.confirmed_count })}
-          </Tag>
-          <Tag color="purple">
-            {t("console.findings.advisory", { count: summary.advisory_count })}
-          </Tag>
-          <Button
-            aria-label={t("console.findings.refresh")}
-            icon={<ReloadOutlined />}
-            loading={loading}
-            onClick={onRefresh}
-          />
-        </Space>
-      </div>
-
-      {findings.warnings.length > 0 && (
-        <Alert
-          type="warning"
-          showIcon
-          className="console-findings-warning"
-          message={t("console.findings.authorityWarning")}
-          description={t("console.findings.authorityWarningDescription")}
-        />
-      )}
-
-      {error && (
-        <Alert
-          type="warning"
-          showIcon
-          className="console-findings-refresh-warning"
-          message={error}
-          description={t("console.findings.refreshFailedDescription")}
-        />
-      )}
-
-      {findings.findings.length === 0 ? (
-        <Empty
-          image={Empty.PRESENTED_IMAGE_SIMPLE}
-          description={
-            <div>
-              <Typography.Text>{t("console.findings.empty")}</Typography.Text>
-              <Typography.Paragraph type="secondary">
-                {t("console.findings.emptyBoundary")}
-              </Typography.Paragraph>
-            </div>
-          }
-        />
-      ) : (
-        <List
-          className="console-findings-list"
-          dataSource={findings.findings}
-          renderItem={(item) => (
-            <List.Item key={item.finding_id}>
-              <CaseFindingCard finding={item} onOpenEvidence={onOpenEvidence} />
-            </List.Item>
-          )}
-        />
-      )}
-    </div>
-  );
-}
-
-function CaseFindingCard({
-  finding,
-  onOpenEvidence
-}: {
-  finding: CaseFinding;
-  onOpenEvidence: (evidenceId: string) => void;
-}) {
-  const { t } = useI18n();
-  const semantic = finding.finding;
-  const advisoryHypothesis = finding.advisory && !semantic;
-  const category =
-    semantic?.finding_category ??
-    (advisoryHypothesis ? "advisory_hypotheses" : "legacy_confirmed_facts");
-  const disposition =
-    semantic?.disposition ?? (advisoryHypothesis ? "hypothesis" : "confirmed_fact");
-  return (
-    <div
-      className={`console-finding-card ${
-        finding.confirmed_fact ? "is-confirmed" : "is-advisory"
-      }`}
-    >
-      <div className="console-finding-card-heading">
-        <Space wrap size={6}>
-          <Tag color={finding.confirmed_fact ? "green" : "purple"}>
-            {finding.confirmed_fact
-              ? t("console.findings.confirmedTag")
-              : t("console.findings.advisoryTag")}
-          </Tag>
-          <Tag>{findingCategoryLabel(category, t)}</Tag>
-          <Tag>{findingDispositionLabel(disposition, t)}</Tag>
-        </Space>
-        <Typography.Text code ellipsis={{ tooltip: finding.claim_id }}>
-          {finding.claim_id}
-        </Typography.Text>
-      </div>
-      <Typography.Paragraph className="console-finding-text">
-        {finding.text}
-      </Typography.Paragraph>
-      <div className="console-finding-card-footer">
-        <Space wrap size={4}>
-          <Typography.Text type="secondary">
-            {t("console.findings.evidenceRefs")}
-          </Typography.Text>
-          {finding.evidence_refs.length ? (
-            finding.evidence_refs.map((evidenceId) => (
-              <Button
-                key={evidenceId}
-                type="link"
-                size="small"
-                onClick={() => onOpenEvidence(evidenceId)}
-              >
-                {evidenceId}
-              </Button>
-            ))
-          ) : (
-            <Typography.Text type="secondary">
-              {t("console.findings.noEvidence")}
-            </Typography.Text>
-          )}
-        </Space>
-        <Typography.Text type="secondary" className="console-finding-authority">
-          {t("console.findings.authorityRef", {
-            run: finding.authority.run_id,
-            tool: finding.authority.tool_call_id
-          })}
-        </Typography.Text>
-      </div>
-    </div>
-  );
-}
-
-function findingCategoryLabel(
-  category: string,
-  t: ReturnType<typeof useI18n>["t"]
-): string {
-  const keys: Record<string, I18nKey> = {
-    incident_attribution: "console.findings.category.attribution",
-    independent_security_finding: "console.findings.category.independent",
-    negative_observation: "console.findings.category.negative",
-    control_validation: "console.findings.category.control",
-    advisory_hypotheses: "console.findings.category.hypothesis",
-    legacy_confirmed_facts: "console.findings.category.legacy"
-  };
-  return t(keys[category] ?? "console.findings.category.unknown");
-}
-
-function findingDispositionLabel(
-  disposition: string,
-  t: ReturnType<typeof useI18n>["t"]
-): string {
-  const keys: Record<string, I18nKey> = {
-    attributed: "console.findings.disposition.attributed",
-    unresolved_due_evidence_gap: "console.findings.disposition.unresolved",
-    excluded: "console.findings.disposition.excluded",
-    confirmed: "console.findings.disposition.confirmed",
-    suspected: "console.findings.disposition.suspected",
-    no_hit_observed: "console.findings.disposition.noHit",
-    effective_in_test_window: "console.findings.disposition.effective",
-    ineffective_in_test_window: "console.findings.disposition.ineffective",
-    inconclusive: "console.findings.disposition.inconclusive",
-    hypothesis: "console.findings.disposition.hypothesis",
-    confirmed_fact: "console.findings.disposition.legacy"
-  };
-  return t(keys[disposition] ?? "console.findings.disposition.unknown");
-}
-
-function MissionControlHeader({
-  mission,
-  loading,
-  error,
-  onOpenRun,
-  onRefresh
-}: {
-  mission: CaseMissionResponse | null;
-  loading: boolean;
-  error: string | null;
-  onOpenRun: (runId: string) => void;
-  onRefresh: () => void;
-}) {
-  const { locale, t } = useI18n();
-
-  if (!mission) {
-    return (
-      <div className="panel console-mission is-loading">
-        <div className="console-mission-heading">
-          <div>
-            <Typography.Text className="console-mission-eyebrow">
-              {t("console.mission.eyebrow")}
-            </Typography.Text>
-            <Typography.Title level={4}>
-              {loading ? t("console.mission.loading") : t("console.mission.unavailable")}
-            </Typography.Title>
-          </div>
-          <Button
-            aria-label={t("console.mission.refresh")}
-            icon={<ReloadOutlined />}
-            loading={loading}
-            onClick={onRefresh}
-          />
-        </div>
-        {error && <Alert type="warning" showIcon message={error} />}
-      </div>
-    );
-  }
-
-  const coverage = mission.coverage;
-  const firstAction = mission.next_actions[0];
-  const latestRunRef = mission.run_summary.latest_run_ref;
-  const missionColor = missionStatusColor(mission.status);
-  return (
-    <div className="panel console-mission">
-      <div className="console-mission-heading">
-        <div className="console-mission-title-block">
-          <Typography.Text className="console-mission-eyebrow">
-            {t("console.mission.eyebrow")}
-          </Typography.Text>
-          <Typography.Title level={4}>{t("console.mission.title")}</Typography.Title>
-          <Typography.Text type="secondary" className="console-mission-objective">
-            {mission.objective || t("console.mission.objectivePending")}
-          </Typography.Text>
-        </div>
-        <Space wrap className="console-mission-statuses">
-          <Tag color="cyan">{missionPhaseLabel(mission.phase, t)}</Tag>
-          <Tag color={missionColor}>{missionStatusLabel(mission.status, t)}</Tag>
-          <Button
-            aria-label={t("console.mission.refresh")}
-            icon={<ReloadOutlined />}
-            loading={loading}
-            onClick={onRefresh}
-          />
-        </Space>
-      </div>
-
-      <div className="console-mission-metrics">
-        <MissionMetric label={t("console.mission.metric.evidence")} value={coverage.evidence_count} />
-        <MissionMetric
-          label={t("console.mission.metric.claims")}
-          value={coverage.verified_claim_count}
-        />
-        <MissionMetric label={t("console.mission.metric.tasks")} value={coverage.task_count} />
-        <MissionMetric label={t("console.mission.metric.commands")} value={coverage.command_count} />
-        <MissionMetric
-          label={t("console.mission.metric.runs")}
-          value={mission.run_summary.total}
-        />
-        <MissionMetric
-          label={t("console.mission.metric.blockers")}
-          value={mission.blockers.length}
-          tone={mission.blockers.length > 0 ? "warning" : undefined}
-        />
-      </div>
-
-      <div className="console-mission-footer">
-        <div className="console-mission-footer-copy">
-          <Typography.Text strong>{t("console.mission.nextAction")}</Typography.Text>
-          <Typography.Text type="secondary">
-            {firstAction?.title ?? t("console.mission.noNextAction")}
-          </Typography.Text>
-        </div>
-        <Space wrap size={6}>
-          {firstAction?.requires_explicit_operator_action && (
-            <Tag color="blue">{t("console.mission.operatorAction")}</Tag>
-          )}
-          {mission.pending_confirmations.count > 0 && (
-            <Tag color="gold">
-              {t("console.mission.pendingConfirmations", {
-                count: mission.pending_confirmations.count
-              })}
-            </Tag>
-          )}
-          {mission.pending_approvals.count > 0 && (
-            <Tag color="gold">
-              {t("console.mission.pendingApprovals", {
-                count: mission.pending_approvals.count
-              })}
-            </Tag>
-          )}
-          {mission.warnings.length > 0 && (
-            <Tag color="orange">
-              {t("console.mission.authorityWarnings", {
-                count: mission.warnings.length
-              })}
-            </Tag>
-          )}
-        </Space>
-      </div>
-
-      {latestRunRef && (
-        <div className="console-mission-run-ref">
-          <Space wrap size={6}>
-            <Typography.Text type="secondary">
-              {t("console.mission.latestRun")}
-            </Typography.Text>
-            <Typography.Text code ellipsis={{ tooltip: latestRunRef.run_id }}>
-              {latestRunRef.run_id}
-            </Typography.Text>
-            <Tag color={statusColor(latestRunRef.status)}>
-              {runtimeRunStatusLabel(latestRunRef.status, t)}
-            </Tag>
-            <Typography.Text
-              type="secondary"
-              title={latestRunRef.updated_at}
-            >
-              {t("console.mission.latestRunUpdatedAt", {
-                value: formatRuntimeRunUpdatedAt(latestRunRef.updated_at, locale)
-              })}
-            </Typography.Text>
-            <Button
-              type="link"
-              size="small"
-              onClick={() => onOpenRun(latestRunRef.run_id)}
-            >
-              {t("console.mission.openRun")}
-            </Button>
-          </Space>
-        </div>
-      )}
-
-      {(mission.status === "degraded" || error) && (
-        <Alert
-          type="warning"
-          showIcon
-          className="console-mission-warning"
-          message={error ?? t("console.mission.degraded")}
-          description={t("console.mission.boundary")}
-        />
-      )}
-    </div>
-  );
-}
-
-function MissionMetric({
-  label,
-  value,
-  tone
-}: {
-  label: string;
-  value: number;
-  tone?: "warning";
-}) {
-  return (
-    <div className={tone === "warning" ? "console-mission-metric is-warning" : "console-mission-metric"}>
-      <strong>{value}</strong>
-      <span>{label}</span>
-    </div>
-  );
-}
-
-function missionPhaseLabel(
-  phase: string,
-  t: (key: I18nKey, values?: Record<string, string | number>) => string
-): string {
-  const keys: Record<string, string> = {
-    intake: "console.mission.phase.intake",
-    collection: "console.mission.phase.collection",
-    correlation: "console.mission.phase.correlation",
-    conclusion: "console.mission.phase.conclusion",
-    delivery: "console.mission.phase.delivery"
-  };
-  return t((keys[phase] ?? "console.mission.phase.unknown") as I18nKey);
-}
-
-function missionStatusLabel(
-  status: string,
-  t: (key: I18nKey, values?: Record<string, string | number>) => string
-): string {
-  const keys: Record<string, string> = {
-    idle: "console.mission.status.idle",
-    running: "console.mission.status.running",
-    waiting_input: "console.mission.status.waitingInput",
-    blocked: "console.mission.status.blocked",
-    completed: "console.mission.status.completed",
-    degraded: "console.mission.status.degraded"
-  };
-  return t((keys[status] ?? "console.mission.status.unknown") as I18nKey);
-}
-
-function missionStatusColor(status: string): string {
-  if (status === "completed") return "green";
-  if (status === "running") return "blue";
-  if (status === "waiting_input") return "gold";
-  if (status === "blocked" || status === "degraded") return "orange";
-  return "default";
-}
-
 function runtimeRunStatusLabel(
   status: string,
   t: (key: I18nKey, values?: Record<string, string | number>) => string
 ): string {
-  const keys: Record<string, string> = {
+  const keys: Record<string, I18nKey> = {
     created: "console.mission.runStatus.created",
     planning: "console.mission.runStatus.planning",
     running: "console.mission.runStatus.running",
@@ -4928,7 +4667,7 @@ function runtimeRunStatusLabel(
     failed: "console.mission.runStatus.failed",
     cancelled: "console.mission.runStatus.cancelled"
   };
-  return t((keys[status] ?? "console.mission.runStatus.unknown") as I18nKey);
+  return t(keys[status] ?? "console.mission.runStatus.unknown");
 }
 
 function cancellationPhaseLabel(

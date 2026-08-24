@@ -62,6 +62,22 @@ export function deriveBeginnerStartMode({
   return { kind: "start" };
 }
 
+const BEGINNER_START_NEXT_STEP_STATES = new Set([
+  "add_materials",
+  "start_with_materials",
+  "start_with_evidence"
+]);
+
+export function shouldShowBeginnerStart(
+  mode: BeginnerStartMode,
+  nextStepState: string
+): boolean {
+  return (
+    mode.kind === "start" &&
+    BEGINNER_START_NEXT_STEP_STATES.has(nextStepState)
+  );
+}
+
 export type BeginnerMaterialState =
   | { kind: "loading" }
   | {

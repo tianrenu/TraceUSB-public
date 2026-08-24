@@ -41,6 +41,12 @@ const beginnerInvestigationPolicy = await loadTypeScriptPolicy(
 const investigationNextStepPolicy = await loadTypeScriptPolicy(
   "components/investigationNextStep.ts"
 );
+const actionPolicyPresentationPolicy = await loadTypeScriptPolicy(
+  "components/actionPolicyPresentation.ts"
+);
+const recoveryPresentationPolicy = await loadTypeScriptPolicy(
+  "components/recoveryPresentation.ts"
+);
 
 function rgbFromHex(hex) {
   const value = hex.replace("#", "");
@@ -211,12 +217,17 @@ test("First-Run UI fail-closes until Active Case bootstrap authority is complete
   assert.match(catalogSource, /"firstRun\.titleActive": "当前案件已就绪/);
   assert.match(catalogSource, /"firstRun\.descriptionAvailable":/);
   assert.match(catalogSource, /"firstRun\.descriptionActive":/);
+  assert.match(catalogSource, /"firstRun\.titleRecovery":/);
+  assert.match(catalogSource, /"firstRun\.descriptionRecovery":/);
   assert.match(catalogSource, /"firstRun\.title": "Start with a trusted case/);
   assert.match(catalogSource, /"firstRun\.titleActive": "The current Case is ready/);
   assert.match(catalogSource, /"firstRun\.descriptionAvailable":/);
   assert.match(catalogSource, /"firstRun\.descriptionActive":/);
-  assert.match(catalogSource, /"firstRun\.authorization\.enterConsole": "确认授权并进入 AI 主控"/);
-  assert.match(catalogSource, /"firstRun\.authorization\.enterConsole": "Confirm and enter AI console"/);
+  assert.match(firstRunSource, /const caseAuthorityUnavailable = Boolean\(caseContextError\)/);
+  assert.match(firstRunSource, /caseAuthorityUnavailable \|\| !selectedCaseId/);
+  assert.match(firstRunSource, /firstRun\.case\.actionsDisabled/);
+  assert.match(catalogSource, /"firstRun\.authorization\.enterConsole": "确认授权并开始调查"/);
+  assert.match(catalogSource, /"firstRun\.authorization\.enterConsole": "Confirm and start investigating"/);
   assert.doesNotMatch(firstRunSource, /[\u3400-\u9fff]/);
 });
 
@@ -517,7 +528,7 @@ test("AI Investigation Console renders chat plan tool calls and chips", () => {
   assert.match(source, /getAgentRun/);
   assert.match(source, /listAgentRuns/);
   assert.match(source, /t\("console\.history\.title"\)/);
-  assert.match(catalogSource, /"console\.history\.title": "Durable Run History"/);
+  assert.match(catalogSource, /"console\.history\.title": "最近调查记录"/);
   assert.match(source, /t\("console\.history\.view"\)/);
   assert.match(source, /setSelectedTurnId/);
   assert.match(source, /history_integrity_status/);
@@ -603,6 +614,7 @@ test("AI Investigation Console renders chat plan tool calls and chips", () => {
 
 test("AI Investigation Console renders deterministic Mission Control before the composer", () => {
   const source = readPageSource("AIInvestigationConsole.tsx");
+  const missionSource = readSource("components/MissionControlHeader.tsx");
   const clientSource = readSource("api/client.ts");
   const catalogSource = readSource("i18n/catalog.ts");
   const stylesSource = readSource("styles.css");
@@ -610,17 +622,21 @@ test("AI Investigation Console renders deterministic Mission Control before the 
   assert.match(clientSource, /getCaseMission/);
   assert.match(clientSource, /traceusb\.mission_control\.v1/);
   assert.match(source, /getCaseMission\(targetCaseId\)/);
-  assert.match(source, /<MissionControlHeader/);
-  assert.match(source, /coverage\.verified_claim_count/);
-  assert.match(source, /pending_confirmations\.count/);
-  assert.match(source, /pending_approvals\.count/);
-  assert.match(source, /firstAction\?\.requires_explicit_operator_action/);
-  assert.match(source, /latest_run_ref/);
-  assert.match(source, /runtimeRunStatusLabel/);
-  assert.match(source, /formatRuntimeRunUpdatedAt/);
-  assert.match(source, /latestRunUpdatedAt/);
-  assert.match(source, /const \{ locale, t \} = useI18n\(\)/);
-  assert.match(source, /onOpenRun/);
+  assert.match(source, /<LazyMissionControlHeader/);
+  assert.match(source, /import\("\.\.\/components\/MissionControlHeader"\)/);
+  assert.match(source, /taskDrawerOpen && \(/);
+  assert.match(missionSource, /coverage\.verified_claim_count/);
+  assert.match(missionSource, /pending_confirmations\.count/);
+  assert.match(missionSource, /pending_approvals\.count/);
+  assert.match(missionSource, /firstAction\?\.requires_explicit_operator_action/);
+  assert.match(missionSource, /latest_run_ref/);
+  assert.match(missionSource, /runtimeRunStatusLabel/);
+  assert.match(missionSource, /formatRuntimeRunUpdatedAt/);
+  assert.match(missionSource, /latestRunUpdatedAt/);
+  assert.match(missionSource, /const \{ locale, t \} = useI18n\(\)/);
+  assert.match(missionSource, /onOpenRun/);
+  assert.match(missionSource, /mission\.blockers\[0\]/);
+  assert.match(missionSource, /console-mission-blocker-summary/);
   assert.match(source, /scrollIntoView/);
   assert.match(source, /requestGeneration\.current !== generation/);
   assert.match(source, /refreshMission\(generation, caseId\)/);
@@ -635,6 +651,7 @@ test("AI Investigation Console renders deterministic Mission Control before the 
 
 test("AI Investigation Console renders the Evidence-backed Case Dossier Findings surface", () => {
   const source = readPageSource("AIInvestigationConsole.tsx");
+  const findingsSource = readSource("components/CaseFindingsPanel.tsx");
   const clientSource = readSource("api/client.ts");
   const catalogSource = readSource("i18n/catalog.ts");
   const stylesSource = readSource("styles.css");
@@ -643,16 +660,17 @@ test("AI Investigation Console renders the Evidence-backed Case Dossier Findings
   assert.match(clientSource, /traceusb\.case_findings\.v1/);
   assert.match(clientSource, /export async function getCaseFindings/);
   assert.match(source, /getCaseFindings\(targetCaseId\)/);
-  assert.match(source, /<CaseFindingsPanel/);
-  assert.match(source, /finding\.confirmed_fact/);
-  assert.match(source, /advisoryHypothesis/);
+  assert.match(source, /<LazyCaseFindingsPanel/);
+  assert.match(source, /import\("\.\.\/components\/CaseFindingsPanel"\)/);
+  assert.match(findingsSource, /finding\.confirmed_fact/);
+  assert.match(findingsSource, /advisoryHypothesis/);
   assert.match(catalogSource, /"console\.findings\.category\.hypothesis"/);
   assert.match(catalogSource, /"console\.findings\.disposition\.hypothesis"/);
-  assert.match(source, /onOpenEvidence/);
+  assert.match(findingsSource, /onOpenEvidence/);
   assert.match(source, /ref_type: "evidence"/);
-  assert.match(source, /console\.findings\.emptyBoundary/);
-  assert.match(source, /console\.findings\.refreshFailedDescription/);
-  assert.match(source, /console-findings-refresh-warning/);
+  assert.match(findingsSource, /console\.findings\.emptyBoundary/);
+  assert.match(findingsSource, /console\.findings\.refreshFailedDescription/);
+  assert.match(findingsSource, /console-findings-refresh-warning/);
   assert.match(catalogSource, /"console\.findings\.title": "Evidence-backed Findings"/);
   assert.match(catalogSource, /"console\.findings\.category\.attribution"/);
   assert.match(catalogSource, /"console\.findings\.category\.attribution": "Incident attribution"/);
@@ -2878,9 +2896,21 @@ test("Durable conversation timeline keeps terminal authority and newest-first co
   const styles = readSource("styles.css");
 
   assert.match(consoleSource, /AgentConversationTimeline/);
+  assert.match(consoleSource, /import\("\.\.\/components\/AgentConversationTimeline"\)/);
+  assert.match(consoleSource, /<LazyAgentConversationTimeline/);
+  assert.match(consoleSource, /className="console-timeline-loading"/);
   assert.match(consoleSource, /latestTurnId=\{latestTurn\?\.turn_id \?\? null\}/);
   assert.match(consoleSource, /activeRun=\{activeRun\}/);
   assert.match(consoleSource, /const refreshHistorySummary = async/);
+  const retryHistoryRecovery = consoleSource.match(
+    /const retryHistoryRecovery = async \(\) => \{[\s\S]*?\n  \};/
+  )?.[0] ?? "";
+  assert.match(retryHistoryRecovery, /refreshHistorySummary\(generation, targetCaseId\)/);
+  assert.match(retryHistoryRecovery, /isCurrentReadFence\(/);
+  assert.match(retryHistoryRecovery, /result_status === "available"/);
+  assert.match(retryHistoryRecovery, /mergeTurns\(current, restoredTurns\)/);
+  assert.match(retryHistoryRecovery, /setSelectedTurnId/);
+  assert.doesNotMatch(retryHistoryRecovery, /submit\(|sendAgentChat|create|resolve/);
   assert.match(
     consoleSource,
     /const refreshHistoryAfterMutation[\s\S]*?refreshHistorySummary\(generation, targetCaseId\)/
@@ -2892,7 +2922,7 @@ test("Durable conversation timeline keeps terminal authority and newest-first co
   );
   assert.match(consoleSource, /conversation_context:\s*turns\.slice\(0, 3\)\.map/);
   assert.match(consoleSource, /selectedTurn\.turn_id === latestTurn\?\.turn_id/);
-  assert.match(consoleSource, /setSelectedTurnId\(turnId\);\s*setTaskDrawerOpen\(true\)/);
+  assert.match(consoleSource, /setSelectedTurnId\(turnId\);\s*openTaskDrawer\("overview"\)/);
   assert.match(timelineSource, /const chronologicalTurns = \[\.\.\.turns\]\.reverse\(\)/);
   assert.match(consoleSource, /result_status === "available"/);
   assert.match(timelineSource, /result_status === "outcome_unknown"/);
@@ -2904,6 +2934,10 @@ test("Durable conversation timeline keeps terminal authority and newest-first co
   assert.match(timelineSource, /onSelectTurn\(turn\.turn_id\)/);
   assert.match(timelineSource, /historySummary\?\.truncated/);
   assert.match(timelineSource, /historyError/);
+  assert.match(timelineSource, /SafeReadErrorNotice/);
+  assert.match(timelineSource, /onRetryHistory/);
+  assert.match(consoleSource, /onRetryHistory=\{\(\) => void retryHistoryRecovery\(\)\}/);
+  assert.match(timelineSource, /console\.timeline\.historyErrorDescription/);
   assert.match(catalog, /"console\.timeline\.title": "调查对话时间线"/);
   assert.match(catalog, /"console\.timeline\.title": "Investigation conversation"/);
   assert.match(styles, /\.console-conversation-timeline/);
@@ -3173,7 +3207,8 @@ test("Beginner investigation start preserves the durable objective and uses exis
   assert.match(consoleSource, /materialState=\{beginnerMaterialState\}/);
   assert.doesNotMatch(consoleSource, /materialCount=\{attachments\.length\}/);
   assert.match(consoleSource, /onAddMaterials=\{\(\) => attachmentInputRef\.current\?\.click\(\)\}/);
-  assert.match(consoleSource, /data-beginner-start=\{beginnerStartMode\.kind === "start"\}/);
+  assert.match(consoleSource, /data-beginner-start=\{showBeginnerStart\}/);
+  assert.match(consoleSource, /shouldShowBeginnerStart\([\s\S]*?beginnerStartMode,[\s\S]*?nextStepModel\.state/);
   assert.doesNotMatch(consoleSource, /<LazyBeginnerInvestigationStart[\s\S]{0,1000}submit\(/);
   assert.match(consoleSource, /ref=\{composerInputRef\}/);
   assert.match(consoleSource, /composerPanelRef\.current\?\.scrollIntoView/);
@@ -3272,7 +3307,7 @@ test("objective prefill policy preserves draft priority and never crosses Cases"
 });
 
 test("beginner start policy defers to unresolved Run authority", () => {
-  const { deriveBeginnerStartMode } = beginnerInvestigationPolicy;
+  const { deriveBeginnerStartMode, shouldShowBeginnerStart } = beginnerInvestigationPolicy;
   const base = {
     caseId: "CASE-A",
     historyReady: true,
@@ -3290,6 +3325,11 @@ test("beginner start policy defers to unresolved Run authority", () => {
   };
 
   assert.deepEqual(deriveBeginnerStartMode(base), { kind: "start" });
+  assert.equal(shouldShowBeginnerStart({ kind: "start" }, "add_materials"), true);
+  assert.equal(shouldShowBeginnerStart({ kind: "start" }, "start_with_materials"), true);
+  assert.equal(shouldShowBeginnerStart({ kind: "start" }, "blocked"), false);
+  assert.equal(shouldShowBeginnerStart({ kind: "start" }, "authority_review"), false);
+  assert.equal(shouldShowBeginnerStart({ kind: "start" }, "operator_decision"), false);
   assert.deepEqual(
     deriveBeginnerStartMode({
       ...base,
@@ -3492,6 +3532,13 @@ test("investigation next-step projector is Case-fenced and review-first", () => 
     }).state,
     "authority_review"
   );
+  assert.deepEqual(
+    deriveInvestigationNextStep({
+      ...base,
+      history: { ...history, history_integrity_status: "degraded" }
+    }).action,
+    { kind: "open_details", target: "authority" }
+  );
   assert.equal(
     deriveInvestigationNextStep({
       ...base,
@@ -3555,6 +3602,14 @@ test("investigation next-step projector is Case-fenced and review-first", () => 
     "operator_decision"
   );
   assert.deepEqual(
+    deriveInvestigationNextStep({
+      ...base,
+      activeRun: run,
+      pendingApprovalCount: 1
+    }).action,
+    { kind: "open_details", target: "decision" }
+  );
+  assert.deepEqual(
     deriveInvestigationNextStep({ ...base, activeRun: run }).action,
     { kind: "open_run", runId: "RUN-1" }
   );
@@ -3574,17 +3629,31 @@ test("investigation next-step projector is Case-fenced and review-first", () => 
     }).state,
     "material_processing"
   );
-  assert.equal(
+  assert.deepEqual(
     deriveInvestigationNextStep({
       ...base,
       mission: {
         ...mission,
         status: "blocked",
         coverage: { evidence_count: 1, blocker_count: 1 },
-        blockers: [{ type: "waiting_input" }]
+        blockers: [
+          {
+            type: "task_blocker",
+            severity: "blocked",
+            task_id: "TASK-1",
+            title: "Need sign-in logs",
+            message: "The matching time window is missing",
+            evidence_ids: []
+          }
+        ]
       }
-    }).state,
-    "blocked"
+    }),
+    {
+      phase: "intake",
+      state: "blocked",
+      tone: "warning",
+      action: { kind: "open_details", target: "blocker" }
+    }
   );
   assert.equal(
     deriveInvestigationNextStep({
@@ -3656,7 +3725,7 @@ test("investigation next-step projector is Case-fenced and review-first", () => 
       phase: "delivery",
       state: "delivery_review",
       tone: "info",
-      action: { kind: "open_details" }
+      action: { kind: "open_details", target: "delivery" }
     }
   );
   assert.equal(
@@ -3703,14 +3772,44 @@ test("investigation next-step projector is Case-fenced and review-first", () => 
       },
       history: { ...history, total: 1 }
     }).action,
-    { kind: "open_details" }
+    { kind: "open_details", target: "overview" }
   );
+});
+
+test("beginner recovery presentation hides raw errors and explains action policy", () => {
+  const { deriveActionPolicyPresentation } = actionPolicyPresentationPolicy;
+  const { safeReadDiagnostic } = recoveryPresentationPolicy;
+
+  assert.deepEqual(deriveActionPolicyPresentation("prototype_full_access"), {
+    kind: "direct_system_actions",
+    labelKey: "console.policy.directSystemActions",
+    descriptionKey: "console.policy.directSystemActionsDescription",
+    tone: "warning"
+  });
+  assert.equal(
+    deriveActionPolicyPresentation("commercial_5a").kind,
+    "confirm_high_risk_actions"
+  );
+  assert.equal(deriveActionPolicyPresentation("future_profile").kind, "unknown");
+  assert.equal(
+    safeReadDiagnostic("agent run history request failed: 500 C:\\secret\\case.db"),
+    "read_failed_http_500"
+  );
+  assert.equal(
+    safeReadDiagnostic("Case identity does not match the active case"),
+    "read_case_identity_mismatch"
+  );
+  assert.equal(safeReadDiagnostic("provider secret=must-not-leak"), "read_failed");
 });
 
 test("investigation next-step strip stays single-action, bilingual, and side-effect free", () => {
   const consoleSource = readPageSource("AIInvestigationConsole.tsx");
   const stripSource = readSource("components/InvestigationNextStepStrip.tsx");
   const policySource = readSource("components/investigationNextStep.ts");
+  const actionPolicySource = readSource("components/actionPolicyPresentation.ts");
+  const recoverySource = readSource("components/recoveryPresentation.ts");
+  const safeReadNoticeSource = readSource("components/SafeReadErrorNotice.tsx");
+  const detailsTargetSource = readSource("components/InvestigationDetailsTargetNotice.tsx");
   const caseFencingSource = readSource("security/caseFencing.ts");
   const catalog = readSource("i18n/catalog.ts");
   const styles = readSource("styles.css");
@@ -3804,11 +3903,32 @@ test("investigation next-step strip stays single-action, bilingual, and side-eff
   assert.match(catalog, /"console\.nextStep\.title": "Next step"/);
   assert.match(consoleSource, /useState<I18nKey \| null>\(null\)/);
   assert.match(consoleSource, /composerPlacementNoticeKey \? t\(composerPlacementNoticeKey\) : ""/);
-  assert.match(consoleSource, /actionPolicyDisplayName/);
-  assert.match(catalog, /"console\.policy\.prototypeFullAccess": "完全访问（原型）"/);
-  assert.match(catalog, /"console\.policy\.prototypeFullAccess": "Full access \(prototype\)"/);
+  assert.match(consoleSource, /deriveActionPolicyPresentation/);
+  assert.match(consoleSource, /actionPolicyPresentation\.labelKey/);
+  assert.match(consoleSource, /actionPolicyPresentation\.descriptionKey/);
+  assert.match(actionPolicySource, /profile === "prototype_full_access"/);
+  assert.match(catalog, /"console\.policy\.directSystemActions": "AI 可直接执行系统操作"/);
+  assert.match(catalog, /"console\.policy\.directSystemActions": "AI can perform system actions directly"/);
+  assert.match(consoleSource, /console\.policy\.technicalDetails/);
+  assert.match(policySource, /target: "overview" \| "authority" \| "decision" \| "blocker" \| "delivery"/);
+  assert.match(stripSource, /console\.nextStep\.action\.openBlocker/);
+  assert.match(consoleSource, /openTaskDrawer\(action\.target\)/);
+  assert.match(
+    consoleSource,
+    /target === "overview" \|\| target === "decision" \|\| target === "delivery"/
+  );
+  assert.match(consoleSource, /detailsTargetRef\.current\?\.focus/);
+  assert.match(detailsTargetSource, /blockers\[0\]/);
+  assert.match(detailsTargetSource, /console\.detailsTarget\.blockerBoundary/);
+  assert.match(safeReadNoticeSource, /safeReadDiagnostic\(rawError\)/);
+  assert.match(recoverySource, /read_failed_http_/);
+  assert.doesNotMatch(safeReadNoticeSource, /\{rawError\}/);
   assert.doesNotMatch(catalog, /Refresh the reads|Case-authority review/);
   assert.match(styles, /\.console-next-step-strip\s*\{[\s\S]*?grid-template-columns:/);
+  assert.match(
+    styles,
+    /\.investigation-console \.console-chat-actions \.console-policy-tag\s*\{[\s\S]*?white-space:\s*normal;[\s\S]*?overflow-wrap:\s*anywhere;/
+  );
   assert.match(
     styles,
     /\.investigation-console \.console-workbench-grid\s*\{\s*order:\s*4;/

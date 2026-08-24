@@ -1,4 +1,32 @@
-<!-- traceusb:latest_completed_slice id=investigation-next-step-strip-v1 -->
+<!-- traceusb:latest_completed_slice id=beginner-recovery-and-trust-language-v1 -->
+
+## 2026-08-24 Beginner Recovery and Trust Language v1（completed source/local synthetic）
+
+默认首屏已把`prototype_full_access`、`Evidence Gate`、`DURABLE CONVERSATION`、`Run History`与
+`advisory / not confirmed`改为不弱化风险的普通语言；raw profile与完整technical workbench按需展开。History、
+First-Run Settings/Readiness/Bootstrap及Mission读失败使用closed diagnostic，不回显raw exception/path/provider/
+secret。History“重新读取”只恢复current-Case有效Turns；Case/lifecycle/latest-read fence、single-writer、Evidence
+Gate、Audit、secret boundary与no-auto-action保持。
+
+blocker的single CTA使用typed target，直接显示并聚焦首项title/message；blocker文本明确为待处理流程信息而非
+事件结论。阻塞/authority/decision时不再同时显示三步首次起步卡。真实Browser审计又修复关键权限标签被
+Ant Design `nowrap`截断，以及Backend中断时First-Run误写“没有案件”并仍允许Case操作：未知Case authority现在
+明确不证明absence，继续/创建/演示/恢复全部disabled，恢复后原Case和Composer草稿精确回归。
+
+验证：frontend UI-state=`174 passed`、case-fencing=`6 passed`、build/bundle=`pass`，Console=`485634 bytes`、
+largest vendor=`498237 bytes`、Timeline=`14847 bytes`；backend bootstrap/Mission/staged attachment/Run=`43 passed /
+1 warning`。Browser覆盖zh-CN/en-US、1280×720/390×844、正常/Backend unavailable/recovery/synthetic blocker，
+无横向溢出；fresh正常/中断/恢复console=`0/0`，中断只显示closed `read_failed_http_500`且Case入口fail closed，
+恢复保留`CASE-20260824-BEGINNER-HARDEN`和exact draft。blocker CTA前后Audit=`3→3`、Run/Evidence/Command均`0→0`，
+目标焦点与技术详情collapsed通过。compileall、docs governance与diff check通过。
+ignored Browser evidence=`build/browser-qa/beginner-recovery-trust-final-20260824-0950/browser-qa.json`。
+
+本切片未调用MiniMax/provider、Claude Code，未执行Command/上传/领域mutation，尚未push/remote CI/merge。
+它只证明本机source/local synthetic UX，不代表所有新手调查路径、真实客户、physical cross-host、code signing、
+public binary或release acceptance。下一轮继续真实Browser小白路径，优先审计空态重复材料CTA与首次有效Turn后的
+“看懂结果—补什么—继续问什么”闭环，不新增第43个Tool。
+
+---
 
 ## 2026-08-24 Investigation Next Step Strip v1（completed source/local synthetic）
 

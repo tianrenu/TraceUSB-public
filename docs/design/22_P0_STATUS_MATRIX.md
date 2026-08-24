@@ -17,6 +17,32 @@
 本节保留 P0 release baseline 验证快照。P0 release-candidate 之后的 P1 增量切片和 release-level checkpoint 记录在后续 `2.x` 小节；最新恢复入口见 `docs/dev/CURRENT_STATE.md`，未来目标见 `docs/dev/ROADMAP.md`。
 2026-07-26 当前阶段表述为：P1 feature-rich release-candidate 已有本机、simulated media、真实F: SSD同主机，以及Windows 10 VMware Guest virtual-host / cross-OS-instance evidence；不同物理电脑的cross-host handoff仍需外部执行证据，不能由VM验证替代。
 
+### 2.0.33 Beginner Recovery and Trust Language v1（2026-08-24，source/local synthetic PASS）
+
+AI Investigation Console与First-Run默认使用普通语言表达AI建议、结论依据与Action Policy，但明确保留
+`prototype_full_access`可直接执行系统操作、原型模式不逐项阻断和操作留痕语义。raw policy profile与完整
+technical workbench按需展开。History/Settings/Readiness/Bootstrap/Mission read failure使用closed diagnostic，
+不回显raw exception/path/provider/secret；History恢复CTA只读取current-Case有效Turns，保持Case/lifecycle/
+latest-read fence。blocker single CTA使用typed target，直接展示并聚焦首项原因，且不把流程信息升级为事件结论。
+
+真实Browser继续发现并修复长Policy标签被Ant Design `nowrap`截断，以及Backend中断时First-Run把未知Case
+authority误写成“没有案件”并仍允许Case操作。最终Case authority失败明确不证明absence，继续/创建/演示/恢复
+全部disabled；成功重读后恢复原Case和process-local草稿。decision/delivery target打开既有实际处理工作台，
+blocker/authority保持技术详情折叠。
+
+frontend UI-state=`174 passed`、case-fencing=`6 passed`、TypeScript/Vite build与bundle Gate通过，Console=
+`485634 bytes`、largest vendor=`498237 bytes`、Timeline lazy chunk=`14847 bytes`；backend bootstrap/Mission/
+staged attachment/Run=`43 passed / 1 warning`。Browser覆盖zh-CN/en-US、1280×720/390×844正常、Backend
+unavailable/recovery与synthetic blocker，无横向溢出；fresh正常/中断/恢复console=`0/0`，中断只显示closed
+`read_failed_http_500`、Case操作fail closed，恢复保留`CASE-20260824-BEGINNER-HARDEN`与exact draft。blocker CTA
+前后Audit=`3→3`、Run/Evidence/Command均`0→0`，target focus与technical collapsed通过。compileall、docs
+governance及diff check通过。ignored Browser evidence=`build/browser-qa/beginner-recovery-trust-final-20260824-0950/
+browser-qa.json`。
+
+未调用MiniMax/provider、Claude Code，未执行Command、上传或领域mutation；本条不形成真实客户、physical
+cross-host、code signing、public binary、push/remote CI/merge或release acceptance。详细契约见
+`docs/design/120_BEGINNER_RECOVERY_AND_TRUST_LANGUAGE_V1.md`。
+
 ### 2.0.32 Investigation Next Step Strip v1（2026-08-24，source/local synthetic PASS）
 
 AI Investigation Console在toolbar与Composer之间默认显示current phase、一个普通语言下一步和最多一个CTA。

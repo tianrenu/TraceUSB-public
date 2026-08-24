@@ -931,6 +931,22 @@ body {
   white-space: nowrap;
 }
 
+.console-mission-blocker-summary {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  background: #fff9eb;
+  border: 1px solid #f6d58a;
+  border-radius: 10px;
+}
+
+.console-mission-blocker-summary .ant-tag {
+  width: fit-content;
+  margin-top: 2px;
+}
+
 .console-mission-footer {
   align-items: center;
   padding-top: 2px;
@@ -1807,6 +1823,34 @@ body {
 
 .console-rail-alert {
   margin-bottom: 12px;
+}
+
+.console-timeline-loading {
+  min-height: 96px;
+  padding: 24px;
+  color: var(--trace-muted);
+  text-align: center;
+}
+
+.safe-read-error-copy {
+  width: 100%;
+}
+
+.safe-read-error-details > summary,
+.console-policy-technical-details > summary {
+  width: fit-content;
+  color: var(--trace-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.safe-read-error-details .ant-typography,
+.console-policy-technical-details .ant-typography {
+  display: inline-block;
+  max-width: 100%;
+  margin-top: 5px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .console-rail-actions {
@@ -3453,11 +3497,26 @@ body {
   justify-content: flex-end;
 }
 
-.investigation-console .console-policy-tag {
-  max-width: min(50vw, 280px);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.investigation-console .console-chat-actions .console-policy-tag {
+  max-width: min(100%, 340px);
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.investigation-console .console-policy-summary {
+  display: flex;
+  min-width: 0;
+  max-width: min(100%, 660px);
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.investigation-console .console-policy-summary > .ant-typography {
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.35;
 }
 
 .investigation-console .console-workbench-grid {
@@ -3996,8 +4055,19 @@ body {
     justify-content: space-between;
   }
 
-  .investigation-console .console-policy-tag {
-    max-width: 58vw;
+  .investigation-console .console-policy-summary {
+    width: 100%;
+    max-width: 100%;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .investigation-console .console-chat-actions .console-policy-tag {
+    max-width: 100%;
+  }
+
+  .console-current-blocker-heading {
+    flex-direction: column;
   }
 
   .investigation-console .console-composer {
@@ -4745,6 +4815,65 @@ body {
 
 .console-action-drawer .ant-drawer-body {
   padding: 18px;
+}
+
+.console-drawer-target-notice {
+  margin-bottom: 14px;
+  scroll-margin-top: 12px;
+  border-radius: 12px;
+}
+
+.console-drawer-target-notice:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.3);
+  outline-offset: 3px;
+}
+
+.console-current-blocker {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  background: #fff9eb;
+  border: 1px solid #f6d58a;
+  border-radius: 12px;
+}
+
+.console-current-blocker-heading {
+  display: flex;
+  min-width: 0;
+  gap: 10px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.console-current-blocker h5.ant-typography,
+.console-current-blocker p.ant-typography {
+  margin: 0;
+}
+
+.console-policy-technical-details {
+  margin: 0 0 14px;
+  padding: 8px 10px;
+  background: #f8fafc;
+  border: 1px solid var(--trace-border);
+  border-radius: 8px;
+}
+
+.console-drawer-technical-disclosure {
+  margin-top: 4px;
+  border-top: 1px solid var(--trace-border);
+}
+
+.console-drawer-technical-disclosure > summary {
+  padding: 12px 2px;
+  color: var(--trace-primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.console-drawer-technical-body {
+  display: grid;
+  gap: 14px;
+  padding-top: 4px;
 }
 
 .console-drawer-pending-alert {

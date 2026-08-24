@@ -37,6 +37,8 @@ import {
 import { useI18n } from "../i18n/I18nContext";
 import { useCaseContext } from "../state/CaseContext";
 import { useWorkspaceNavigation } from "../state/WorkspaceContext";
+import { deriveActionPolicyPresentation } from "./actionPolicyPresentation";
+import SafeReadErrorNotice from "./SafeReadErrorNotice";
 
 interface FirstRunExperienceProps {
   loading?: boolean;
@@ -243,17 +245,30 @@ function FirstRunExperience({ loading = false }: FirstRunExperienceProps) {
     );
   }
 
-  const currentStep = hasActiveCase ? 2 : readiness ? 1 : 0;
-  const policyProfile =
-    readiness?.action_policy.profile ?? t("firstRun.readiness.unavailable");
-  const heroTitle = hasActiveCase
-    ? t("firstRun.titleActive")
-    : t("firstRun.title");
-  const heroDescription = hasActiveCase
-    ? t("firstRun.descriptionActive", { caseId })
-    : availableCases.length > 0
-      ? t("firstRun.descriptionAvailable")
-      : t("firstRun.description");
+  const caseAuthorityUnavailable = Boolean(caseContextError);
+  const currentStep = caseAuthorityUnavailable
+    ? 0
+    : hasActiveCase
+      ? 2
+      : readiness
+        ? 1
+        : 0;
+  const policyPresentation = deriveActionPolicyPresentation(
+    readiness?.action_policy.profile ?? "unknown"
+  );
+  const policyLabel = t(policyPresentation.labelKey);
+  const heroTitle = caseAuthorityUnavailable
+    ? t("firstRun.titleRecovery")
+    : hasActiveCase
+      ? t("firstRun.titleActive")
+      : t("firstRun.title");
+  const heroDescription = caseAuthorityUnavailable
+    ? t("firstRun.descriptionRecovery")
+    : hasActiveCase
+      ? t("firstRun.descriptionActive", { caseId })
+      : availableCases.length > 0
+        ? t("firstRun.descriptionAvailable")
+        : t("firstRun.description");
 
   return (
     <section className="page-section first-run-shell" id="ai-investigation-console">
@@ -278,16 +293,13 @@ function FirstRunExperience({ loading = false }: FirstRunExperienceProps) {
             ]}
           />
           {caseContextError && (
-            <Alert
-              type="warning"
-              showIcon
-              message={t("firstRun.settingsError")}
-              description={caseContextError}
-              action={
-                <Button size="small" onClick={() => void refreshRuntimeSettings()}>
-                  {t("firstRun.retry")}
-                </Button>
-              }
+            <SafeReadErrorNotice
+              title={t("firstRun.settingsError")}
+              description={t("firstRun.settingsErrorDescription")}
+              rawError={caseContextError}
+              technicalDetailsLabel={t("console.recovery.technicalDetails")}
+              retryLabel={t("firstRun.retry")}
+              onRetry={() => void refreshRuntimeSettings()}
             />
           )}
         </div>
@@ -326,11 +338,14 @@ function FirstRunExperience({ loading = false }: FirstRunExperienceProps) {
           </Button>
         </div>
         {readinessError && (
-          <Alert
-            type="warning"
-            showIcon
-            message={t("firstRun.readiness.failed")}
-            description={readinessError}
+          <SafeReadErrorNotice
+            title={t("firstRun.readiness.failed")}
+            description={t("firstRun.readiness.failedDescription")}
+            rawError={readinessError}
+            technicalDetailsLabel={t("console.recovery.technicalDetails")}
+            retryLabel={t("firstRun.readiness.refresh")}
+            onRetry={() => void refreshReadiness()}
+            retrying={readinessLoading}
           />
         )}
         {readinessLoading && !readiness ? (
@@ -379,8 +394,12 @@ function FirstRunExperience({ loading = false }: FirstRunExperienceProps) {
             />
             <ReadinessSignal
               label={t("firstRun.readiness.policy")}
-              value={policyProfile}
-              status={readiness ? "pass" : "warning"}
+              value={policyLabel}
+              status={
+                readiness && policyPresentation.tone === "controlled"
+                  ? "pass"
+                  : "warning"
+              }
             />
           </div>
         )}
@@ -420,6 +439,13 @@ function FirstRunExperience({ loading = false }: FirstRunExperienceProps) {
             }}
           />
         )}
+        {caseAuthorityUnavailable && (
+          <Alert
+            type="warning"
+            showIcon
+            message={t("firstRun.case.actionsDisabled")}
+          />
+        )}
         <Row gutter={[18, 18]}>
           <Col xs={24} xl={12}>
             <article className="first-run-path first-run-path-primary">
@@ -435,7 +461,9 @@ function FirstRunExperience({ loading = false }: FirstRunExperienceProps) {
                 className="first-run-case-select"
                 value={selectedCaseId || undefined}
                 placeholder={t("firstRun.case.selectPlaceholder")}
-                disabled={bootstrapSubmitting || caseActionLoading}
+                disabled={
+                  caseAuthorityUnavailable || bootstrapSubmitting || caseActionLoading
+                }
                 onChange={setSelectedCaseId}
                 options={availableCases.map((item) => ({
                   value: item.case_id,
@@ -451,7 +479,9 @@ function FirstRunExperience({ loading = false }: FirstRunExperienceProps) {
               <Button
                 type="primary"
                 icon={<CheckCircleOutlined />}
-                disabled={!selectedCaseId || bootstrapSubmitting}
+                disabled={
+                  caseAuthorityUnavailable || !selectedCaseId || bootstrapSubmitting
+                }
                 loading={caseActionLoading}
                 onClick={() => void handleContinueCase()}
               >
@@ -472,6 +502,9 @@ function FirstRunExperience({ loading = false }: FirstRunExperienceProps) {
               <Form
                 form={createForm}
                 layout="vertical"
+                disabled={
+                  caseAuthorityUnavailable || bootstrapSubmitting || caseActionLoading
+                }
                 initialValues={{
                   case_id: suggestedCaseId(),
                   name: t("firstRun.case.defaultName"),
@@ -522,7 +555,7 @@ function FirstRunExperience({ loading = false }: FirstRunExperienceProps) {
                 </Row>
                 <Button
                   icon={<PlusOutlined />}
-                  disabled={bootstrapSubmitting}
+                  disabled={caseAuthorityUnavailable || bootstrapSubmitting}
                   loading={caseActionLoading}
                   onClick={() => void handleCreateCase()}
                 >
@@ -543,6 +576,7 @@ function FirstRunExperience({ loading = false }: FirstRunExperienceProps) {
               </Typography.Paragraph>
               <Button
                 type="link"
+                disabled={caseAuthorityUnavailable}
                 onClick={() => openWorkspace("scenario-import")}
               >
                 {t("firstRun.syntheticLink")} <ArrowRightOutlined />
@@ -561,6 +595,7 @@ function FirstRunExperience({ loading = false }: FirstRunExperienceProps) {
               </Typography.Paragraph>
               <Button
                 type="link"
+                disabled={caseAuthorityUnavailable}
                 onClick={() => openWorkspace("settings")}
               >
                 {t("firstRun.restoreLink")} <ArrowRightOutlined />
@@ -588,25 +623,30 @@ function FirstRunExperience({ loading = false }: FirstRunExperienceProps) {
               </Typography.Paragraph>
             </div>
             <Space direction="vertical" align="end" size={4}>
-              <Tag color={policyProfile === "commercial_5a" ? "gold" : "blue"}>
-                {t("firstRun.readiness.policy")}: {policyProfile}
+              <Tag
+                color={
+                  policyPresentation.tone === "warning"
+                    ? "orange"
+                    : policyPresentation.tone === "controlled"
+                      ? "gold"
+                      : "default"
+                }
+              >
+                {t("firstRun.readiness.policy")}: {policyLabel}
               </Tag>
               <Typography.Text type="secondary">
-                {t("firstRun.authorization.workflowOnly")}
+                {t(policyPresentation.descriptionKey)}
               </Typography.Text>
             </Space>
           </div>
           {caseBootstrapError && (
-            <Alert
-              type="warning"
-              showIcon
-              message={t("firstRun.authorization.readFailed")}
-              description={caseBootstrapError}
-              action={
-                <Button size="small" onClick={() => void refreshCaseBootstrap()}>
-                  {t("firstRun.retry")}
-                </Button>
-              }
+            <SafeReadErrorNotice
+              title={t("firstRun.authorization.readFailed")}
+              description={t("firstRun.authorization.readFailedDescription")}
+              rawError={caseBootstrapError}
+              technicalDetailsLabel={t("console.recovery.technicalDetails")}
+              retryLabel={t("firstRun.retry")}
+              onRetry={() => void refreshCaseBootstrap()}
             />
           )}
           {bootstrapSubmitError && (
