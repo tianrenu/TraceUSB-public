@@ -2052,6 +2052,7 @@ export interface LoadedScenarioSummary {
 
 export interface LoadedScenarioEvidence {
   evidence_id: string;
+  case_id: string;
   source_type: string;
   original_filename: string;
   stored_abs_path: string;

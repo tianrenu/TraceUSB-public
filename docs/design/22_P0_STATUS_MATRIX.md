@@ -17,6 +17,32 @@
 本节保留 P0 release baseline 验证快照。P0 release-candidate 之后的 P1 增量切片和 release-level checkpoint 记录在后续 `2.x` 小节；最新恢复入口见 `docs/dev/CURRENT_STATE.md`，未来目标见 `docs/dev/ROADMAP.md`。
 2026-07-26 当前阶段表述为：P1 feature-rich release-candidate 已有本机、simulated media、真实F: SSD同主机，以及Windows 10 VMware Guest virtual-host / cross-OS-instance evidence；不同物理电脑的cross-host handoff仍需外部执行证据，不能由VM验证替代。
 
+### 2.0.35 Beginner Evidence-Backed Result Summary v1（2026-08-24，source/local synthetic PASS）
+
+AI Investigation Console现在把latest Turn与current-Case Findings按exact Run authority关联：只有
+`finding.authority.run_id == turn.runtime_context.run_id`且Case一致的item进入默认面。confirmed与advisory永久
+分栏为“材料支持的判断 / 还不能确认”；Turn narrative仍按既有安全契约显示为分析建议，不因同Run存在confirmed
+Claim而整体升级。
+
+Evidence人话标签复用既有`GET /api/cases/{case_id}/evidence`；每个item必须重新匹配current Case后，UI state才保留
+`evidence_id/original_filename`。Evidence读取失败、item Case错配或Finding ref未解析时confirmed默认投影fail closed；
+filename缺失、path-like、过长或duplicate ID则回退普通“材料”。默认面不展示Evidence/Claim/Run/ToolCall
+ID、absolute path或SHA256；点击filename只打开existing Artifact Viewer。Findings与Evidence组合读取使用current Case、
+lifecycle与same-Case latest-read epoch，旧响应不能覆盖新authority。未新增API、DB、Runtime Tool、第43个Tool、
+审批或自动动作。
+
+frontend UI-state=`176 passed`、case-fencing=`6 passed`、build/bundle通过；Console=`490278 bytes`、Timeline=
+`20126 bytes`、largest vendor=`498237 bytes`。backend Case Findings/Case read/Evidence/Agent Run direct regression=
+`44 passed / 1 warning`；compileall、docs governance与diff check通过。真实Browser fixture含1 Evidence、1 confirmed与1 advisory Finding；zh-CN/en-US、
+1280×720/390×844均无需打开详情即可看到两类判断与`bulletin.txt`，默认结果不含opaque IDs、无横向溢出，fresh
+console=`0/0`。filename可一次点击打开Artifact Viewer；Browser前后Audit/Run/ToolCall/Evidence/Command/Attachment=
+`6/1/3/1/0/0 → 6/1/3/1/0/0`。ignored evidence=`build/browser-qa/
+beginner-evidence-backed-result-final-20260824T033717Z/browser-qa.json`。
+
+本切片未调用MiniMax/provider、Claude Code，未发送Chat、执行Command、上传或新增领域mutation；未push/remote
+CI/merge，不形成真实客户、physical cross-host、code signing、public binary或release acceptance。详细契约见
+`docs/design/122_BEGINNER_EVIDENCE_BACKED_RESULT_SUMMARY_V1.md`。
+
 ### 2.0.34 Beginner First Result Understanding v1（2026-08-24，source/local synthetic PASS）
 
 AI Investigation Console现在按current durable state动态切换布局：无Turn保持Composer-first；有Turn、active Run、

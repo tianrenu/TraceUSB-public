@@ -25,6 +25,7 @@ import {
   sendAgentChat,
   cancelAgentRun,
   getCaseDossier,
+  getCaseEvidence,
   getCaseFindings,
   getCaseMission,
   getSystemReadiness,
@@ -53,6 +54,7 @@ import {
   type StagedAttachment
 } from "../api/client";
 import ArtifactViewerDrawer from "../components/ArtifactViewerDrawer";
+import type { BeginnerEvidenceMetadata } from "../components/beginnerEvidenceResult";
 import {
   deriveBeginnerMaterialState,
   deriveBeginnerStartMode,
@@ -245,6 +247,9 @@ function AIInvestigationConsole() {
   const [missionError, setMissionError] = useState<string | null>(null);
   const [nextStepRefreshing, setNextStepRefreshing] = useState(false);
   const [findings, setFindings] = useState<CaseFindingsResponse | null>(null);
+  const [findingEvidenceMetadata, setFindingEvidenceMetadata] = useState<
+    BeginnerEvidenceMetadata[]
+  >([]);
   const [findingsLoading, setFindingsLoading] = useState(true);
   const [findingsError, setFindingsError] = useState<string | null>(null);
   const [dossier, setDossier] = useState<CaseDossierResponse | null>(null);
@@ -303,6 +308,7 @@ function AIInvestigationConsole() {
   const actionApprovalGeneration = useRef(0);
   const nextStepRefreshGeneration = useRef(0);
   const missionReadGeneration = useRef(0);
+  const findingsReadGeneration = useRef(0);
   const historyReadGeneration = useRef(0);
   const attachmentReadGeneration = useRef(0);
   const confirmationReadGeneration = useRef(0);
@@ -461,15 +467,63 @@ function AIInvestigationConsole() {
 
   const refreshFindings = async (
     generation = requestGeneration.current,
-    targetCaseId = caseId
+    targetCaseId = caseId,
+    fallbackKey: I18nKey = "console.findings.refreshFailed"
   ) => {
-    const payload = await getCaseFindings(targetCaseId);
-    if (requestGeneration.current !== generation) {
-      return null;
+    const readGeneration = findingsReadGeneration.current + 1;
+    findingsReadGeneration.current = readGeneration;
+    const fence = readFence(targetCaseId, generation, readGeneration);
+    const isCurrentFindingsRead = () =>
+      isCurrentReadFence(
+        fence,
+        activeCaseRef.current,
+        requestGeneration.current,
+        findingsReadGeneration.current
+      );
+    if (isCurrentFindingsRead()) {
+      setFindingsLoading(true);
     }
-    setFindings(payload);
-    setFindingsError(null);
-    return payload;
+    try {
+      const [findingsResult, evidenceResult] = await Promise.allSettled([
+        getCaseFindings(targetCaseId),
+        getCaseEvidence(targetCaseId)
+      ]);
+      if (!isCurrentFindingsRead()) {
+        return null;
+      }
+      if (findingsResult.status === "rejected") {
+        throw findingsResult.reason;
+      }
+      const payload = assertCaseIdentity(findingsResult.value, targetCaseId);
+      setFindings(payload);
+      const evidenceItems =
+        evidenceResult.status === "fulfilled" ? evidenceResult.value.evidence : [];
+      const evidenceAuthorityValid = evidenceItems.every(
+        (item) => item.case_id === targetCaseId
+      );
+      setFindingEvidenceMetadata(
+        evidenceResult.status === "fulfilled" && evidenceAuthorityValid
+          ? evidenceItems.map((item) => ({
+              case_id: item.case_id,
+              evidence_id: item.evidence_id,
+              original_filename: item.original_filename
+            }))
+          : []
+      );
+      setFindingsError(null);
+      return payload;
+    } catch (currentError) {
+      if (isCurrentFindingsRead()) {
+        setFindingsError(
+          currentError instanceof Error ? currentError.message : t(fallbackKey)
+        );
+      }
+      return null;
+    } finally {
+      if (isCurrentFindingsRead()) {
+        setFindingsLoading(false);
+      }
+    }
   };
 
   const refreshDossier = async (
@@ -1092,6 +1146,7 @@ function AIInvestigationConsole() {
     requestGeneration.current = generation;
     nextStepRefreshGeneration.current += 1;
     missionReadGeneration.current += 1;
+    findingsReadGeneration.current += 1;
     historyReadGeneration.current += 1;
     attachmentReadGeneration.current += 1;
     confirmationReadGeneration.current += 1;
@@ -1132,6 +1187,7 @@ function AIInvestigationConsole() {
     setMissionError(null);
     setNextStepRefreshing(false);
     setFindings(null);
+    setFindingEvidenceMetadata([]);
     setFindingsLoading(true);
     setFindingsError(null);
     setDossier(null);
@@ -1173,21 +1229,7 @@ function AIInvestigationConsole() {
           setMissionLoading(false);
         }
       });
-    void refreshFindings(generation, caseId)
-      .catch((currentError) => {
-        if (requestGeneration.current === generation) {
-          setFindingsError(
-            currentError instanceof Error
-              ? currentError.message
-              : t("console.findings.loadFailed")
-          );
-        }
-      })
-      .finally(() => {
-        if (requestGeneration.current === generation) {
-          setFindingsLoading(false);
-        }
-      });
+    void refreshFindings(generation, caseId, "console.findings.loadFailed");
     void refreshDossier(generation, caseId)
       .catch((currentError) => {
         if (requestGeneration.current === generation) {
@@ -1285,6 +1327,7 @@ function AIInvestigationConsole() {
 
     return () => {
       historyLoadGeneration.current += 1;
+      findingsReadGeneration.current += 1;
       historyReadyGenerationRef.current = 0;
       historyReadyCaseRef.current = null;
     };
@@ -1541,11 +1584,7 @@ function AIInvestigationConsole() {
         setSelectedTurnId(status.result.turn_id);
         refreshHistoryAfterMutation(generation, caseId);
         refreshMissionAfterMutation(generation, caseId);
-        void refreshFindings(generation, caseId).catch(() => {
-          if (requestGeneration.current === generation) {
-            setFindingsError(t("console.findings.refreshFailed"));
-          }
-        });
+        void refreshFindings(generation, caseId);
         void refreshDossier(generation, caseId).catch(() => {
           if (requestGeneration.current === generation) {
             setDossierError(t("console.dossier.refreshFailed"));
@@ -1610,11 +1649,7 @@ function AIInvestigationConsole() {
       setSelectedTurnId(status.result.turn_id);
       refreshHistoryAfterMutation(generation, caseId);
       refreshMissionAfterMutation(generation, caseId);
-      void refreshFindings(generation, caseId).catch(() => {
-        if (requestGeneration.current === generation) {
-          setFindingsError(t("console.findings.refreshFailed"));
-        }
-      });
+      void refreshFindings(generation, caseId);
       void refreshDossier(generation, caseId).catch(() => {
         if (requestGeneration.current === generation) {
           setDossierError(t("console.dossier.refreshFailed"));
@@ -1767,11 +1802,7 @@ function AIInvestigationConsole() {
       setSelectedTurnId(response.turn_id);
       refreshHistoryAfterMutation(generation, caseId);
       refreshMissionAfterMutation(generation, caseId);
-      void refreshFindings(generation, caseId).catch(() => {
-        if (requestGeneration.current === generation) {
-          setFindingsError(t("console.findings.refreshFailed"));
-        }
-      });
+      void refreshFindings(generation, caseId);
       void refreshDossier(generation, caseId).catch(() => {
         if (requestGeneration.current === generation) {
           setDossierError(t("console.dossier.refreshFailed"));
@@ -2736,6 +2767,9 @@ function AIInvestigationConsole() {
               actionApprovals={actionApprovals}
               confirmationAuthorityState={confirmationAuthorityState}
               actionApprovalAuthorityState={actionApprovalAuthorityState}
+              caseId={caseId}
+              findings={findings}
+              evidenceMetadata={findingEvidenceMetadata}
               latestTurnId={latestTurn?.turn_id ?? null}
               activeRun={activeRun}
               historySummary={historySummary}
@@ -2747,6 +2781,7 @@ function AIInvestigationConsole() {
                 setSelectedTurnId(turnId);
                 openTaskDrawer("overview");
               }}
+              onOpenEvidence={openFindingEvidence}
               onSuggestion={placeInComposer}
               emptyContent={
                 showBeginnerStart ? (
@@ -3396,22 +3431,7 @@ function AIInvestigationConsole() {
             error={findingsError}
             onRefresh={() => {
           const generation = requestGeneration.current;
-          setFindingsLoading(true);
-          void refreshFindings(generation, caseId)
-            .catch((currentError) => {
-              if (requestGeneration.current === generation) {
-                setFindingsError(
-                  currentError instanceof Error
-                    ? currentError.message
-                    : t("console.findings.refreshFailed")
-                );
-              }
-            })
-            .finally(() => {
-              if (requestGeneration.current === generation) {
-                setFindingsLoading(false);
-              }
-            });
+          void refreshFindings(generation, caseId);
             }}
             onOpenEvidence={openFindingEvidence}
           />

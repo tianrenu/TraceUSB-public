@@ -50,6 +50,9 @@ const recoveryPresentationPolicy = await loadTypeScriptPolicy(
 const beginnerTurnPresentationPolicy = await loadTypeScriptPolicy(
   "components/beginnerTurnPresentation.ts"
 );
+const beginnerEvidenceResultPolicy = await loadTypeScriptPolicy(
+  "components/beginnerEvidenceResult.ts"
+);
 
 function rgbFromHex(hex) {
   const value = hex.replace("#", "");
@@ -3915,6 +3918,242 @@ test("beginner Turn presentation is field-derived, fail-closed, and never consum
   assert.match(catalog, /No verifiable material is cited yet/);
   assert.match(catalog, /下一句可以这样问/);
   assert.match(catalog, /A useful next question/);
+});
+
+test("latest Turn presents same-Run verified Findings without upgrading the narrative", () => {
+  const { deriveBeginnerEvidenceResult } = beginnerEvidenceResultPolicy;
+  const policySource = readSource("components/beginnerEvidenceResult.ts");
+  const summarySource = readSource("components/BeginnerEvidenceResultSummary.tsx");
+  const timelineSource = readSource("components/AgentConversationTimeline.tsx");
+  const consoleSource = readPageSource("AIInvestigationConsole.tsx");
+  const catalog = readSource("i18n/catalog.ts");
+  const styles = readSource("styles.css");
+  const empty = {
+    confirmed: [],
+    advisory: [],
+    confirmedOverflow: 0,
+    advisoryOverflow: 0
+  };
+  const finding = (
+    id,
+    {
+      caseId = "CASE-1",
+      runId = "RUN-1",
+      confirmed = false,
+      advisory = true,
+      evidence = ["EV-1"],
+      text = `Finding ${id}`
+    } = {}
+  ) => ({
+    finding_id: id,
+    text,
+    evidence_refs: evidence,
+    confirmed_fact: confirmed,
+    advisory,
+    authority: { case_id: caseId, run_id: runId }
+  });
+  const project = (findings, evidence = []) =>
+    deriveBeginnerEvidenceResult({
+      caseId: "CASE-1",
+      turnCaseId: "CASE-1",
+      runId: "RUN-1",
+      findings: { case_id: "CASE-1", findings },
+      evidence
+    });
+
+  const mixed = project(
+    [
+      finding("F-CONFIRMED", { confirmed: true, advisory: false }),
+      finding("F-ADVISORY")
+    ],
+    [
+      {
+        case_id: "CASE-1",
+        evidence_id: "EV-1",
+        original_filename: "login-events.csv"
+      }
+    ]
+  );
+  assert.deepEqual(mixed, {
+    confirmed: [
+      {
+        findingId: "F-CONFIRMED",
+        text: "Finding F-CONFIRMED",
+        evidence: [{ evidenceId: "EV-1", filename: "login-events.csv" }]
+      }
+    ],
+    advisory: [
+      {
+        findingId: "F-ADVISORY",
+        text: "Finding F-ADVISORY",
+        evidence: [{ evidenceId: "EV-1", filename: "login-events.csv" }]
+      }
+    ],
+    confirmedOverflow: 0,
+    advisoryOverflow: 0
+  });
+
+  assert.deepEqual(
+    deriveBeginnerEvidenceResult({
+      caseId: "CASE-1",
+      turnCaseId: "CASE-2",
+      runId: "RUN-1",
+      findings: { case_id: "CASE-1", findings: [finding("F-1")] },
+      evidence: []
+    }),
+    empty
+  );
+  assert.deepEqual(
+    deriveBeginnerEvidenceResult({
+      caseId: "CASE-1",
+      turnCaseId: "CASE-1",
+      runId: null,
+      findings: { case_id: "CASE-1", findings: [finding("F-1")] },
+      evidence: []
+    }),
+    empty
+  );
+  assert.deepEqual(
+    project([finding("F-CROSS-RUN", { runId: "RUN-2" })]),
+    empty
+  );
+  assert.deepEqual(
+    deriveBeginnerEvidenceResult({
+      caseId: "CASE-1",
+      turnCaseId: "CASE-1",
+      runId: "RUN-1",
+      findings: { case_id: "CASE-2", findings: [] },
+      evidence: []
+    }),
+    empty
+  );
+
+  const invalid = project([
+    finding("F-BOTH", { confirmed: true, advisory: true }),
+    finding("F-NEITHER", { confirmed: false, advisory: false }),
+    finding("F-NO-EVIDENCE", {
+      confirmed: true,
+      advisory: false,
+      evidence: []
+    })
+  ]);
+  assert.deepEqual(invalid, empty);
+
+  const missingEvidenceAuthority = project([
+    finding("F-CONFIRMED", { confirmed: true, advisory: false }),
+    finding("F-ADVISORY")
+  ]);
+  assert.deepEqual(missingEvidenceAuthority, {
+    confirmed: [],
+    advisory: [
+      {
+        findingId: "F-ADVISORY",
+        text: "Finding F-ADVISORY",
+        evidence: []
+      }
+    ],
+    confirmedOverflow: 0,
+    advisoryOverflow: 0
+  });
+
+  assert.deepEqual(
+    project(
+      [finding("F-CROSS-EVIDENCE", { confirmed: true, advisory: false })],
+      [
+        {
+          case_id: "CASE-2",
+          evidence_id: "EV-1",
+          original_filename: "wrong-case.log"
+        }
+      ]
+    ),
+    empty
+  );
+
+  const invalidFilename = project(
+    [finding("F-FALLBACK", { confirmed: true, advisory: false })],
+    [
+      {
+        case_id: "CASE-1",
+        evidence_id: "EV-1",
+        original_filename: "folder\\fallback.log"
+      }
+    ]
+  );
+  assert.deepEqual(invalidFilename.confirmed[0].evidence, [
+    { evidenceId: "EV-1", filename: null }
+  ]);
+
+  const ambiguousNames = project(
+    [
+      finding("F-1", { evidence: ["EV-1", "EV-2", "EV-3"] })
+    ],
+    [
+      { case_id: "CASE-1", evidence_id: "EV-1", original_filename: "first.log" },
+      {
+        case_id: "CASE-1",
+        evidence_id: "EV-1",
+        original_filename: "duplicate.log"
+      },
+      {
+        case_id: "CASE-1",
+        evidence_id: "EV-2",
+        original_filename: "folder\\second.log"
+      },
+      { case_id: "CASE-1", evidence_id: "EV-3", original_filename: "third.log" }
+    ]
+  );
+  assert.deepEqual(
+    ambiguousNames.advisory[0].evidence.map((item) => item.filename),
+    [null, null, "third.log"]
+  );
+
+  const overflow = project(
+    [1, 2, 3, 4].map((index) =>
+      finding(`F-${index}`, {
+        confirmed: true,
+        advisory: false,
+        evidence: [`EV-${index}`]
+      })
+    ),
+    [1, 2, 3, 4].map((index) => ({
+      case_id: "CASE-1",
+      evidence_id: `EV-${index}`,
+      original_filename: `evidence-${index}.log`
+    }))
+  );
+  assert.deepEqual(
+    overflow.confirmed.map((item) => item.findingId),
+    ["F-1", "F-2", "F-3"]
+  );
+  assert.equal(overflow.confirmedOverflow, 1);
+
+  const exactLongText = "x".repeat(4000);
+  assert.equal(project([finding("F-LONG", { text: exactLongText })]).advisory[0].text, exactLongText);
+  assert.deepEqual(project([finding("F-TOO-LONG", { text: `${exactLongText}x` })]), empty);
+
+  assert.doesNotMatch(policySource, /assistant_message|next_suggestions|tool_calls/);
+  assert.doesNotMatch(policySource, /stored_abs_path|stored_rel_path|sha256/);
+  assert.match(timelineSource, /deriveBeginnerTurnPresentation\(turn\)/);
+  assert.match(timelineSource, /turnCaseId:\s*turn\.case_id/);
+  assert.match(timelineSource, /runId:\s*turn\.runtime_context\?\.run_id/);
+  assert.match(timelineSource, /isLatest && \([\s\S]{0,160}<BeginnerEvidenceResultSummary/);
+  assert.match(summarySource, /onOpenEvidence\(evidence\.evidenceId\)/);
+  assert.doesNotMatch(summarySource, /submit\(|sendAgentChat|fetch\(/);
+  assert.doesNotMatch(summarySource, /stored_abs_path|stored_rel_path|sha256|claim_id|tool_call_id/);
+  assert.match(consoleSource, /getCaseEvidence\(targetCaseId\)/);
+  assert.match(consoleSource, /Promise\.allSettled/);
+  assert.match(consoleSource, /item\.case_id === targetCaseId/);
+  assert.match(consoleSource, /evidenceAuthorityValid/);
+  assert.match(consoleSource, /findingsReadGeneration/);
+  assert.match(consoleSource, /isCurrentReadFence/);
+  assert.match(consoleSource, /setFindingEvidenceMetadata\(\[\]\)/);
+  assert.match(consoleSource, /onOpenEvidence=\{openFindingEvidence\}/);
+  assert.match(catalog, /"console\.evidenceResult\.title": "本轮核验结果"/);
+  assert.match(catalog, /"console\.evidenceResult\.title": "Verified results from this turn"/);
+  assert.match(styles, /\.console-beginner-evidence-result/);
+  assert.match(styles, /\.console-evidence-result-group\.is-confirmed/);
+  assert.match(styles, /\.console-evidence-result-group\.is-advisory/);
 });
 
 test("investigation next-step strip stays single-action, bilingual, and side-effect free", () => {

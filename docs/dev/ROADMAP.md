@@ -1,22 +1,30 @@
 # TraceUSB 开发路线图
 
 <!-- traceusb:runtime_tool_boundary exact=42 -->
-<!-- traceusb:latest_completed_slice id=beginner-first-result-understanding-v1 -->
+<!-- traceusb:latest_completed_slice id=beginner-evidence-backed-result-summary-v1 -->
 
 本文档用于记录 TraceUSB 的未来目标和优先级。它不是验收矩阵；已实现能力、测试证据和 release 证据以 `docs/design/22_P0_STATUS_MATRIX.md` 为准。当前位置和最近验证以 `docs/dev/CURRENT_STATE.md` 为准。
 
 ## 1. 更新时间
 
 * 更新时间：`2026-08-24 +08:00`
-* 最新完成切片：`Beginner First Result Understanding v1`。无Turn保持Composer-first，有Turn/active Run/loading/
+* 最新完成切片：`Beginner Evidence-Backed Result Summary v1`。latest Turn默认面只关联current-Case exact same-Run
+  item-level Findings，并把confirmed/advisory分成“材料支持的判断 / 还不能确认”；Turn narrative继续advisory。
+  Evidence filename复用existing Case Evidence read API；item Case错配、读取失败或未解析ref时confirmed fail closed，
+  missing/path-like/duplicate filename回退普通材料；默认不显示opaque ID、
+  path或SHA256，filename一次点击打开Artifact Viewer。frontend=`176 + 6 passed`、build/bundle=`pass`，Console=
+  `490278 bytes`、Timeline=`20126 bytes`、largest=`498237 bytes`；backend=`44 passed / 1 warning`。双语双视口
+  Browser直接看到`1 confirmed + 1 advisory + bulletin.txt`、无overflow、fresh console=`0/0`，前后
+  Audit/Run/ToolCall/Evidence/Command/Attachment=`6/1/3/1/0/0`不变。未调用provider/Claude Code，尚未push/remote CI。
+* 当前新手体验恢复点：继续用真实Browser审计Evidence-backed正常结果后的行动闭环，优先验证“下一步是否足够具体、
+  用户能否直接补充所需材料并继续”，避免重复CTA或要求理解内部Tool/Claim术语。继续保持no-auto-send、
+  no-auto-Command、Evidence Gate、Case fencing、exact 42与Turn narrative advisory边界。
+* 前一完成切片：`Beginner First Result Understanding v1`。无Turn保持Composer-first，有Turn/active Run/loading/
   pending decision切换为result-first且Composer不再覆盖；0 Evidence、Turn record与blocker使用普通语言，closed
   blocker code映射，backend raw suggestion退出默认面，fixed追问只填不发送。空态和completed状态均只有1个当前
   材料CTA。frontend=`175 + 6 passed`、build/bundle=`pass`，Console=`488444 bytes`、largest=`498237 bytes`；
   backend=`43 passed / 1 warning`。双语双视口Browser中assistant进入首屏、无横向溢出、fresh console=`0/0`，
   follow-up前后Audit/Run/ToolCall/Evidence/Command不变。未调用provider/Claude Code，尚未push/remote CI。
-* 当前新手体验恢复点：建立含至少1条repository-owned synthetic Evidence的provider-free completed Turn，验证新手
-  能否从默认面理解“哪条材料支持哪条判断、哪些仍只是建议、下一步怎样继续”，并检查confirmed/advisory正常结果
-  而非只覆盖0 Evidence blocker。继续保持single CTA、no-auto-send、Evidence Gate、Case fencing与exact 42。
 * 前一完成切片：`Beginner Recovery and Trust Language v1`。默认首屏使用不弱化风险的普通语言Action Policy、
   结论依据与AI建议边界；History/First-Run/Mission read failure只显示closed diagnostic及only-read恢复。blocker
   single CTA直接显示并聚焦首项原因，技术工作台渐进披露；Case authority失败不再误写“没有案件”，并禁用继续/
@@ -473,6 +481,7 @@
 | P1 | Advisory Graph invalidation reconciliation v1 | done | `reconcile_case_runtime_graph()`、confirmed→advisory fail-fast、full authority/state revalidation、owned projection deletion、ambiguous edge preservation、deterministic Audit、mirror repair、replay/concurrency 与 sync/async callback 已完成；focused `39 passed`、backend full `1357 passed, 1 warning`、UI `104 passed`、frontend build、embedded portable rebuild/smoke 与静态 Gates 均通过。 |
 | P1 | Runtime staged attachment batch Import v1 | done | `evidence_import_staged_batch`、15-tool manifest、1–8 unique handles、256 MiB bound、preflight/partial/unknown、per-item Audit、single compatibility、unknown replay no retry 已实现；focused/contracts `223 passed, 1 warning`、backend full `1368 passed, 1 warning`、UI/build/static、pinned/live/packaged与embedded portable Gates均通过。 |
 | P1 | Conversation Attachment Intake UX v1 | done source/local synthetic + remote PR PASS | Console支持clipboard file/image、普通文本paste、Drag & Drop、multiple picker、2-concurrent queue、8 files/256 MiB、partial failure与explicit Archive/Bundle/Ruleset ZIP intent；复用既有attachment/upload-bundle authority，pending时阻止Send。UI=`165`、case-fencing=`4`、build/bundle、backend=`13+33`与双语双视口Browser QA通过；PR `#4` run=`32640441729`全绿并merge=`e8fb112`。OS file drag browser E2E仍pending。 |
+| P1 | Beginner Evidence-Backed Result Summary v1 | done source/local synthetic | latest Turn默认展示same-Case/same-Run item-level confirmed与advisory Findings，Turn narrative仍advisory；existing Evidence API提供filename，invalid/duplicate filename fail closed，opaque authority保留在技术详情。UI=`176+6`、build/bundle、backend=`44 passed / 1 warning`及双语双视口Browser QA通过；no provider/Command/auto-action，未push/remote CI。 |
 | P1 | Investigation Next Step Strip v1 | done source/local synthetic | 默认展示current phase、唯一下一步与single CTA；Case/error/unknown/decision/Run/material/blocker/delivery deterministic fail closed，CSS computed order、stable live region/focus、chat/nested Run/poll/decision Case fencing、latest-read epoch与mutation loading ownership均已修复。UI=`173+6`、build/bundle、backend=`43 passed / 1 warning`及双语双视口Browser QA通过；未调用provider/Command，未push/remote CI。 |
 | P1 | Runtime conversational confirmation v1 | done | `confirmation_request/confirmation_status_read`、case-local resolve API、AI Console cards、cross-Run barrier/continuation、exact 17-tool contract与write-lock authority复核已完成；focused/full backend、UI/static、pinned/live/packaged、embedded portable与source hash Gates均通过。 |
 | P1 | Runtime Case Evidence Bundle Export v1 | done | `case_evidence_bundle_generate`、strict EmptyInput、Runtime-only pre-write bounds、3 ArtifactRefs、manifest-only Raw Evidence、snapshot/replay/unknown与exact 18-tool contracts已实现；focused/full/UI/static、pinned/live/packaged、embedded portable、strict hygiene与source hash Gates均通过。 |

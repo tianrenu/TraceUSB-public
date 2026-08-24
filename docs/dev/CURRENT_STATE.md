@@ -1,4 +1,30 @@
-<!-- traceusb:latest_completed_slice id=beginner-first-result-understanding-v1 -->
+<!-- traceusb:latest_completed_slice id=beginner-evidence-backed-result-summary-v1 -->
+
+## 2026-08-24 Beginner Evidence-Backed Result Summary v1（completed source/local synthetic）
+
+AI Investigation Console已关闭“confirmed Finding存在但默认结果仍只显示整轮advisory”的新手理解缺陷。latest Turn
+现在只消费current-Case、exact same-Run的item-level Findings，并明确分成“材料支持的判断”和“还不能确认”；
+Turn narrative本身仍永久保持advisory，不从自由文本或同Run confirmed Claim反推整轮已确认。
+
+Evidence标签复用existing current-Case Evidence read API，item必须再次匹配current Case后才把
+`evidence_id/original_filename`带入presentation；Evidence读取失败、item Case错配或Finding ref无法解析时confirmed
+默认投影fail closed，missing/path-like/duplicate/过长filename则回退普通“材料”。默认面不暴露Evidence/Claim/Run/ToolCall ID、
+absolute path或SHA256；filename一次点击复用Artifact Viewer。Findings+Evidence组合读取有Case/lifecycle/same-Case
+latest-read fence，cross-Case/cross-Run/缺少Runtime Run identity全部返回空投影。未新增API、Tool、DB或自动动作。
+
+验证：frontend UI-state=`176 passed`、case-fencing=`6 passed`、build/bundle=`pass`，Console=`490278 bytes`、
+Timeline=`20126 bytes`、largest vendor=`498237 bytes`；backend direct=`44 passed / 1 warning`。Browser fixture包含
+`1 Evidence + 1 confirmed + 1 advisory`，zh-CN/en-US、1280×720/390×844均直接显示两类判断与`bulletin.txt`，
+no horizontal overflow、fresh console=`0/0`；默认filename一次点击打开Artifact Viewer。前后
+Audit/Run/ToolCall/Evidence/Command/Attachment=`6/1/3/1/0/0`不变。ignored evidence=`build/browser-qa/
+beginner-evidence-backed-result-final-20260824T033717Z/browser-qa.json`。compileall、docs governance与diff check通过。
+
+本切片未调用MiniMax/provider、Claude Code，未发送Chat、执行Command、上传或新增领域mutation，尚未push/remote
+CI/merge；只证明source/local synthetic UX，不代表全部简单调查、真实客户、physical cross-host、code signing、
+public binary或release acceptance。主Backend恢复后继续真实Browser小白路径，下一优先审计Evidence-backed正常结果
+之后的“下一步是否具体、是否能直接补充所需材料并继续”闭环；不新增第43个Tool。
+
+---
 
 ## 2026-08-24 Beginner First Result Understanding v1（completed source/local synthetic）
 

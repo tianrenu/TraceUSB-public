@@ -15,7 +15,8 @@ import type {
   AgentFailureGuidance,
   AgentRunAccepted,
   AgentRunHistoryResponse,
-  AgentRunStatus
+  AgentRunStatus,
+  CaseFindingsResponse
 } from "../api/client";
 import { useI18n } from "../i18n/I18nContext";
 import type { I18nKey } from "../i18n/catalog";
@@ -24,6 +25,11 @@ import RuntimeFailureGuidance from "./RuntimeFailureGuidance";
 import SafeReadErrorNotice from "./SafeReadErrorNotice";
 import SafeMarkdown from "./SafeMarkdown";
 import { deriveBeginnerTurnPresentation } from "./beginnerTurnPresentation";
+import BeginnerEvidenceResultSummary from "./BeginnerEvidenceResultSummary";
+import {
+  deriveBeginnerEvidenceResult,
+  type BeginnerEvidenceMetadata
+} from "./beginnerEvidenceResult";
 
 type ActiveRun = AgentRunAccepted | AgentRunStatus;
 
@@ -33,6 +39,9 @@ interface AgentConversationTimelineProps {
   actionApprovals: ActionApproval[];
   confirmationAuthorityState: "loading" | "available" | "degraded";
   actionApprovalAuthorityState: "loading" | "available" | "degraded";
+  caseId: string;
+  findings: CaseFindingsResponse | null;
+  evidenceMetadata: BeginnerEvidenceMetadata[];
   latestTurnId: string | null;
   activeRun: ActiveRun | null;
   historySummary: AgentRunHistoryResponse | null;
@@ -41,6 +50,7 @@ interface AgentConversationTimelineProps {
   historyRetrying: boolean;
   onRetryHistory: () => void;
   onSelectTurn: (turnId: string) => void;
+  onOpenEvidence: (evidenceId: string) => void;
   onSuggestion: (suggestion: string) => void;
   emptyContent: ReactNode;
 }
@@ -126,6 +136,9 @@ export default function AgentConversationTimeline({
   actionApprovals,
   confirmationAuthorityState,
   actionApprovalAuthorityState,
+  caseId,
+  findings,
+  evidenceMetadata,
   latestTurnId,
   activeRun,
   historySummary,
@@ -134,6 +147,7 @@ export default function AgentConversationTimeline({
   historyRetrying,
   onRetryHistory,
   onSelectTurn,
+  onOpenEvidence,
   onSuggestion,
   emptyContent
 }: AgentConversationTimelineProps) {
@@ -251,6 +265,13 @@ export default function AgentConversationTimeline({
           {chronologicalTurns.map((turn) => {
             const isLatest = turn.turn_id === latestTurnId;
             const presentation = deriveBeginnerTurnPresentation(turn);
+            const evidenceResult = deriveBeginnerEvidenceResult({
+              caseId,
+              turnCaseId: turn.case_id,
+              runId: turn.runtime_context?.run_id,
+              findings,
+              evidence: evidenceMetadata
+            });
             const beginnerConfirmed = presentation.trust === "confirmed";
             return (
               <article
@@ -277,6 +298,12 @@ export default function AgentConversationTimeline({
                   <SafeMarkdown value={turn.assistant_message} className="console-assistant-markdown" />
                   {turn.failure_guidance && (
                     <RuntimeFailureGuidance guidance={turn.failure_guidance} />
+                  )}
+                  {isLatest && (
+                    <BeginnerEvidenceResultSummary
+                      presentation={evidenceResult}
+                      onOpenEvidence={onOpenEvidence}
+                    />
                   )}
                   <AgentActivityGroup
                     turn={turn}
