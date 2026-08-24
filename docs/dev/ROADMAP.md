@@ -1,14 +1,27 @@
 # TraceUSB 开发路线图
 
 <!-- traceusb:runtime_tool_boundary exact=42 -->
-<!-- traceusb:latest_completed_slice id=beginner-result-continuation-v1 -->
+<!-- traceusb:latest_completed_slice id=beginner-blocker-continuation-v1 -->
 
 本文档用于记录 TraceUSB 的未来目标和优先级。它不是验收矩阵；已实现能力、测试证据和 release 证据以 `docs/design/22_P0_STATUS_MATRIX.md` 为准。当前位置和最近验证以 `docs/dev/CURRENT_STATE.md` 为准。
 
 ## 1. 更新时间
 
 * 更新时间：`2026-08-24 +08:00`
-* 最新完成切片：`Beginner Result Continuation v1`。latest Turn exact same-Run仍有advisory且本次selection为空时，
+* 最新完成切片：`Beginner Blocker Continuation v1`。current-Case Mission仅在exact `task_blocker +
+  waiting_customer + task_id`时显示`补充此项材料 / 暂时拿不到`；generic blocked/authorization/unknown不靠文本
+  猜测。两动作只复用existing file picker或幂等追加Composer fixed draft，不自动send/resume，且Drawer关闭完成后
+  正确聚焦Composer。post-diff P1 remediation补齐Mission read-epoch/loading/error stale fail closed、Composer full
+  原样保留与跨语言幂等，并让eligible blocker使用bounded copy。frontend=`177 + 6 passed`、build/bundle=`pass`，
+  Console=`497879 bytes`、Details=`2647 bytes`、
+  largest=`498237 bytes`；backend direct/exact42/docs=`18 + 1 + 20 passed`。production Task fixture正负路径、双语双
+  视口Browser matrix=`4/4`且无overflow；defer/cancel零mutation，单次synthetic staging只使Audit/Attachment各+1，
+  Task/Mission blocker保留，Run/ToolCall/Evidence/Command为0；remediation Browser再证明16000字符不截断/不打开picker、
+  cross-locale只1份说明、Mission loading/error不显示CTA且POST=0。未调用provider/Claude Code，尚未push/remote CI。
+* 当前新手体验恢复点：审计材料加入message-scoped selection后，blocker卡是否应原地显示“材料已加入但尚未核验”
+  并将CTA切换为`回到输入框`；只消费current `turnMaterials`，不得本地解除Mission blocker或自动发送。Turn-only
+  `customer_input_required`当前没有production Tool自然生成证据，不得用测试注入冒充真实产品路径。
+* 前一完成切片：`Beginner Result Continuation v1`。latest Turn exact same-Run仍有advisory且本次selection为空时，
   next-step直接显示具体补料维度与唯一`添加材料`；材料加入message-scoped selection后改为`回到输入框`并明确只有
   显式发送才会重新核验。历史staged attachment不再假ready，而是直达Drawer Case材料选择区；审计后同时补齐
   Findings读取fail-closed、blocker优先、单材料入口与fresh/no-Turn三步面。frontend=`176 + 6 passed`、build/bundle=
@@ -16,9 +29,6 @@
   Runtime config/exact 42=`10 + 1 passed`。四态双语双视口Browser matrix=`16/16`、focus=`4/4`、console=`0/0`、无
   overflow；两次隔离fixture staging均只使Audit/Attachment各+1，Run/ToolCall/Evidence/Command不变，Chat/Command
   POST=`0/0`。未调用provider/Claude Code，尚未push/remote CI。
-* 当前新手体验恢复点：构造并审计真实`customer_input_required`/Mission blocker，验证用户能否在blocker/result附近
-  直接补充所需材料，或选择“暂时拿不到”并保留限制后继续；随后独立评估把显式粘贴文字保存为Evidence。不得自动
-  解除blocker、发送Chat或新增第43个Tool。
 * 前一完成切片：`Beginner Evidence-Backed Result Summary v1`。latest Turn默认面只关联current-Case exact same-Run
   item-level Findings，并把confirmed/advisory分成“材料支持的判断 / 还不能确认”；Turn narrative继续advisory。
   Evidence filename复用existing Case Evidence read API；item Case错配、读取失败或未解析ref时confirmed fail closed，

@@ -4208,6 +4208,15 @@ body {
     flex-direction: column;
   }
 
+  .console-current-blocker-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .console-current-blocker-actions .ant-btn {
+    width: 100%;
+  }
+
   .investigation-console .console-composer {
     bottom: 6px;
     margin-top: 12px;
@@ -5002,6 +5011,27 @@ body {
 .console-current-blocker h5.ant-typography,
 .console-current-blocker p.ant-typography {
   margin: 0;
+}
+
+.console-current-blocker-continuation {
+  display: grid;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #efd18e;
+}
+
+.console-current-blocker-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.console-current-blocker-actions .ant-btn {
+  height: auto;
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
 
 .console-policy-technical-details {

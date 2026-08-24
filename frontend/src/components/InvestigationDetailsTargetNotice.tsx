@@ -1,6 +1,7 @@
 import { Alert, Button, Tag, Typography } from "antd";
 import type { MissionBlocker } from "../api/client";
 import { useI18n } from "../i18n/I18nContext";
+import { deriveBeginnerBlockerContinuation } from "./beginnerBlockerContinuation";
 
 export type InvestigationDetailsTarget =
   | "overview"
@@ -15,13 +16,17 @@ interface InvestigationDetailsTargetNoticeProps {
   blockers: MissionBlocker[];
   onRefresh: () => void;
   refreshing: boolean;
+  onAddBlockerMaterials: (taskId: string) => void;
+  onDeferBlockerMaterials: (taskId: string) => void;
 }
 
 export default function InvestigationDetailsTargetNotice({
   target,
   blockers,
   onRefresh,
-  refreshing
+  refreshing,
+  onAddBlockerMaterials,
+  onDeferBlockerMaterials
 }: InvestigationDetailsTargetNoticeProps) {
   const { t } = useI18n();
   if (target === "overview" || target === "materials") {
@@ -44,6 +49,13 @@ export default function InvestigationDetailsTargetNotice({
         />
       );
     }
+    const continuation = deriveBeginnerBlockerContinuation(blocker);
+    const blockerTitle = continuation
+      ? continuation.title || t("console.detailsTarget.blockerFallbackTitle")
+      : blocker.title || t("console.detailsTarget.blockerFallbackTitle");
+    const blockerMessage = continuation
+      ? continuation.message || t("console.detailsTarget.blockerFallbackDescription")
+      : blocker.message || t("console.detailsTarget.blockerFallbackDescription");
     return (
       <section className="console-current-blocker" aria-label={t("console.detailsTarget.blockerLabel")}>
         <div className="console-current-blocker-heading">
@@ -52,7 +64,7 @@ export default function InvestigationDetailsTargetNotice({
               {t("console.detailsTarget.blockerEyebrow")}
             </Typography.Text>
             <Typography.Title level={5}>
-              {blocker.title || t("console.detailsTarget.blockerFallbackTitle")}
+              {blockerTitle}
             </Typography.Title>
           </div>
           {blockers.length > 1 ? (
@@ -63,12 +75,28 @@ export default function InvestigationDetailsTargetNotice({
             </Tag>
           ) : null}
         </div>
-        <Typography.Paragraph>
-          {blocker.message || t("console.detailsTarget.blockerFallbackDescription")}
-        </Typography.Paragraph>
+        <Typography.Paragraph>{blockerMessage}</Typography.Paragraph>
         <Typography.Text type="secondary">
           {t("console.detailsTarget.blockerBoundary")}
         </Typography.Text>
+        {continuation ? (
+          <div className="console-current-blocker-continuation">
+            <Typography.Text type="secondary">
+              {t("console.detailsTarget.blockerContinuationBoundary")}
+            </Typography.Text>
+            <div className="console-current-blocker-actions">
+              <Button
+                type="primary"
+                onClick={() => onAddBlockerMaterials(continuation.taskId)}
+              >
+                {t("console.detailsTarget.blockerAddMaterials")}
+              </Button>
+              <Button onClick={() => onDeferBlockerMaterials(continuation.taskId)}>
+                {t("console.detailsTarget.blockerDeferMaterials")}
+              </Button>
+            </div>
+          </div>
+        ) : null}
       </section>
     );
   }

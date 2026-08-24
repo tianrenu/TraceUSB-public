@@ -376,6 +376,7 @@ Markdown/DOCX/PDF Final Report 的 `Response Guidance / 处置建议` 章节。�
 * [121_BEGINNER_FIRST_RESULT_UNDERSTANDING_V1.md](121_BEGINNER_FIRST_RESULT_UNDERSTANDING_V1.md)：首个有效Turn的conversation-first布局、field-derived人话投影、single材料CTA与no-auto-send追问契约
 * [122_BEGINNER_EVIDENCE_BACKED_RESULT_SUMMARY_V1.md](122_BEGINNER_EVIDENCE_BACKED_RESULT_SUMMARY_V1.md)：latest Turn同Run item-level confirmed/advisory分栏、Evidence filename人话追溯与Turn narrative不升级契约
 * [123_BEGINNER_RESULT_CONTINUATION_V1.md](123_BEGINNER_RESULT_CONTINUATION_V1.md)：same-Run待复核结果到message-scoped补料、显式继续与历史staged材料不假ready契约
+* [124_BEGINNER_BLOCKER_CONTINUATION_V1.md](124_BEGINNER_BLOCKER_CONTINUATION_V1.md)：current-Case waiting_customer blocker近端补料/暂缺分叉、closed authority与no-auto-send/no-auto-resume契约
 
 ---
 

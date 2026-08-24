@@ -51,6 +51,7 @@ import {
   type CaseDossierResponse,
   type CaseFindingsResponse,
   type CaseMissionResponse,
+  type MissionBlocker,
   type StagedAttachment
 } from "../api/client";
 import ArtifactViewerDrawer from "../components/ArtifactViewerDrawer";
@@ -69,6 +70,10 @@ import {
 } from "../components/investigationNextStep";
 import InvestigationNextStepStrip from "../components/InvestigationNextStepStrip";
 import { deriveActionPolicyPresentation } from "../components/actionPolicyPresentation";
+import {
+  appendBoundedComposerInstruction,
+  deriveBeginnerBlockerContinuation
+} from "../components/beginnerBlockerContinuation";
 import CaseSituationBar from "../components/CaseSituationBar";
 import type {
   AttachmentUploadItem,
@@ -81,7 +86,7 @@ import SafeReadErrorNotice from "../components/SafeReadErrorNotice";
 import SafeMarkdown from "../components/SafeMarkdown";
 import type { InvestigationDetailsTarget } from "../components/InvestigationDetailsTargetNotice";
 import { useI18n } from "../i18n/I18nContext";
-import type { I18nKey } from "../i18n/catalog";
+import { CATALOGS, SUPPORTED_LOCALES, type I18nKey } from "../i18n/catalog";
 import {
   localizeHandoffAction,
   localizeHandoffReason
@@ -324,6 +329,7 @@ function AIInvestigationConsole() {
   const evidenceBundleUploadActiveRef = useRef(false);
   const attachmentUploadSequenceRef = useRef(0);
   const attachmentDragDepthRef = useRef(0);
+  const focusComposerAfterDrawerCloseRef = useRef<I18nKey | null>(null);
   const objectivePrefillCaseRef = useRef<string | null>(null);
   const runStreamRef = useRef<HTMLElement | null>(null);
   const detailsTargetRef = useRef<HTMLDivElement | null>(null);
@@ -586,6 +592,31 @@ function AIInvestigationConsole() {
     setInput(suggestion);
     setInputRequired(false);
     focusComposer("console.beginner.composerReady");
+  };
+
+  const appendComposerInstruction = (instruction: string) => {
+    setInput((current) => {
+      const separator = current.trim() ? "\n" : "";
+      return `${current}${separator}${instruction}`.slice(0, MAX_COMPOSER_DRAFT_LENGTH);
+    });
+    setInputRequired(false);
+  };
+
+  const prepareBlockerComposerInstruction = (key: I18nKey) => {
+    const instruction = t(key);
+    const projection = appendBoundedComposerInstruction(
+      input,
+      instruction,
+      SUPPORTED_LOCALES.map((locale) => CATALOGS[locale][key]),
+      MAX_COMPOSER_DRAFT_LENGTH
+    );
+    if (projection.status === "appended") {
+      setInput(projection.value);
+    }
+    if (projection.status !== "full") {
+      setInputRequired(false);
+    }
+    return projection.status;
   };
 
   useEffect(() => {
@@ -1118,6 +1149,7 @@ function AIInvestigationConsole() {
   };
 
   const openTaskDrawer = (target: InvestigationDetailsTarget = "overview") => {
+    focusComposerAfterDrawerCloseRef.current = null;
     setDetailsTarget(target);
     setDrawerTechnicalOpen(
       target === "overview" ||
@@ -1126,6 +1158,68 @@ function AIInvestigationConsole() {
         target === "delivery"
     );
     setTaskDrawerOpen(true);
+  };
+
+  const blockerContinuationReadGeneration =
+    mission?.case_id === caseId &&
+    !missionLoading &&
+    !missionError &&
+    !nextStepRefreshing
+      ? missionReadGeneration.current
+      : null;
+
+  const currentMaterialBlocker = (
+    taskId: string
+  ): ReturnType<typeof deriveBeginnerBlockerContinuation> => {
+    const targetCaseId = caseId;
+    if (
+      !targetCaseId ||
+      blockerContinuationReadGeneration === null ||
+      missionReadGeneration.current !== blockerContinuationReadGeneration ||
+      missionLoading ||
+      Boolean(missionError) ||
+      nextStepRefreshing ||
+      activeCaseRef.current !== targetCaseId ||
+      mission?.case_id !== targetCaseId
+    ) {
+      return null;
+    }
+    const blocker = mission.blockers.find(
+      (candidate: MissionBlocker) => candidate.task_id === taskId
+    );
+    return deriveBeginnerBlockerContinuation(blocker);
+  };
+
+  const addCurrentBlockerMaterials = (taskId: string) => {
+    if (!currentMaterialBlocker(taskId)) {
+      return;
+    }
+    const instructionStatus = prepareBlockerComposerInstruction(
+      "console.detailsTarget.blockerAddDraft"
+    );
+    if (instructionStatus === "full") {
+      focusComposerAfterDrawerCloseRef.current =
+        "console.detailsTarget.blockerDraftFull";
+      setTaskDrawerOpen(false);
+      return;
+    }
+    setTaskDrawerOpen(false);
+    attachmentInputRef.current?.click();
+  };
+
+  const deferCurrentBlockerMaterials = (taskId: string) => {
+    const blocker = currentMaterialBlocker(taskId);
+    if (!blocker) {
+      return;
+    }
+    const instructionStatus = prepareBlockerComposerInstruction(
+      "console.detailsTarget.blockerDeferDraft"
+    );
+    focusComposerAfterDrawerCloseRef.current =
+      instructionStatus === "full"
+        ? "console.detailsTarget.blockerDraftFull"
+        : "console.detailsTarget.blockerDeferPrepared";
+    setTaskDrawerOpen(false);
   };
 
   const handleNextStepAction = (action: InvestigationNextStepAction) => {
@@ -1197,6 +1291,7 @@ function AIInvestigationConsole() {
     setTurns([]);
     setSelectedTurnId(null);
     setActiveRun(null);
+    focusComposerAfterDrawerCloseRef.current = null;
     setTaskDrawerOpen(false);
     setDetailsTarget("overview");
     setDrawerTechnicalOpen(false);
@@ -2062,14 +2157,6 @@ function AIInvestigationConsole() {
     messageApi.info(t("console.run.retryPrepared"));
   };
 
-  const appendAttachmentInstruction = (instruction: string) => {
-    setInput((current) => {
-      const separator = current.trim() ? "\n" : "";
-      return `${current}${separator}${instruction}`.slice(0, MAX_COMPOSER_DRAFT_LENGTH);
-    });
-    setInputRequired(false);
-  };
-
   const pumpAttachmentUploads = () => {
     while (
       activeAttachmentUploadCountRef.current < MAX_CONCURRENT_ATTACHMENT_UPLOADS &&
@@ -2125,7 +2212,7 @@ function AIInvestigationConsole() {
                 }))
               )
             );
-            appendAttachmentInstruction(
+            appendComposerInstruction(
               t("console.attachment.bundleDraft", {
                 filename: item.file.name,
                 count: bundle.imported.length,
@@ -2159,13 +2246,13 @@ function AIInvestigationConsole() {
               setInputRequired(false);
             }
             if (item.zipIntent === "archive") {
-              appendAttachmentInstruction(
+              appendComposerInstruction(
                 t("console.attachment.zipArchiveDraft", {
                   filename: staged.original_filename
                 })
               );
             } else if (item.zipIntent === "yara_ruleset") {
-              appendAttachmentInstruction(
+              appendComposerInstruction(
                 t("console.attachment.zipRulesetDraft", {
                   filename: staged.original_filename
                 })
@@ -2841,6 +2928,11 @@ function AIInvestigationConsole() {
           onClose={() => setTaskDrawerOpen(false)}
           afterOpenChange={(open) => {
             if (!open) {
+              const noticeKey = focusComposerAfterDrawerCloseRef.current;
+              focusComposerAfterDrawerCloseRef.current = null;
+              if (noticeKey) {
+                focusComposer(noticeKey);
+              }
               return;
             }
             window.requestAnimationFrame(() => {
@@ -2878,9 +2970,16 @@ function AIInvestigationConsole() {
               <Suspense fallback={null}>
                 <LazyInvestigationDetailsTargetNotice
                   target={detailsTarget}
-                  blockers={mission?.case_id === caseId ? mission.blockers : []}
+                  blockers={
+                    blockerContinuationReadGeneration !== null &&
+                    mission?.case_id === caseId
+                      ? mission.blockers
+                      : []
+                  }
                   onRefresh={() => void refreshNextStepProjections()}
                   refreshing={nextStepRefreshing}
+                  onAddBlockerMaterials={addCurrentBlockerMaterials}
+                  onDeferBlockerMaterials={deferCurrentBlockerMaterials}
                 />
               </Suspense>
             </div>

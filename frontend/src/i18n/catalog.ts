@@ -385,6 +385,18 @@ const zhCN = {
   "console.detailsTarget.blockerRemaining": "另有 {count} 项",
   "console.detailsTarget.blockerBoundary":
     "这是调查流程中的待处理信息，不是事件结论；补充资料后仍需重新核验。",
+  "console.detailsTarget.blockerContinuationBoundary":
+    "这里只会选择材料或把说明放入输入框；不会自动发送或解除当前 blocker。选择材料后，仍需由你明确发送给 AI 重新核验。",
+  "console.detailsTarget.blockerAddMaterials": "补充此项材料",
+  "console.detailsTarget.blockerDeferMaterials": "暂时拿不到",
+  "console.detailsTarget.blockerAddDraft":
+    "我正在为当前待补项添加材料。请只核验本次材料是否满足当前缺口；上传本身不会解除 blocker。",
+  "console.detailsTarget.blockerDeferDraft":
+    "这项材料暂时拿不到。请保留当前 blocker，不要把它视为已解决；先继续不依赖这项材料的检查，并说明这会限制哪些结论。",
+  "console.detailsTarget.blockerDeferPrepared":
+    "暂时拿不到的说明已在输入框中，尚未发送。",
+  "console.detailsTarget.blockerDraftFull":
+    "输入框已满，说明尚未加入。请先缩短草稿，再重试此操作。",
   "console.detailsTarget.blockerUnavailableTitle": "暂时看不到具体缺口",
   "console.detailsTarget.blockerUnavailableDescription":
     "调查状态显示正在等待，但当前没有可安全展示的具体原因。请刷新状态，不要自行猜测。",
@@ -2925,6 +2937,18 @@ const enUS: Record<I18nKey, string> = {
   "console.detailsTarget.blockerRemaining": "{count} more item(s)",
   "console.detailsTarget.blockerBoundary":
     "This is pending investigation workflow information, not an incident conclusion. New material still needs verification.",
+  "console.detailsTarget.blockerContinuationBoundary":
+    "These actions only choose material or place an explanation in the composer. They do not send anything or clear the current blocker. After choosing material, you still need to explicitly send it to AI for verification.",
+  "console.detailsTarget.blockerAddMaterials": "Add this material",
+  "console.detailsTarget.blockerDeferMaterials": "I cannot get it right now",
+  "console.detailsTarget.blockerAddDraft":
+    "I am adding material for the current missing-input item. Verify only whether this turn's material satisfies the gap; uploading it does not clear the blocker.",
+  "console.detailsTarget.blockerDeferDraft":
+    "I cannot get this material right now. Keep the current blocker and do not treat it as resolved. Continue checks that do not depend on this material, and explain which conclusions remain limited.",
+  "console.detailsTarget.blockerDeferPrepared":
+    "The unavailable-material note is in the composer and has not been sent.",
+  "console.detailsTarget.blockerDraftFull":
+    "The composer is full, so the note was not added. Shorten the draft and try this action again.",
   "console.detailsTarget.blockerUnavailableTitle": "The specific gap is not available yet",
   "console.detailsTarget.blockerUnavailableDescription":
     "The investigation is waiting, but no specific reason can be shown safely. Refresh the status instead of guessing.",

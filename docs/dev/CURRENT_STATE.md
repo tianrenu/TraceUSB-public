@@ -1,4 +1,41 @@
-<!-- traceusb:latest_completed_slice id=beginner-result-continuation-v1 -->
+<!-- traceusb:latest_completed_slice id=beginner-blocker-continuation-v1 -->
+
+## 2026-08-24 Beginner Blocker Continuation v1（completed source/local synthetic）
+
+AI Investigation Console已关闭“看见缺口却仍需自己猜附件入口”的新手断点。current-Case Mission blocker只有在
+closed authority严格满足`type=task_blocker + severity=waiting_customer + nonempty task_id`时，才在原始原因附近
+显示`补充此项材料 / 暂时拿不到`；generic `blocked`、`waiting_authorization`、audit/runtime/authority warning及
+unknown全部fail closed，不从title/message关键词猜测材料类型。
+
+补料动作保留已有Composer草稿、幂等追加固定核验说明，并在同一click stack内打开existing multiple file picker；
+选择文件继续走现有current-Case staged attachment/SHA256/Audit路径。暂缺动作只幂等追加固定限制、关闭Drawer并在
+关闭动画完成后聚焦Composer。真实Browser发现Drawer focus restoration会覆盖首次实现的Composer焦点，现已改为
+`afterOpenChange(false)`后再聚焦。post-diff只读复核又关闭了两个P1：CTA现在绑定current Mission read epoch，并在
+loading/error/refresh/stale时fail closed；Composer剩余空间不足时保留完整原草稿、拒绝picker并明确提示，不再静默
+截断安全说明。双语等价文案共同去重，eligible blocker实际显示bounded title/message。两条路径均明确：不会自动
+发送或解除blocker；选择材料后仍需操作员显式发送给AI重新核验。前端不调用Task transition、Request Pack、
+Recovery Link、Chat、provider或Command。
+
+验证：frontend UI-state=`177 passed`、case-fencing=`6 passed`、TypeScript/Vite build与bundle Gate通过，Console=
+`497879 bytes`、Details chunk=`2647 bytes`、largest vendor=`498237 bytes`；backend staged attachment + Mission direct=
+`18 passed / 1 warning`、exact 42-tool wire=`1 passed`、docs governance=`20 passed`。Browser先用production `blocked`
+Task证明材料CTA负例，再通过production Task API在隔离副本形成`waiting_customer` Task。最终zh-CN/en-US ×
+1280×720/390×844 matrix=`4/4`，明确发送copy=`4/4`、mobile双按钮=`321px`、无横向overflow。暂缺前后
+Audit/Task/Attachment/Run/ToolCall/Evidence/Command=`6/2/0/0/0/0/0`不变，重复点击只保留1份说明且焦点为
+`TEXTAREA`；取消picker也无POST。synthetic log上传只使Audit/Attachment=`6/0→7/1`，Task仍
+`waiting_customer`、Mission仍blocked，Run/ToolCall/Evidence/Command保持0，UX动作期间唯一POST为existing
+`/api/agent/attachments`。P1 remediation Browser又验证跨语言defer=`zh 1/en 0`、16000字符原样保留且filechooser
+timeout、Mission loading/error时材料CTA均隐藏；remediation日志POST=`0`，最终DB仍为`7/2/1/0/0/0/0`。
+Browser console未由当前surface捕获，因此按设计记录`not captured`且不作`0/0`声明；Backend stderr无应用错误。
+ignored evidence=`build/browser-qa/beginner-blocker-continuation-baseline-20260824T052726Z/browser-qa.json`，SHA256=
+`35F855FB71707C6707277BA6EEA99788BBF36C4E8FA1D1EBCD809851437804F2`；QA进程与8016端口已清理。
+
+本切片未点击Send/Enter，QA进程未继承`MiniMax_API_KEY`，未调用MiniMax/provider或Claude Code，未执行Command、
+形成Evidence/Run/Claim、push或remote CI。这里只证明source/local synthetic UX，不代表真实客户、physical
+cross-host、code signing、public binary或release acceptance。下一轮优先审计“材料已加入本次消息但blocker仍在”
+是否需要在blocker卡原地切换为`回到输入框`，继续保持no-auto-send与exact 42。
+
+---
 
 ## 2026-08-24 Beginner Result Continuation v1（completed source/local synthetic）
 

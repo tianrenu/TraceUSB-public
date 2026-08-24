@@ -53,6 +53,9 @@ const beginnerTurnPresentationPolicy = await loadTypeScriptPolicy(
 const beginnerEvidenceResultPolicy = await loadTypeScriptPolicy(
   "components/beginnerEvidenceResult.ts"
 );
+const beginnerBlockerContinuationPolicy = await loadTypeScriptPolicy(
+  "components/beginnerBlockerContinuation.ts"
+);
 
 function rgbFromHex(hex) {
   const value = hex.replace("#", "");
@@ -4262,6 +4265,146 @@ test("latest Turn presents same-Run verified Findings without upgrading the narr
   assert.match(styles, /\.console-beginner-evidence-result/);
   assert.match(styles, /\.console-evidence-result-group\.is-confirmed/);
   assert.match(styles, /\.console-evidence-result-group\.is-advisory/);
+});
+
+test("beginner blocker continuation is closed, case-fenced, and no-auto-send", () => {
+  const {
+    appendBoundedComposerInstruction,
+    deriveBeginnerBlockerContinuation
+  } = beginnerBlockerContinuationPolicy;
+  assert.deepEqual(
+    deriveBeginnerBlockerContinuation({
+      type: "task_blocker",
+      severity: "waiting_customer",
+      task_id: "TASK-CUSTOMER-1",
+      title: "  Security log\u0000  ",
+      message: "  Need the matching 30-minute window.  "
+    }),
+    {
+      taskId: "TASK-CUSTOMER-1",
+      title: "Security log",
+      message: "Need the matching 30-minute window."
+    }
+  );
+  for (const blocker of [
+    {
+      type: "task_blocker",
+      severity: "blocked",
+      task_id: "TASK-GENERIC",
+      title: "缺少日志"
+    },
+    {
+      type: "task_blocker",
+      severity: "waiting_authorization",
+      task_id: "TASK-AUTH"
+    },
+    {
+      type: "audit_blocker",
+      severity: "waiting_customer",
+      task_id: "TASK-AUDIT"
+    },
+    {
+      type: "task_blocker",
+      severity: "waiting_customer",
+      task_id: ""
+    },
+    null
+  ]) {
+    assert.equal(deriveBeginnerBlockerContinuation(blocker), null);
+  }
+  assert.deepEqual(
+    appendBoundedComposerInstruction("existing", "new note", ["另一种语言"], 32),
+    { status: "appended", value: "existing\nnew note" }
+  );
+  assert.deepEqual(
+    appendBoundedComposerInstruction("existing 另一种语言", "new note", ["另一种语言"], 32),
+    { status: "duplicate", value: "existing 另一种语言" }
+  );
+  assert.deepEqual(
+    appendBoundedComposerInstruction("x".repeat(31), "safe boundary", [], 32),
+    { status: "full", value: "x".repeat(31) }
+  );
+  assert.deepEqual(
+    appendBoundedComposerInstruction("x".repeat(32), "safe boundary", [], 32),
+    { status: "full", value: "x".repeat(32) }
+  );
+
+  const consoleSource = readPageSource("AIInvestigationConsole.tsx");
+  const noticeSource = readSource("components/InvestigationDetailsTargetNotice.tsx");
+  const policySource = readSource("components/beginnerBlockerContinuation.ts");
+  const catalog = readSource("i18n/catalog.ts");
+  const styles = readSource("styles.css");
+  const currentBlockerFence = consoleSource.match(
+    /const currentMaterialBlocker = \([\s\S]*?\n  };/
+  )?.[0] ?? "";
+  const addHandler = consoleSource.match(
+    /const addCurrentBlockerMaterials = \([\s\S]*?\n  };/
+  )?.[0] ?? "";
+  const deferHandler = consoleSource.match(
+    /const deferCurrentBlockerMaterials = \([\s\S]*?\n  };/
+  )?.[0] ?? "";
+
+  assert.match(policySource, /blocker\?\.type !== "task_blocker"/);
+  assert.match(policySource, /blocker\.severity !== "waiting_customer"/);
+  assert.doesNotMatch(policySource, /title.*match|message.*match|RegExp/);
+  assert.match(noticeSource, /deriveBeginnerBlockerContinuation\(blocker\)/);
+  assert.match(noticeSource, /const blockerTitle = continuation[\s\S]*?continuation\.title/);
+  assert.match(noticeSource, /const blockerMessage = continuation[\s\S]*?continuation\.message/);
+  assert.match(noticeSource, /console\.detailsTarget\.blockerAddMaterials/);
+  assert.match(noticeSource, /console\.detailsTarget\.blockerDeferMaterials/);
+  assert.doesNotMatch(noticeSource, /fetch\(|submit\(|sendAgentChat|transitionTask/);
+  assert.match(currentBlockerFence, /activeCaseRef\.current !== targetCaseId/);
+  assert.match(currentBlockerFence, /mission\?\.case_id !== targetCaseId/);
+  assert.match(currentBlockerFence, /blockerContinuationReadGeneration === null/);
+  assert.match(
+    currentBlockerFence,
+    /missionReadGeneration\.current !== blockerContinuationReadGeneration/
+  );
+  assert.match(currentBlockerFence, /missionLoading/);
+  assert.match(currentBlockerFence, /Boolean\(missionError\)/);
+  assert.match(currentBlockerFence, /nextStepRefreshing/);
+  assert.match(currentBlockerFence, /candidate\.task_id === taskId/);
+  assert.match(addHandler, /currentMaterialBlocker\(taskId\)/);
+  assert.match(
+    addHandler,
+    /prepareBlockerComposerInstruction\([\s\S]*?"console\.detailsTarget\.blockerAddDraft"/
+  );
+  assert.match(addHandler, /instructionStatus === "full"/);
+  assert.match(addHandler, /console\.detailsTarget\.blockerDraftFull/);
+  assert.match(addHandler, /setTaskDrawerOpen\(false\)[\s\S]*attachmentInputRef\.current\?\.click\(\)/);
+  assert.match(
+    deferHandler,
+    /prepareBlockerComposerInstruction\([\s\S]*?"console\.detailsTarget\.blockerDeferDraft"/
+  );
+  assert.match(
+    deferHandler,
+    /focusComposerAfterDrawerCloseRef\.current\s*=[\s\S]*?instructionStatus === "full"[\s\S]*?console\.detailsTarget\.blockerDraftFull[\s\S]*?console\.detailsTarget\.blockerDeferPrepared/
+  );
+  assert.match(
+    consoleSource,
+    /if \(!open\) \{[\s\S]{0,260}?focusComposerAfterDrawerCloseRef\.current[\s\S]{0,220}?focusComposer\(noticeKey\)/
+  );
+  assert.doesNotMatch(
+    `${currentBlockerFence}\n${addHandler}\n${deferHandler}`,
+    /submit\(|sendAgentChat|transitionTask|requestPack|linkBlockerRecovery/
+  );
+  assert.match(catalog, /"console\.detailsTarget\.blockerAddMaterials": "补充此项材料"/);
+  assert.match(catalog, /"console\.detailsTarget\.blockerAddMaterials": "Add this material"/);
+  assert.match(catalog, /不会自动发送或解除当前 blocker/);
+  assert.match(catalog, /仍需由你明确发送给 AI 重新核验/);
+  assert.match(catalog, /do not send anything or clear the current blocker/);
+  assert.match(catalog, /still need to explicitly send it to AI for verification/);
+  assert.match(catalog, /输入框已满，说明尚未加入/);
+  assert.match(catalog, /The composer is full, so the note was not added/);
+  assert.match(
+    consoleSource,
+    /blockerContinuationReadGeneration !== null[\s\S]{0,160}?mission\?\.case_id === caseId[\s\S]{0,120}?mission\.blockers/
+  );
+  assert.match(styles, /\.console-current-blocker-actions\s*\{/);
+  assert.match(
+    styles,
+    /@media \(max-width: 760px\)[\s\S]*?\.console-current-blocker-actions[\s\S]*?grid-template-columns:/
+  );
 });
 
 test("investigation next-step strip stays single-action, bilingual, and side-effect free", () => {

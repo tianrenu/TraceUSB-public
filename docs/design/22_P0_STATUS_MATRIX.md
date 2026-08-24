@@ -17,6 +17,41 @@
 本节保留 P0 release baseline 验证快照。P0 release-candidate 之后的 P1 增量切片和 release-level checkpoint 记录在后续 `2.x` 小节；最新恢复入口见 `docs/dev/CURRENT_STATE.md`，未来目标见 `docs/dev/ROADMAP.md`。
 2026-07-26 当前阶段表述为：P1 feature-rich release-candidate 已有本机、simulated media、真实F: SSD同主机，以及Windows 10 VMware Guest virtual-host / cross-OS-instance evidence；不同物理电脑的cross-host handoff仍需外部执行证据，不能由VM验证替代。
 
+### 2.0.37 Beginner Blocker Continuation v1（2026-08-24，source/local synthetic PASS）
+
+AI Investigation Console在current-Case Mission blocker卡中增加近端恢复分叉。pure projector只接受
+`type=task_blocker + severity=waiting_customer + nonempty task_id`，并对title/message仅做bounded plain-text展示；
+generic `blocked`、`waiting_authorization`、audit/runtime/authority blocker、unknown与空task id全部fail closed。Turn-only
+`customer_input_required`未被冒充为durable Task authority。
+
+`补充此项材料`保留已有草稿、幂等追加fixed核验说明、关闭Drawer并同步打开existing multiple file picker；真正选
+文件后仍走`POST /api/agent/attachments`、SHA256与Audit。`暂时拿不到`只幂等追加fixed限制并在Drawer关闭动画完成后
+聚焦Composer。post-diff P1 remediation把CTA绑定current Mission read generation，loading/error/refresh/stale均
+fail closed；Composer full时完整保留原草稿、拒绝picker并提示缩短，双语等价文案不会重复，eligible动态文本实际
+使用bounded projection。两路径明确不自动发送、不解除blocker，选择材料后仍需显式发送给AI重新核验；不调用Task transition、
+Request Pack、Recovery Link、Chat、Runtime、provider或Command API，不过滤或递减Mission blocker。
+
+frontend UI-state=`177 passed`、case-fencing=`6 passed`、TypeScript/Vite build及bundle Gate通过；Console=
+`497879 bytes`、Details=`2647 bytes`、largest vendor=`498237 bytes`。backend staged attachment/Mission=`18 passed /
+1 warning`、exact 42-tool wire=`1 passed`、docs governance=`20 passed`。
+
+Browser先在repository-owned production `blocked` Task副本确认材料CTA不出现，再通过production Task API形成exact
+`waiting_customer` Task。最终zh-CN/en-US × 1280×720/390×844=`4/4`、显式发送copy=`4/4`、mobile按钮宽=`321px`、
+无horizontal overflow。Browser实测并修复Drawer focus restoration覆盖Composer焦点；最终defer重复点击只保留1份
+说明且焦点=`TEXTAREA`。defer与picker cancel前后Audit/Task/Attachment/Run/ToolCall/Evidence/Command=
+`6/2/0/0/0/0/0`不变；上传54-byte synthetic log后只有Audit/Attachment=`6/0→7/1`，Task继续
+`waiting_customer`、Mission继续blocked，其余仍0。UX动作唯一POST为existing attachment endpoint；未点击Send/Enter。
+remediation Browser证明cross-locale defer=`zh 1/en 0`、16000字符保持原样且未触发filechooser、Mission read loading/
+error两态材料CTA均隐藏；remediation POST=`0`，最终DB仍为Audit/Task/Attachment/Run/ToolCall/Evidence/Command=
+`7/2/1/0/0/0/0`。
+Browser console未由当前surface捕获，因此不声称`0/0`；Backend stderr无应用错误。ignored evidence=
+`build/browser-qa/beginner-blocker-continuation-baseline-20260824T052726Z/browser-qa.json`，SHA256=
+`35F855FB71707C6707277BA6EEA99788BBF36C4E8FA1D1EBCD809851437804F2`，QA进程/端口已清理。
+
+本切片未调用MiniMax/provider或Claude Code，未执行Command、形成Evidence/Run/Claim、push/remote CI/merge；不构成
+真实客户、physical cross-host、code signing、public binary或release acceptance。详细契约见
+`docs/design/124_BEGINNER_BLOCKER_CONTINUATION_V1.md`。
+
 ### 2.0.36 Beginner Result Continuation v1（2026-08-24，source/local synthetic PASS）
 
 AI Investigation Console把Evidence-backed正常结果后的same-Run advisory与message-scoped material selection接入既有
